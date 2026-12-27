@@ -1,0 +1,10 @@
+{
+  "name": "plant-boarding",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "苗圃盆栽寄养：寄养单的登记与查询",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
