@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原型目录 · 苗圃寄养</title><link rel="stylesheet" href="style.css"></head><body><div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= 2027-07-09（周五） · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div><main><h1>苗圃寄养 · 计费与逾期代管 · 界面原型</h1><p class="muted">第 1 轮</p>
+<div class="card"><h2>怎么看这个原型</h2>
+<p>静态页面，数据写死，不连后端。演示用“今天”固定为 <b>2027-07-09</b>，所有状态和金额都按这个日期、按团队寄养口径算出。
+每个页面都分“前台”和“主管”两套（顶栏显示当前角色），差别只在“转为待处置”：前台的按钮是灰的，主管可以操作。
+页面上黄色虚线框 <span class="tbd">待定 Rn</span> 标出原型里出现、意图里没有写的规则，已按推荐做法画出，等您决定（清单在本页底部）。</p></div>
+<div class="grid2">
+<div class="card toc"><h2>页面</h2><ul>
+<li>登录：<a href="login.html">登录页</a> · <a href="login-error.html">密码错误</a> · <a href="login-required.html">未登录打开页面</a>（AC16）</li>
+<li>寄养单列表（前台）：<a href="qt-orders.html">全部</a> · <a href="qt-orders-p2.html">第 2 页</a> · <a href="qt-orders-dg.html">筛选代管</a> · <a href="qt-orders-dc.html">筛选待处置</a> · <a href="qt-orders-js.html">已结束</a> · <a href="qt-orders-ls.html">按苗圃 LS</a> · <a href="qt-orders-search-empty.html">查找无结果</a>（AC5）</li>
+<li>寄养单列表（主管）：<a href="zg-orders.html">全部</a> · <a href="zg-orders-dg.html">筛选代管</a></li>
+<li>单子详情，各状态：<a href="qt-order-JY27QS0035.html">在养</a> · <a href="qt-order-JY27QS0033.html">待取（今天到期）</a> · <a href="qt-order-JY27LS0009.html">待取（明天转代管）</a> · <a href="qt-order-JY27QS0015.html">代管</a> · <a href="qt-order-JY27QS0003.html">待处置</a> · <a href="qt-order-JY27QS0001.html">已结束</a></li>
+<li>取回通知：<a href="qt-order-JY27QS0030.html">记录前</a> → <a href="qt-order-JY27QS0030-noted.html">记录后</a> · <a href="qt-order-JY27QS0030-note-error.html">重复同一天</a> · <a href="qt-order-JY27QS0011.html">早于约定取回日的通知不计入</a>（AC9）</li>
+<li>登记出园：<a href="qt-checkout-JY27QS0015.html">填出园日 + 结算预览</a> → <a href="qt-checkout-done-JY27QS0015.html">结算完成</a> · <a href="qt-checkout-JY27QS0015-error.html">出园日填错</a> · <a href="qt-order-JY27QS0001.html">已结束不能再出园</a>（AC6）</li>
+<li>续寄：<a href="qt-renew-JY27QS0008.html">办理续寄</a> → <a href="qt-renew-done-JY27QS0008.html">原单结算</a> → <a href="qt-renew-new-JY27QS0008.html">新单</a> · <a href="qt-renew-JY27QS0008-error.html">填错</a>（AC15）</li>
+<li>转待处置：<a href="qt-order-JY27QS0008.html">前台看到的（不能操作）</a>（AC12） · 主管：<a href="zg-order-JY27QS0008.html">条件满足</a> → <a href="zg-transfer-confirm-JY27QS0008.html">确认</a> → <a href="zg-transfer-done-JY27QS0008.html">已转待处置</a>（AC10）</li>
+<li>转待处置被卡住：<a href="zg-transfer-blocked-JY27QS0011.html">有效通知不足 2 次（5 月 30 日通知不计入）</a> · <a href="zg-transfer-blocked-JY27QS0015.html">几条同时不满足，全部列出</a>（AC11）</li>
+</ul></div>
+<div class="card toc"><h2>验收算例对照</h2><ul>
+<li>AC1 大盆 + 只取整一次（88.7 元）：<a href="qt-settlement-JY27QS0001.html">JY27QS0001 结算</a></li>
+<li>AC2 大盆分界 40 / 39 厘米：<a href="qt-settlement-JY27QS0006.html">JY27QS0006 结算</a></li>
+<li>AC3 保底：<a href="qt-settlement-JY27QS0004.html">3 月 3 日进、4 日出（24.0 元）</a> · <a href="qt-settlement-JY27QS0005.html">当天进出</a></li>
+<li>AC4 状态随日期：<a href="qt-order-JY27QS0035.html">在养</a> / <a href="qt-order-JY27LS0009.html">待取第 7 天</a> / <a href="qt-order-JY27LS0010.html">代管第 7 天</a>（各单的状态进度条上有转入日期）</li>
+<li>AC7 代管加价明细（52.0 + 78.0 元）：<a href="qt-settlement-JY27QS0010.html">JY27QS0010 结算</a></li>
+<li>AC8 待处置加价：<a href="qt-checkout-JY27QS0003.html">JY27QS0003 今天出园的结算预览</a></li>
+<li>AC13 续寄原单（92.0 元）：<a href="qt-settlement-JY27QS0009.html">JY27QS0009 续寄结算</a></li>
+<li>AC14 续寄新单（7 月 9 日出园 124.0 元）：<a href="qt-order-JY27QS0040.html">JY27QS0040 详情</a> → <a href="qt-checkout-JY27QS0040.html">今天出园预览</a></li>
+</ul><p class="muted small">AC10、AC11(a) 要求“7 月 8 日操作被卡住、7 月 9 日可以”，原型的“今天”固定为 7 月 9 日，
+所以 JY27QS0008 展示的是可以转的一天；JY27QS0015 展示代管天数不够时的提示。</p></div></div><div class="card rule-list"><h2>待定规则（第 1 轮）</h2><p class="muted small">完整说明、推荐答案与备选见 ROUNDS.md。</p><table><thead><tr><th>编号</th><th>规则（原型已按推荐做法画出）</th><th>状态</th></tr></thead><tbody><tr><td>R1</td><td>寄养单列表的默认排序</td><td>待定</td></tr><tr><td>R2</td><td>寄养单列表分页，每页条数</td><td>待定</td></tr><tr><td>R3</td><td>“全部”里是否包含已结束的单子</td><td>待定</td></tr><tr><td>R4</td><td>出园日、续寄日、通知日期不能晚于今天</td><td>待定</td></tr><tr><td>R5</td><td>通知日期不能早于进园日</td><td>待定</td></tr><tr><td>R6</td><td>同一张单同一天的通知只能记一次</td><td>待定</td></tr><tr><td>R7</td><td>已记录的通知不能删除或修改</td><td>待定</td></tr><tr><td>R8</td><td>通知记录旁显示记录人（取当前登录账号）</td><td>待定</td></tr><tr><td>R9</td><td>出园和续寄先显示结算预览，确认后才生效</td><td>待定</td></tr><tr><td>R10</td><td>续寄新单的下单日期取续寄当天</td><td>待定</td></tr><tr><td>R11</td><td>转待处置前二次确认，不填原因；单子上记下转入日期和操作人</td><td>待定</td></tr><tr><td>R12</td><td>有效通知不足 2 次时，“相差 5 天”一条显示“暂无法判断”，不单列为未满足</td><td>待定</td></tr><tr><td>R13</td><td>登录连续输错 5 次锁定 15 分钟</td><td>待定</td></tr><tr><td>R14</td><td>登录后 12 小时无操作自动退出</td><td>待定</td></tr><tr><td>R15</td><td>寄养单上不显示客户姓名、电话（现有寄养单没有这些字段）</td><td>待定</td></tr><tr><td>R16</td><td>本次网页不含“登记寄养单”页面</td><td>待定</td></tr><tr><td>R17</td><td>续寄的新约定取回日必须晚于续寄日</td><td>待定</td></tr></tbody></table></div></main></body></html>
