@@ -1,6 +1,8 @@
 # 编码计划：寄养计费和逾期代管（苗圃前台）
 
-依据：意图第 3 版（已接受）；规格 `spec.md`（已接受，下文 FR/AC/LF/EX/SEC/DATA 编号均指规格）；已批准原型 `prototype/`（提交 `64342ac`）；原型批准时人的答案 R1–R17；系统现状 `.ai-delivery/system-current.md`；团队寄养口径（技能 plant-boarding-rules）；项目宪章（`AGENTS.md`）；组织说明（查询参数 400、编码计划写回退方式、前端用 `Intl.DateTimeFormat` 显示日期）。
+依据：意图第 3 版（已接受）；规格 `spec.md`（已接受，下文 FR/AC/LF/EX/SEC/DATA 编号均指规格）；已批准原型 `prototype/`（提交 `64342ac`）；原型批准时人的答案 R1–R17；系统现状 `.ai-delivery/system-current.md`；团队寄养口径（技能 plant-boarding-rules）；项目宪章（`AGENTS.md`）；组织说明（查询参数 400、编码计划写回退方式、前端用 `Intl.DateTimeFormat` 显示日期）；第 1 轮计划审查意见与本交付人的决定 DC-HT-DLV-20261228-9066B8F16CA6-0001～0003（2026-12-28）。
+
+版本：第 2 版。相对第 1 版的修订见第 14 节。
 
 本计划只写本次改什么；现有模块 `src/orders.mjs` 的行为、代码约定（ES 模块、`.mjs`、具名导出、中文错误消息、`node:test`）沿用系统现状，不在此重写。
 
@@ -15,7 +17,7 @@
 | D-5 | 金额用精确十进制（BigInt 定点），不用二进制浮点；接口中的金额一律以十进制字符串传 | 团队口径“写实现：金额不用二进制浮点”；FR-064、A-8 |
 | D-6 | “今天”= 服务端当前时刻在配置时区 `NURSERY_TIME_ZONE` 下的日历日；页面的默认日期取接口返回的 `today`，不取浏览器时钟 | 意图假设 1；FR-041、FR-060、FR-072 |
 | D-7 | 现有 `src/orders.mjs` 不改行为，只把内部校验函数 `check` 另以 `validateOrderInput` 名导出，供持久化的登记函数复用同一套规则与消息 | EX-1～EX-4 |
-| D-8 | 测试环境用令牌开放的造数入口与测试时钟（第 7 节），令牌 `TEST_HOOK_TOKEN` 标 `testOnly` | 本步骤“可测性约定”；AC4、AC-101、AC-102 需要指定日期与时刻 |
+| D-8 | 测试环境用令牌开放的造数入口与两只互不影响的测试时钟（第 7 节）：业务时钟 `X-Test-Now` 只管“今天”与业务记录时刻，登录时钟 `X-Test-Auth-Now` 只管锁定与会话空闲；令牌 `TEST_HOOK_TOKEN` 标 `testOnly` | 本步骤“可测性约定”；AC4、AC10、AC11、AC13、AC14 需要指定日期，AC-101、AC-102 需要指定时刻；分开两只时钟见第 14 节 RV-1 |
 
 ## 2. 改哪些文件与顺序
 
@@ -46,7 +48,7 @@
 | `src/db/migrate.mjs`（新） | 启动时在 `pg_advisory_lock` 下执行 `schema.sql`，可重复执行 |
 | `src/db/repo.mjs`（新） | 寄养单、盆栽、通知、结算、账号、会话的读写；`createOrder(db, input)` 先调 `validateOrderInput`，再校验日期是真实日历日，再插入；单号冲突返回与现有相同的消息 `寄养单 {id} 已存在`；出园、续寄、转待处置、记通知都在事务内先 `SELECT … FOR UPDATE` 锁住原单再判断 |
 | `tests-integration/helpers.mjs`（新） | 每个测试文件新建 `it_<随机>` 模式、迁移、结束时 `DROP SCHEMA … CASCADE` |
-| `tests-integration/repo.test.mjs`（新） | 见第 8 节 |
+| `tests-integration/repo.test.mjs`、`tests-integration/orders-script.test.mjs`（新） | 见第 8 节（脚本 `scripts/orders.mjs` 在第 5 步写成后再补 `orders-script.test.mjs`） |
 
 ### 第 3 步：登录、会话与接口（AC5、AC6、AC9–AC16、AC-101～AC-113、AC-115）
 
@@ -56,12 +58,14 @@
 | `src/auth/login.mjs`（新） | 登录与锁定规则（第 6 节） |
 | `src/auth/sessions.mjs`（新） | 会话的建立、校验（12 小时无操作失效）、退出 |
 | `src/server/log.mjs`（新） | JSON 行日志（第 9.3 节），不接受请求体、口令、Cookie、令牌作为字段 |
-| `src/server/clock.mjs`（新） | 当前时刻：默认系统时钟；测试时钟见 7.3 |
+| `src/server/clock.mjs`（新） | 每个请求得到两个当前时刻：`businessNow`（定“今天”与业务记录时刻）与 `authNow`（锁定、会话空闲判断）；默认都取系统时钟，测试时钟见 7.2 |
+| `src/web/js/redirect.mjs`（新） | `safeNext(value)`：登录后跳转地址的判断（5.5），纯函数，不依赖浏览器或 Node 专有接口；登录页脚本与服务端（已登录访问 `/login?next=` 时的 302）导入同一文件 |
+| `src/server/query.mjs`（新） | 查询参数的共同校验（未列出、重复、空值，5.1），各接口共用 |
 | `src/server/http.mjs`（新） | 读 JSON 请求体（上限 64 KB）、写 JSON、统一错误体（5.1）、Cookie 解析 |
 | `src/server/app.mjs`（新） | `createApp({ db, config, log, clock })` 返回请求处理函数；路由表见 5.2、5.3、7.2 |
 | `src/server/routes/session.mjs`、`orders.mjs`、`actions.mjs`、`test-hooks.mjs`、`pages.mjs`（新） | 各组路由 |
 | `src/server/main.mjs`（新） | 读环境变量、迁移、监听 `PORT`（缺省 8080）；`SIGTERM` 时停止接收新连接后退出；未捕获异常写 `fatal` 日志后退出 |
-| `tests/passwords.test.mjs`、`tests/login.test.mjs`、`tests/sessions.test.mjs`（新） | 锁定、空闲失效的边界（用注入的时钟） |
+| `tests/passwords.test.mjs`、`tests/login.test.mjs`、`tests/sessions.test.mjs`、`tests/redirect.test.mjs`、`tests/clock.test.mjs`（新） | 锁定、空闲失效的边界（用注入的时钟）；`safeNext` 各种地址；两只测试时钟互不影响 |
 | `tests-integration/api.test.mjs`、`tests-integration/auth.test.mjs`、`tests-integration/logs.test.mjs`（新） | 在进程内启动 `createApp`，走真实 HTTP 与真实 dev 库，用例见第 8 节 |
 
 ### 第 4 步：页面（LF-001～LF-014、FR-012、FR-013、FR-065 的显示）
@@ -71,9 +75,11 @@
 | `src/web/style.css`（新） | 以原型 `prototype/style.css` 为底，去掉原型演示用的“待定 Rn”样式 |
 | `src/web/login.html`、`orders.html`、`order.html`、`checkout.html`、`settlement.html`、`renew.html`、`transfer.html`（新） | 页面骨架，结构与文案按原型与 LF 条目 |
 | `src/web/js/api.mjs`（新） | `fetch` 封装：401 时跳登录页（带 `next`），错误体转成页面提示 |
+| `src/web/js/messages.mjs`（新） | 出园预览、续寄预览 400 时，按“参数名 + 原因 + 错误体 `context`”与页面自己的输入拼出 4.4 中的提示文字（5.3） |
 | `src/web/js/format.mjs`（新） | 日期显示：`Intl.DateTimeFormat('zh-CN', { timeZone: 'UTC', month: 'numeric', day: 'numeric' })` 的 `formatToParts` 拼成“7 月 9 日”（数字与“月”“日”之间加空格，与规格文案一致）；星期用 `weekday: 'short'`；ISO 日期（如 `2027-06-09`）原样显示的地方照原型 |
 | `src/web/js/progress.mjs`（新） | 由接口的状态字段生成 FR-012 的进度说明、FR-013 的进度条 |
 | `src/web/js/settlement-view.mjs`（新） | 结算明细（FR-065）的渲染，出园预览、续寄预览、结算页共用 |
+| `tests/messages.test.mjs`（新） | `messages.mjs` 的拼句单元测试（`node --test` 直接导入，该模块不依赖浏览器接口） |
 | `src/web/js/topbar.mjs`、`orders.mjs`、`order.mjs`、`checkout.mjs`、`settlement.mjs`、`renew.mjs`、`transfer.mjs`、`login.mjs`（新） | 各页逻辑 |
 
 ### 第 5 步：测试入口、端到端用例、部署文件
@@ -82,7 +88,7 @@
 | --- | --- |
 | `scripts/test-env-setup.mjs`（新） | 测试环境准备命令（7.4），只用 Node 内置 `fetch` |
 | `scripts/accounts.mjs`（新） | 运维用：`node scripts/accounts.mjs upsert --login <账号> --name <姓名> --role front\|supervisor`，密码从标准输入读一行，不回显、不打印；直连库（第 12 节 T-6） |
-| `scripts/orders.mjs`（新） | 运维用：`node scripts/orders.mjs create < order.json`，调 `repo.createOrder`，规则与现有登记相同（第 11 节 RISK-1） |
+| `scripts/orders.mjs`（新） | 运维用：`node scripts/orders.mjs create < order.json`，调 `repo.createOrder`，规则与现有登记相同（第 11 节 RISK-1，按 DC-0003 采用）；成功时只输出 `已登记 {单号}`，失败时输出现有登记的原消息并以非 0 退出 |
 | `scripts/check.mjs`（新） | 静态检查：对 `src/ scripts/ tests/ tests-integration/ e2e/` 下每个 `.mjs` 执行 `node --check`；校验 `docs/*.json` 与本目录 `runtime/deployment.json` 是合法 JSON；在 `src/` 中查找疑似写死的口令（`password\s*[:=]\s*['"][^'"]+['"]`），查到即失败 |
 | `scripts/build-check.mjs`（新） | 构建检查：动态导入 `src/server/app.mjs` 与全部 `src/domain/*.mjs`，确认 `src/web/` 下每个页面引用的 JS/CSS 文件存在 |
 | `playwright.config.mjs`（新） | `baseURL` 取 `AIDH_SERVICE_WEB_URL`；`workers: 4`；`retries: 0`；只跑 Chromium；`testDir: 'e2e'` |
@@ -91,7 +97,7 @@
 | `Dockerfile`、`.dockerignore`（新） | 见第 9.2 节 |
 | `.gitignore` | 加 `test-results/`、`playwright-report/` |
 | `docs/api.md`（新） | 第 5 节接口契约的正式文本（照本计划写入，实现中同步维护） |
-| `README.md` | 增补：服务启动、环境变量、两个运维脚本、测试命令 |
+| `README.md` | 增补：服务启动、环境变量、两个运维脚本（含“正式环境登记新寄养单”的操作步骤与 `order.json` 示例）、测试命令 |
 
 本计划在计划步骤已写出：`docs/dependencies.json`、`docs/deployment.json`、`scripts/probes/db.sh`、本目录 `runtime/deployment.json`。
 
@@ -140,7 +146,7 @@
 | `notice_date` | date | 主键（`order_id`,`notice_date`） | 通知日期；主键保证同一单同一天只有一条（R6） |
 | `recorded_by_login` | text | not null | 记录人账号 |
 | `recorded_by_name` | text | not null | 记录人姓名快照（显示用，R8） |
-| `recorded_at` | timestamptz | not null | 记录时刻（取服务当前时刻，含测试时钟） |
+| `recorded_at` | timestamptz | not null | 记录时刻（取业务时钟 `businessNow`，7.2） |
 
 没有更新、删除通知的代码路径与接口（FR-042、R7）。
 
@@ -272,13 +278,15 @@
     "code": "invalid_query",
     "message": "给人看的中文说明",
     "params": [ { "name": "status", "reason": "not_allowed" } ],
+    "context": { "checkIn": "2027-06-10", "today": "2027-07-09" },
     "fields": [ { "name": "checkOut", "code": "before_check_in", "message": "出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。" } ]
   }
 }
 ```
 
-  `params` 只在查询参数错误（400 `invalid_query`）时出现，`fields` 只在请求体字段错误（422 `validation_failed`）时出现；查询参数的错误体不回显参数原值（组织说明）。
-- 查询参数：每个接口只认本节列出的参数名；出现未列出的参数名时 400，`reason: "unknown"`（本服务所有接口一致：拒绝，不忽略）；同一参数出现不止一次时 400，`reason: "duplicated"`；空值 400，`reason: "empty"`。
+  `params` 只在查询参数错误（400 `invalid_query`）时出现，`fields` 只在请求体字段错误（422 `validation_failed`）时出现；`context` 只在出园预览、续寄预览的 400 中出现，只含单子本身的进园日 `checkIn` 与服务的今天 `today`。
+  - 查询参数的错误体（`message`、`params`、`context`）一律不回显参数原值（组织说明）；`message` 只写参数中文名与原因。请求体字段错误（422 的 `fields[].message`）不是查询参数，可以带用户填的日期（规格 FR-060、FR-072 的原文例句就带）。
+- 查询参数：每个接口只认本节列出的参数名；出现未列出的参数名时 400，`reason: "unknown"`（本服务所有接口一致：拒绝，不忽略；技术负责人已按 DC-0002 接受，见 T-7）；同一参数出现不止一次时 400，`reason: "duplicated"`；空值 400，`reason: "empty"`。列表页（5.5 `/orders`）把地址栏的查询串原样交给列表接口，所以列表页地址上多出的参数（如转发链接时加的跟踪参数）同样显示“列表条件不合要求”的提示，这是已接受的行为。
 - 通用错误码：401 `unauthenticated`；403 `forbidden`；404 `not_found`（单号不存在）；409 `order_closed`（单子已结束，FR-063）；500 `internal_error`（消息固定为“系统出错了，请稍后再试。”，不带细节）。
 
 ### 5.2 登录与会话
@@ -357,7 +365,14 @@
 
 #### `GET /api/v1/orders/{id}/checkout-preview?checkOut=YYYY-MM-DD` 出园预览（FR-060、FR-061）
 
-`checkOut` 可省略，缺省为今天。不合要求时 400 `invalid_query`，`params: [{ "name": "checkOut", "reason": "invalid_date"|"before_check_in"|"after_today"|"empty"|"duplicated" }]`，`message` 用 4.4 出园各项的消息。单子已结束 409 `order_closed`。200 `{ "settlement": Settlement }`（`kind: "preview"`）。只读，不写库。
+`checkOut` 可省略，缺省为今天。不合要求时 400 `invalid_query`：
+
+- `params: [{ "name": "checkOut", "reason": "invalid_date"|"before_check_in"|"after_today"|"empty"|"duplicated"|"unknown" }]`（`unknown` 指出现了 `checkOut` 以外的参数名，`name` 为该参数名）；
+- `context: { "checkIn": 单子的进园日, "today": 今天 }`；
+- `message` 不带参数原值，固定为：`invalid_date` → `出园日不是有效的日期。`；`before_check_in` → `出园日早于进园日 {checkIn}，请重新选择。`；`after_today` → `出园日晚于今天 {today}，请重新选择。`；`empty`/`duplicated`/`unknown` → `出园预览条件不合要求：{参数名}{为空|重复|不认识}。`
+- 页面（`messages.mjs`）不直接显示 `message`，而是用自己出园日框里的值与 `context` 拼出 4.4 的提示，例如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`（规格 FR-060、AC-103 的原文），显示在出园日下方；页面上看到的文字与第 1 版相同。
+
+单子已结束 409 `order_closed`。200 `{ "settlement": Settlement }`（`kind: "preview"`）。只读，不写库。
 
 #### `POST /api/v1/orders/{id}/checkout` 确认出园（FR-062、FR-063）
 
@@ -369,7 +384,7 @@
 
 #### `GET /api/v1/orders/{id}/renewal-preview?renewOn=YYYY-MM-DD` 续寄预览（FR-071）
 
-`renewOn` 可省略，缺省为今天；参数错误同出园预览（参数名 `renewOn`，消息用 4.4 续寄日各项）。200 `{ "settlement": Settlement, "newOrderDefaults": { "nursery", "orderedOn": renewOn, "checkIn": renewOn, "pots": [...] } }`。
+`renewOn` 可省略，缺省为今天；参数错误的写法同出园预览：参数名 `renewOn`，`context` 同上（`checkIn` 为原单进园日），`message` 不带原值，固定为 `续寄日不是有效的日期。` / `续寄日早于原单进园日 {checkIn}，请重新选择。` / `续寄日晚于今天 {today}，请重新选择。` / `续寄预览条件不合要求：{参数名}{为空|重复|不认识}。`；页面用续寄日框里的值与 `context` 拼出 4.4 续寄日各项的提示（规格 FR-072）。200 `{ "settlement": Settlement, "newOrderDefaults": { "nursery", "orderedOn": renewOn, "checkIn": renewOn, "pots": [...] } }`。
 
 #### `POST /api/v1/orders/{id}/renewal` 确认续寄（FR-072～FR-075）
 
@@ -407,7 +422,7 @@
 
 | 路径 | 页面 | 未登录时 |
 | --- | --- | --- |
-| `/login` | 登录（LF-001）；`?reason=required` 时显示“请先登录。登录后才能查看寄养单。”；`?next=` 只接受以单个 `/` 开头的站内路径，否则登录后去 `/orders` | 正常显示；已登录时 302 到 `/orders` |
+| `/login` | 登录（LF-001）；`?reason=required` 时显示“请先登录。登录后才能查看寄养单。”；`?next=` 由 `safeNext` 判断：只接受第 1 个字符是 `/`、第 2 个字符既不是 `/` 也不是 `\`（或只有一个 `/`）、且全文不含控制字符（U+0000–U+001F、U+007F）的值；其余一律（含缺省、为空、`//evil.example`、`/\evil.example`、`https://…`、`javascript:…`）登录后去 `/orders`。页面骨架与登录接口都用同一函数判断 | 正常显示；已登录时 302 到 `/orders` |
 | `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
 | `/orders` | 列表（LF-003）；URL 查询参数原样转给列表接口，接口 400 时页面显示提示、不显示列表 | 302 到 `/login?reason=required&next=…` |
 | `/orders/{id}` | 详情（LF-005～LF-009） | 同上 |
@@ -422,6 +437,7 @@
 
 ## 6. 登录、锁定与会话（FR-001～FR-005、SEC-1～SEC-5、AC16、AC-101、AC-102）
 
+- 时钟：本节所有“now”都是登录时钟 `authNow`（7.2）；“今天”与业务记录时刻用的业务时钟 `businessNow` 不影响登录、锁定和会话。
 - 登录：先查账号。账号不存在时仍做一次同样代价的 scrypt 计算（对固定的假哈希），再返回 401，使“账号不存在”和“密码错误”在响应和耗时上都不可区分。
 - 锁定：`locked_until > now` 时直接返回 401（同一消息），不校验密码、不计数、不延长锁定。否则校验密码：
   - 错：`failed_count + 1`；达到 5 时设 `locked_until = now + 15 分钟`、`failed_count = 0`；
@@ -453,15 +469,21 @@
 | --- | --- | --- | --- |
 | `POST /api/test/accounts` | `{ "login", "name", "role": "front"\|"supervisor", "password" }` | 201 `{ "account": Account }`；账号已存在时更新姓名、角色、密码，返回 200 | `login` 必须以 `test-` 开头，否则 422；不改 `failed_count`、`locked_until`（不能用它解锁） |
 | `DELETE /api/test/accounts/{login}` | — | 204（不存在也 204） | 只删 `test-e2e-` 开头的账号，其他 422 |
-| `POST /api/test/orders` | 与现有登记相同的寄养单字段：`{ "id", "nursery", "orderedOn", "checkIn", "pickupDate", "pots": [ { "diameterCm", "dailyPrice" } ] }`（数字或十进制字符串） | 201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息（如“约定取回日不能早于进园日”“寄养单 {id} 已存在”） | 走与运维登记相同的 `repo.createOrder`（D-7）；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$`（测试专用苗圃，与真实的两位代码区分开），否则 422；只能建新单，不能直接写出园日、通知、转待处置或结算——这些状态都要经公开接口加测试时钟得到 |
+| `POST /api/test/orders` | 与现有登记相同的寄养单字段：`{ "id", "nursery", "orderedOn", "checkIn", "pickupDate", "pots": [ { "diameterCm", "dailyPrice" } ] }`（数字或十进制字符串） | 201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息（如“约定取回日不能早于进园日”“寄养单 {id} 已存在”） | 走与运维登记相同的 `repo.createOrder`（D-7）；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$`（测试专用苗圃，与真实的两位代码区分开），否则 422；只能建新单，不能直接写出园日、通知、转待处置或结算——这些状态都要经公开接口加业务时钟 `X-Test-Now` 得到 |
 | `DELETE /api/test/nurseries/{code}` | — | 200 `{ "deletedOrders": n }` | `code` 必须匹配上面的测试苗圃格式；删除该苗圃的全部寄养单（连带盆、通知、结算） |
 
-测试时钟（D-8，AC4、AC-101、AC-102 要用）：请求同时带 `X-Test-Token`（正确）与 `X-Test-Now` 时，本次请求的“当前时刻”取 `X-Test-Now`：
+测试时钟（D-8）：分成两只，互不影响，各自只在请求同时带正确的 `X-Test-Token` 时生效（令牌不对或服务没有令牌时，两个头都被忽略，按真实时钟）：
 
-- 取值为带时区的 ISO 8601 时刻（如 `2027-07-09T10:00:00+08:00`），或只有日期 `YYYY-MM-DD`（表示该日在 `NURSERY_TIME_ZONE` 中的 12:00）；
-- 不合格式时 400 `invalid_test_clock`；
-- 影响本次请求里的一切“当前时刻”：今天、会话空闲判断、`last_seen_at`、锁定判断与 `locked_until`、通知的 `recorded_at`、结算的 `settled_at`；
-- 不跨请求保存：不带该头的请求用真实时钟。Playwright 用 `browserContext.setExtraHTTPHeaders({ 'X-Test-Token': …, 'X-Test-Now': … })`，页面导航和页面内 `fetch` 都会带上。
+| 请求头 | 影响什么 | 不影响什么 | 用在哪些验收标准 |
+| --- | --- | --- | --- |
+| `X-Test-Now`（业务时钟 `businessNow`） | “今天”（状态、日期校验、出园与续寄的缺省日期、转待处置的转入日期与条件）；通知的 `recorded_at`、结算的 `settled_at` | 登录、锁定、会话空闲判断、`last_seen_at` | AC4、AC6–AC8、AC10、AC11、AC13、AC14、AC-103～AC-108 |
+| `X-Test-Auth-Now`（登录时钟 `authNow`） | 锁定判断与 `locked_until`；会话空闲判断、会话的 `created_at` 与 `last_seen_at` | “今天”及一切业务数据 | AC-101、AC-102 |
+
+- 取值：带时区的 ISO 8601 时刻（如 `2027-07-09T10:00:00+08:00`）；`X-Test-Now` 另可只写日期 `YYYY-MM-DD`（表示该日在 `NURSERY_TIME_ZONE` 中的 12:00）。不合格式时 400 `invalid_test_clock`（错误体写出是哪个头，不回显取值）。
+- 不跨请求保存：不带该头的请求用真实时钟。
+- 结果：在同一个登录会话里任意切换 `X-Test-Now`（从一天切到后一天，或从真实日期切到 2027 年的算例日期）**不会**被当作无操作而退出登录，切换后不需要重新登录。只有 AC-101、AC-102 的用例使用 `X-Test-Auth-Now`。
+- 使用 `X-Test-Auth-Now` 的注意事项：把它设到将来某时刻后用真实时钟发请求，会话的空闲判断按 `last_seen_at` 算出负数，视为未空闲；因此锁定、空闲用例一律用单独建的一次性账号（7.4、7.5），用完删除账号（会话随账号级联删除），不用两个核验账号做这类测试。
+- Playwright 用 `browserContext.setExtraHTTPHeaders({ 'X-Test-Token': …, 'X-Test-Now': … })`，页面导航和页面内 `fetch` 都会带上；改日期时只需再调一次 `setExtraHTTPHeaders`。
 
 ### 7.3 关键控件的无障碍角色与可见名称
 
@@ -503,13 +525,21 @@
 | 前台 | `test-verify-qiantai` | `核验前台` | `VERIFY_FRONT_PASSWORD` |
 | 主管 | `test-verify-zhuguan` | `核验主管` | `VERIFY_SUPERVISOR_PASSWORD` |
 
-核验中要做锁定（AC-101）时不要用这两个账号，用 `POST /api/test/accounts` 另建一个 `test-verify-lock-<随机>` 前台账号（密码自拟，不写进证据）。核验要的寄养单用 `POST /api/test/orders` 在自取的测试苗圃（如 `TV` + 随机 4 位）中建，结束时用 `DELETE /api/test/nurseries/{code}` 清理。需要“今天”是某一天时用测试时钟头。
+核验怎样拿到造数与测试时钟要用的令牌、怎样造数：
+
+- 令牌：`TEST_HOOK_TOKEN` 是依赖声明中标 `testOnly` 的应用机密，平台把它的 `test` 值以 `AIDH_SECRET_TEST_HOOK_TOKEN` 注入核验、测试环境的准备命令、端到端用例与冒烟（与准备命令同一来源，见 `runtime/candidate.md`）；所以它不写进 `testIdentities`。核验在每个造数请求与需要指定日期的请求上带请求头 `X-Test-Token: <该值>`；令牌不写进核验证据。
+- 寄养单：公开接口没有登记新单的入口（规格 FR-081），核验用 `POST /api/test/orders` 在自取的测试苗圃（`TV` + 随机 4 位大写字母数字）中建单，结束时用 `DELETE /api/test/nurseries/{code}` 清理。在养、待取、代管、待处置、已结束这些状态都经公开接口加业务时钟得到（出园、续寄、转待处置走公开接口，待处置要先由主管账号经转待处置接口转入）。
+- 指定“今天”：请求头 `X-Test-Now: YYYY-MM-DD`（业务时钟，7.2）。用两个核验账号登录后可以在同一会话里任意切换日期，不需要重新登录；切换日期后被退出登录才是缺陷。
+- 锁定（AC-101）、无操作退出（AC-102）：不用两个核验账号，用 `POST /api/test/accounts` 另建 `test-verify-lock-<随机>`、`test-verify-idle-<随机>` 前台账号（密码自拟，不写进证据），配合登录时钟 `X-Test-Auth-Now`（7.2）验证；这两个账号不以 `test-e2e-` 开头，造数入口删不掉，留在测试库中无害（锁定或会话的状态只影响它们自己）。
+- 苗圃筛选（AC-111）：造数入口只接受测试苗圃代码（T-10），核验不能造出苗圃 `LS` 的单子。AC-111 按“任一苗圃代码”核验：在两个自取的测试苗圃中各造几张单，用其中一个代替 `LS`，检查只列出且列全该苗圃的单子、与“代管”筛选组合时只列出该苗圃的代管单。苗圃代码在筛选逻辑中只作为普通文字比较，没有对 `LS` 的特殊处理，所以换代码不影响结论。
 
 ### 7.5 端到端用例怎么运行
 
 - 命令：`npm ci && npx playwright test`（开发者命令 `functionalTests`），平台在测试环境部署健康、准备命令执行后对着测试环境执行。
 - 读取：`AIDH_SERVICE_WEB_URL`（被测地址）、`AIDH_SECRET_TEST_HOOK_TOKEN`；浏览器用镜像预装的 Chromium（`PLAYWRIGHT_BROWSERS_PATH` 已由镜像设置，`@playwright/test` 固定为 1.65.1 与之匹配）。
 - 数据：每个用例文件在 `beforeAll` 中生成自己的测试苗圃代码（`T` + 5 位随机大写字母数字）、自己的账号（`test-e2e-<随机>-qiantai` / `-zhuguan` / `-lock`，随机密码只在内存中）；用例只在自己的苗圃里造单、查列表（列表一律带 `nursery` 条件，不受同时运行的其他用例与冒烟影响）；`afterAll` 删除自己的苗圃和账号。用例之间不依赖、可重复执行。
+- `e2e/support.mjs` 的时钟辅助函数：`setToday(context, 'YYYY-MM-DD')` 只改 `X-Test-Now`，不重新登录（7.2 保证会话不受影响）；`setAuthNow(context, iso)` 只在 `auth.spec.mjs` 的锁定、空闲用例中用，且只对该文件的 `-lock`、`-idle` 一次性账号用。AC4（同一会话依次 5/31、6/1、6/8、6/9）、AC10/AC11（6/1、6/6 记通知，7/8、7/9 转待处置）、AC13/AC14（6/10 续寄、6/11 查看、7/9 出园）都在同一登录会话内连续切换日期，并在每次切换后断言页面仍是已登录状态（顶栏显示账号），以防会话被误判空闲。
+- 锁定用例（AC-101）：所有登录请求都带 `X-Test-Auth-Now`，取用例开始时的真实时刻 T0：T0 时连续 5 次错密码；T0+1 分钟用正确密码仍失败；T0+14 分 59 秒仍失败；T0+15 分钟整（以第 5 次输错的 T0 为起点）用正确密码成功。空闲用例（AC-102）：T0 登录；T0+11 小时 59 分打开列表仍可见；以这次操作为起点再过 12 小时打开任一页面跳到登录页、看不到寄养单数据。
 - 本地自测：编码会话在 Pod 内 `localhost` 启动服务（dev 库、dev 令牌），设 `AIDH_SERVICE_WEB_URL=http://localhost:8080` 后执行同一命令。
 
 ## 8. 怎么证明做对
@@ -532,23 +562,25 @@
 | 验收标准 | 单元（`tests/`） | 集成（`tests-integration/`） | 端到端（`e2e/`） |
 | --- | --- | --- | --- |
 | AC1、AC2、AC3（含细化） | `billing.test.mjs`：三个算例逐项比对 `amount`、`potsSum`、`total`、`minimumFillDays`、`ranges`；88.8 反例 | `api.test.mjs`：出园后 `GET …/settlement` 与预览一致 | `checkout.spec.mjs`：AC1 页面显示 66.675、22.05、逐盆金额相加 88.725、合计 88.7 元、`×1.5（大盆）`；AC3 保底补足 2 天、同日进出 0 个养护日补 3 天 |
-| AC4（含细化） | `status.test.mjs`：5/31、6/1、6/8、6/9 的状态码与字段；进度条日期 | — | `status.spec.mjs`：测试时钟 5/31、6/1、6/8、6/9 打开列表与详情，看徽标与进度说明 |
+| AC4（含细化） | `status.test.mjs`：5/31、6/1、6/8、6/9 的状态码与字段；进度条日期 | `api.test.mjs`：同一会话依次用业务时钟 5/31、6/1、6/8、6/9 请求详情，状态依次为在养、待取、待取、代管，且每次都是 200（不被退出登录） | `status.spec.mjs`：同一登录会话内用业务时钟依次切到 5/31、6/1、6/8、6/9 打开列表与详情，看徽标与进度说明，并确认仍是已登录状态 |
 | AC5、AC-109、AC-110、AC-111 | `listing.test.mjs`：排序键、分页边界 | `api.test.mjs`：五种状态混合时 `status=custody`/`pending_disposal` 只列且列全；counts；27 条分两页 | `list.spec.mjs`：标签筛选、排序顺序 E…F、分页说明文字、苗圃 + 状态组合、单号查找与查无结果 |
 | AC6、AC-104 | `status.test.mjs` | `api.test.mjs`：四种状态各出园；重复确认 409 且结算不变；待处置不回退 | `checkout.spec.mjs`：预览取消不变、确认后已结束、按钮不可用 |
 | AC7、AC8（含细化） | `billing.test.mjs`：52.0、12.00/天、332.0，区间类型 | `api.test.mjs`：转待处置后出园的明细类型 | `checkout.spec.mjs`：AC7 区间表两行文字；AC8 三段 |
 | AC9、AC-105、AC-106 | `rules.test.mjs`：通知日期各边界 | `api.test.mjs`：重复日期 422、PUT/DELETE 405、已结束 409 | `notices.spec.mjs`：两条通知与记录人、四种错误提示、列表不变 |
 | AC10、AC11、AC12、AC-107 | `transfer.test.mjs`：(a)–(d) 与多条同时不满足；R12 | `api.test.mjs`：前台 403 状态不变；待取 409；条件不满足 409 带全部未满足项 | `transfer.spec.mjs`：主管 7/9 成功、7/8 被卡、前台按钮不可用并直接 `POST` 得 403、确认页取消 |
-| AC13、AC14、AC15、AC-108 | `billing.test.mjs`：92.0、12.0、124.0 | `api.test.mjs`：续寄事务（任一字段错误两件都不生效）；已结束 409；并发同号 | `renew.spec.mjs`：AC13/AC14 全流程、续自/续成链接、新单 6/11 为在养、各错误提示 |
-| AC16、AC-101、AC-102、AC-113、AC-115 | `login.test.mjs`、`sessions.test.mjs`：第 5 次锁、15 分钟整解锁、12 小时整失效 | `auth.test.mjs`：未登录访问全部接口 401 且数据不变；不存在账号与错误密码响应相同；`logs.test.mjs`：捕获日志输出，登录成功 / 失败 / 锁定后不含密码原文 | `auth.spec.mjs`：未登录打开各页跳登录页、错密码、锁定与 15 分钟后登录、12 小时后要求重新登录 |
-| AC-103 | `rules.test.mjs` | `api.test.mjs` | `checkout.spec.mjs` |
-| AC-112 | `listing.test.mjs`：每个参数的每种 reason | `api.test.mjs`：400 且错误体有参数名、不含原值 | `list.spec.mjs`：页面提示 |
+| AC13、AC14、AC15、AC-108 | `billing.test.mjs`：92.0、12.0、124.0 | `api.test.mjs`：续寄事务（任一字段错误两件都不生效）；已结束 409；并发同号；**AC15 逐个状态**：在养、待取、代管、待处置四张单各办理一次续寄（待处置一例先用主管账号经 `POST …/transfer` 转入，再续寄），每例断言原单为已结束、有 `kind: "renewal"` 的结算、新单为在养且 `renewedFrom` 指向原单 | `renew.spec.mjs`：AC13/AC14 全流程（同一会话内切换日期）、续自/续成链接、新单 6/11 为在养、各错误提示；待处置单的详情页有可用的“办理续寄”链接 |
+| AC16、AC-101、AC-102、AC-113、AC-115 | `login.test.mjs`、`sessions.test.mjs`：第 5 次锁、15 分钟整解锁、12 小时整失效；`clock.test.mjs`：`X-Test-Now` 不改 `authNow`、`X-Test-Auth-Now` 不改“今天”、令牌不对时两头都忽略；`redirect.test.mjs`：`safeNext` 接受 `/orders`、`/orders/JY27LS0007?status=custody`、`/`，拒绝缺省、空、`//evil.example`、`/\evil.example`、`/\/evil.example`、`https://evil.example`、`javascript:alert(1)`、`orders`、含换行或制表符的值（都返回 `/orders`） | `auth.test.mjs`：未登录访问全部接口 401 且数据不变；不存在账号与错误密码响应相同；同一会话切换业务时钟跨 400 天仍是 200；已登录访问 `/login?next=/\evil.example` 302 到 `/orders`；`logs.test.mjs`：捕获日志输出，登录成功 / 失败 / 锁定后不含密码原文 | `auth.spec.mjs`：未登录打开各页跳登录页、错密码、锁定与 15 分钟后登录、12 小时后要求重新登录 |
+| AC-103 | `rules.test.mjs`；`messages.test.mjs`：页面按参数名、原因、`context` 与输入值拼出的文字等于 4.4 的消息 | `api.test.mjs`：出园预览 `checkOut=2027-06-09` 得 400，`params` 为 `checkOut`/`before_check_in`、`context.checkIn` 为 `2027-06-10`，整个错误体的文字中不含 `2027-06-09`；确认出园 422 的字段消息为规格原文 | `checkout.spec.mjs`：出园日下方显示“出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。” |
+| AC-112 | `listing.test.mjs`：每个参数的每种 reason | `api.test.mjs`：列表、详情、出园预览、续寄预览四个带查询参数的接口都检查：400 且错误体有参数名、不含原值；未列出的参数名得 `unknown` | `list.spec.mjs`：页面提示 |
 | AC-114 | — | — | `list.spec.mjs`、`checkout.spec.mjs`：页面中没有“客户”“电话”字样 |
-| EX-1～EX-4 | 现有 `orders.test.mjs` 照常通过 | `repo.test.mjs`：`createOrder` 同样的规则与消息；登记后出园日为空、列表为在养 | — |
+| EX-1～EX-4 | 现有 `orders.test.mjs` 照常通过 | `repo.test.mjs`：`createOrder` 同样的规则与消息（另加 T-8 的非真实日期一例）；`orders-script.test.mjs`：以子进程执行 `node scripts/orders.mjs create` 登记一张进园日在今天之前、约定取回日在今天之后的单，之后经列表接口看到它为在养、出园日为空；错误输入时输出现有消息、退出码非 0 | —（核验经造数入口登记，走同一个 `repo.createOrder`） |
 
 ### 8.3 测试缺口（公开入口验证不了，只能由开发者测试证明）
 
 - AC-115 中“代码中没有写死的账号密码”“日志中没有密码”：核验看不到代码与服务日志，由 `scripts/check.mjs` 与 `tests-integration/logs.test.mjs` 证明，核验记为 `test-gap`，在验收（G4）时交产品负责人确认。
-- AC-102 的“12 小时”与 AC-101 的“15 分钟”在公开入口上只能借测试时钟验证（不真的等），时钟换算本身由单元测试证明；这一点在核验中如实写明。
+- AC-102 的“12 小时”与 AC-101 的“15 分钟”在公开入口上只能借登录时钟 `X-Test-Auth-Now` 验证（不真的等），时钟换算本身由单元测试证明；这一点在核验中如实写明。
+- EX-1 中“用现有登记做法登记新单”：正式环境的登记做法是运维脚本 `scripts/orders.mjs`（RISK-1，DC-0003），只能在服务容器内执行，核验够不到；核验经造数入口登记（同一个 `repo.createOrder`）验证“列表显示在养、出园日为‘—’”，脚本本身由集成测试 `orders-script.test.mjs` 证明，核验记为 `test-gap`。
+- AC-111 中的“苗圃 LS”：核验用自取的测试苗圃代替（7.4），不是缺口，但在核验证据中写明代替关系。
 
 ## 9. 依赖与部署声明
 
@@ -558,7 +590,7 @@
 | --- | --- |
 | 依赖 `db` | PostgreSQL；推荐 `container`（镜像 `postgres:16`，端口 `pg` 5432，持久存储 2 Gi，数据目录设在挂载路径下的子目录 `pgdata`，以 UID/GID 999 运行，口令由平台生成 `DB_PASSWORD`）；`realInstance` dev、test 都为真；接入字段 `ADDRESS`（目标，主机名:端口）、`DATABASE`、`USER`、`PASSWORD`（机密）；探测脚本 `scripts/probes/db.sh`（握手、登录、执行 `SELECT 1`；支持 SCRAM-SHA-256、MD5、明文三种认证；不走 TLS）；没有具名约束（客户没有提出硬性要求） |
 | 应用配置 `NURSERY_TIME_ZONE` | `secret: false`，dev、test 必填，`requiredInProduction: true`；建议值 `Asia/Shanghai`（由人在准备依赖时提供，见 RISK-6） |
-| 应用机密 `TEST_HOOK_TOKEN` | `secret: true`、`testOnly: true`，dev、test 必填；开放 7.2 的造数入口与测试时钟 |
+| 应用机密 `TEST_HOOK_TOKEN` | `secret: true`、`testOnly: true`，dev、test 必填；开放 7.2 的造数入口与两只测试时钟（`X-Test-Now`、`X-Test-Auth-Now`） |
 
 应用读取：`AIDH_DEP_DB_ADDRESS`、`AIDH_DEP_DB_DATABASE`、`AIDH_DEP_DB_USER`、`AIDH_DEP_DB_PASSWORD`、`AIDH_CONFIG_NURSERY_TIME_ZONE`、`AIDH_SECRET_TEST_HOOK_TOKEN`（可无）、`PORT`（可无，缺省 8080）。`AIDH_DEP_DB_AUTH_MODE` 只会是 `credential`，应用只实现口令登录。`NURSERY_TIME_ZONE` 不是合法 IANA 时区时服务启动失败并写 `fatal` 日志。
 
@@ -594,9 +626,13 @@
 
 ### 11.1 规格本身的问题
 
-- RISK-1 正式环境里怎么登记新寄养单（规格 FR-081、EX-1）：规格要求网页不提供登记页面、登记“沿用现有登记做法”，而现有做法是调用 `createOrder` 往调用方进程内存里写（系统现状），网页服务看不到这些单。证据：`src/orders.mjs:5-7`、`src/orders.mjs:33-41`；系统现状“外部依赖和配置”。本计划的做法：持久化的 `repo.createOrder` 复用同一套校验与消息，运维经 `node scripts/orders.mjs create` 登记（在服务容器内执行，读同样的 `AIDH_DEP_DB_*`）；这不改变产品行为，但意味着上线后前台自己仍不能在网页上登记新单，要靠运维或后续交付补登记页。请技术负责人批准时确认这一做法，或退回规格补一条“正式环境的登记入口”。
+- RISK-1 正式环境里怎么登记新寄养单（规格 FR-081、EX-1）：规格要求网页不提供登记页面、登记“沿用现有登记做法”，而现有做法是调用 `createOrder` 往调用方进程内存里写（系统现状），网页服务看不到这些单。证据：`src/orders.mjs:5-7`、`src/orders.mjs:33-41`；系统现状“外部依赖和配置”。本计划的做法：持久化的 `repo.createOrder` 复用同一套校验与消息，运维经 `node scripts/orders.mjs create` 登记（在服务容器内执行，读同样的 `AIDH_DEP_DB_*`）。
+  - 决定：产品负责人决定不回退规格（DC-HT-DLV-20261228-9066B8F16CA6-0003，2026-12-28，按推荐）。本计划据此按上面的做法实现，不另做登记页面或给其他程序调用的登记接口（范围外，见规则“只做本次”）。
+  - 批准本计划时请技术负责人确认“运维脚本登记”这一做法，并由技术负责人告知产品负责人：上线后前台不能自己登记新寄养单，日常登记要请运维在服务容器内执行脚本，或等后续交付补登记入口。
+  - 遗留影响（写进 README 与实现报告）：若苗圃另有程序调用现有 `src/orders.mjs` 的 `createOrder` 登记，它登记的单只在那个程序的内存里，不会出现在网页上，需要以后另行接通；本次不处理。
+  - 网页中新单仍只通过续寄产生（FR-081）。
 - RISK-2 规格 FR-012 / FR-051 的文案写作“7 月 9 日”（数字与汉字之间有空格），组织决定日期显示用 `Intl.DateTimeFormat`；`zh-CN` 输出为“7月9日”（无空格）。本计划用 `formatToParts` 取出月、日后按规格文案拼空格，二者都满足；不另提问。
-- RISK-3 规格 AC-102 / AC-101 的“12 小时”“15 分钟”在测试环境中无法真实等待，只能借测试时钟（7.2）；时钟只在带正确令牌时生效，正式环境不开放。
+- RISK-3 规格 AC-102 / AC-101 的“12 小时”“15 分钟”在测试环境中无法真实等待，只能借登录时钟 `X-Test-Auth-Now`（7.2）；测试时钟只在带正确令牌时生效，正式环境不开放。
 
 ### 11.2 技术风险
 
@@ -618,8 +654,10 @@
 - T-4 会话存库而不是签名 Cookie：要能做“12 小时无操作失效”（需要服务端记录最近操作时刻）与“退出即失效”。
 - T-5 结算结果整体以 JSON 快照保存：FR-062 要求结算页与确认时一致，不受日后规则代码变动影响。
 - T-6 账号由运维脚本 `scripts/accounts.mjs` 预设（意图假设 7“账号在部署时预先设好”，没有账号管理页面）：在服务容器内执行，密码从标准输入读，不进命令行参数、不进日志。
-- T-7 查询参数遇到未列出的参数名时拒绝（400 `unknown`）：组织说明要求写明并在同一服务内一致，本服务以前没有接口，取更不易让调用方误以为条件生效的一种。
-- T-8 持久化登记在现有规则之外多拒绝“格式对但不是真实日历日”的日期（如 `2027-02-30`），消息仍用现有的 `{字段} 不是 YYYY-MM-DD 格式`：数据库日期列存不下这种值，否则会变成 500。现有内存版 `createOrder` 行为不变（列入结果信封的 `narrowings`）。
+- T-7 查询参数遇到未列出的参数名时拒绝（400 `unknown`）：组织说明要求写明并在同一服务内一致，本服务以前没有接口，取更不易让调用方误以为条件生效的一种。技术负责人已接受（DC-HT-DLV-20261228-9066B8F16CA6-0002，按推荐）；列表页地址带多余参数时显示“列表条件不合要求”是已接受的结果。
+- T-8 持久化登记在现有规则之外多拒绝“格式对但不是真实日历日”的日期（如 `2027-02-30`），消息仍用现有的 `{字段} 不是 YYYY-MM-DD 格式`：数据库日期列存不下这种值，否则会变成 500。现有内存版 `createOrder` 行为不变（列入结果信封的 `narrowings`）。技术负责人已接受（DC-HT-DLV-20261228-9066B8F16CA6-0001，按推荐）。
+- T-11 两只测试时钟（7.2）：业务时钟与登录时钟分开，使测试中切换日期不影响登录会话，而锁定与空闲仍可借登录时钟验证；两者都只在测试令牌正确时生效，正式环境不开放（第 14 节 RV-1）。
+- T-12 出园预览、续寄预览的 400 错误体不带参数原值，提示文字由页面拼出（5.3）：保留 GET 预览（只读、可重复），满足组织说明“错误体不回显参数原值”，页面看到的文字不变（第 14 节 RV-2）。
 - T-9 列表同状态内再按单号升序：R1 未规定同一约定取回日之间的先后，加这一键只为分页稳定。
 - T-10 测试苗圃代码格式 `^T[0-9A-Z]{3,15}$`：与真实两位代码区分，造数和清理入口只能碰这些苗圃，保证测试入口碰不到真实数据。
 
@@ -630,6 +668,17 @@
 - H-3 探测脚本的 SCRAM-SHA-256 计算已用 RFC 7677 的测试向量核对一致、连不上时的输出已实测；但本 Pod 没有 PostgreSQL，没有对真实实例跑过。若平台探测失败，在准备依赖时按探测证据修脚本（属于计划的一部分，回到计划修订）。
 - H-4 本 Pod 的 Node 是 26，平台文档写 Pod 预装 Node 22；代码只用 Node 22 已有的接口（`node:test`、`fetch`、`crypto.scrypt`、`Intl`），镜像固定 `node:22`。
 
-## 14. 不同意的计划审查意见
+## 14. 计划审查意见的处理（第 2 版）
 
-本版是第一版，还没有计划审查意见。
+第 1 轮审查的意见全部采纳，没有不同意的意见。
+
+| 编号 | 意见 | 处理 | 改动位置 |
+| --- | --- | --- | --- |
+| RV-1 | 测试时钟也用于会话空闲判断，切换日期后会被当作 12 小时无操作而退出登录 | 采纳审查给出的第一种做法：分成业务时钟 `X-Test-Now` 与登录时钟 `X-Test-Auth-Now`，会话空闲与最近操作时刻不受业务时钟影响，只有锁定、空闲用例用登录时钟；切换日期不需要重新登录 | D-8；第 2 节 `clock.mjs`；3.3；第 6 节；7.2；7.4；7.5；8.2 AC4、AC16 行；T-11 |
+| RV-2 | 出园预览、续寄预览的 400 错误提示带出了参数原值 | 采纳第一种做法：400 错误体只给参数名、原因与 `context`（进园日、今天），页面用自己的输入拼出 FR-060、FR-072 的提示，页面文字不变 | 5.1；5.3 两个预览；第 4 步 `messages.mjs`；8.2 AC-103、AC-112 行；T-12 |
+| RV-3 | AC15 缺少在养、待取、待处置三种状态的续寄测试 | 采纳：集成测试加四种状态各续寄一次（待处置先经转待处置接口转入） | 8.2 AC13–AC15 行 |
+| RV-4 | 核验从哪里拿到测试令牌没有写；AC-111 的苗圃 LS 只能换代码验证 | 采纳：写明令牌以 `AIDH_SECRET_TEST_HOOK_TOKEN` 注入核验（`testOnly` 应用机密的 `test` 值，与准备命令同一来源）；AC-111 用测试苗圃代替 LS | 7.4；8.3 |
+| RV-5 | 登录后跳转地址没有排除 `/\` 开头 | 采纳：`safeNext` 第 2 个字符既不能是 `/` 也不能是 `\`，并排除控制字符；加单元测试与集成测试 | 第 2 节 `redirect.mjs`；5.5；8.2 AC16 行 |
+| RV-6 | 规格问题：新单登记“沿用现有登记做法”，现有做法写进程内存 | 产品负责人决定不回退（DC-0003）；按运维脚本登记实现，批准时由技术负责人确认并告知产品负责人；加脚本的集成测试 | 11.1 RISK-1；第 5 步 `scripts/orders.mjs`、`README.md`；8.2 EX 行；8.3 |
+| DC-0001 | T-8 持久化登记多拒绝非真实日历日 | 技术负责人接受，照第 1 版 | T-8；结果信封 `narrowings` |
+| DC-0002 | T-7 未列出的查询参数名一律拒绝 | 技术负责人接受，照第 1 版 | 5.1；T-7 |

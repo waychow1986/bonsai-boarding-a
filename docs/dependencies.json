@@ -55,7 +55,7 @@
     },
     {
       "name": "TEST_HOOK_TOKEN",
-      "purpose": "只在测试环境开放的造数入口与测试时钟的令牌：请求头 X-Test-Token 与它一致时，服务才开放 /api/test/ 下的造数、清理入口并接受 X-Test-Now 测试时钟。没有提供时这些入口一律返回 404、测试时钟头被忽略。",
+      "purpose": "只在测试环境开放的造数入口与测试时钟的令牌：请求头 X-Test-Token 与它一致时，服务才开放 /api/test/ 下的造数、清理入口并接受测试时钟请求头 X-Test-Now（业务日期）与 X-Test-Auth-Now（登录锁定与会话空闲）。没有提供时这些入口一律返回 404、测试时钟头被忽略。",
       "secret": true,
       "testOnly": true,
       "environments": [ "dev", "test" ],
