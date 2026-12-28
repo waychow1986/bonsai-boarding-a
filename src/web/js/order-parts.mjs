@@ -1,0 +1,72 @@
+// 单子详情的几块卡片：转待处置条件（FR-051；LF-008）与取回通知（FR-043；LF-009）。转待处置确认页也用条件说明。
+
+import { h } from './dom.mjs';
+import { monthDay } from './format.mjs';
+
+export const CONDITION_TITLES = {
+  custody_days: '代管满 30 个养护日（第 31 个代管养护日起可转）',
+  notice_count: '有效取回通知至少 2 次（约定取回日当天及以后）',
+  notice_span: '最早与最晚一次有效通知相差不少于 5 天',
+};
+
+export function conditionDetail(item) {
+  switch (item.key) {
+    case 'custody_days':
+      return `今天是第 ${item.custodyDay} 个代管养护日${item.result === 'unmet' ? `，最早 ${monthDay(item.earliestOn)} 可转` : ''}`;
+    case 'notice_count': {
+      const ignored = item.ignoredDates.length ? `；${item.ignoredDates.map(monthDay).join('、')} 早于约定取回日，不计入` : '';
+      return `有效通知 ${item.validCount} 次${ignored}`;
+    }
+    case 'notice_span':
+      if (item.result === 'undetermined') return '有效通知不足 2 次，暂无法判断';
+      return `${monthDay(item.first)} 至 ${monthDay(item.last)}，相差 ${item.spanDays} 天`;
+    default:
+      return '';
+  }
+}
+
+const MARK = { met: ['y', '✓', '满足'], unmet: ['n', '✗', '不满足'], undetermined: ['u', '–', '暂无法判断'] };
+
+export function conditionList(items) {
+  return h('ul', { class: 'checks' }, items.map((item) => {
+    const [cls, sign, text] = MARK[item.result];
+    return h('li', {},
+      h('span', { class: cls, 'aria-hidden': 'true' }, sign),
+      h('div', {}, h('span', { class: 'sr-only' }, `${text}：`), CONDITION_TITLES[item.key], h('br'),
+        h('span', { class: 'muted small' }, conditionDetail(item))));
+  }));
+}
+
+/** 被卡住时的提示框：列出全部不满足的条件（暂无法判断的不列）。 */
+export function blockedAlert(items) {
+  const unmet = items.filter((i) => i.result === 'unmet');
+  return h('div', { class: 'alert err', role: 'alert' },
+    h('b', {}, '没有转为待处置，单子保持“代管”。'), '还差以下条件：',
+    h('ul', {}, unmet.map((i) => h('li', {}, `${CONDITION_TITLES[i.key]}：${conditionDetail(i)}`))));
+}
+
+export function transferCard(data, { blocked, onTransfer }) {
+  const { order, permissions } = data;
+  const t = order.transfer;
+  const isSupervisor = permissions.canTransfer;
+  return h('section', { class: 'card', 'aria-label': '转待处置' },
+    h('h2', {}, '转待处置 ', t.allMet ? h('span', { class: 'tag ok' }, '可转') : h('span', { class: 'tag no' }, '条件未满足')),
+    blocked ? blockedAlert(blocked) : null,
+    conditionList(t.items),
+    h('div', { class: 'actions top' },
+      isSupervisor
+        ? [h('button', { type: 'button', class: 'btn warn', onclick: onTransfer }, '转为待处置'),
+          h('span', { class: 'muted small' }, '点击后先确认；确认时系统再校验一次条件，条件不满足不会转。')]
+        : [h('button', { type: 'button', class: 'btn', disabled: true, title: '只有主管可以转待处置' }, '转为待处置'),
+          h('span', { class: 'muted small' }, '只有主管可以转待处置。条件满足时请联系主管处理。')]));
+}
+
+export function noticesTable(order) {
+  if (!order.notices.length) return h('p', { class: 'muted' }, '还没有记录取回通知。');
+  return h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '取回通知记录' },
+    h('thead', {}, h('tr', {}, h('th', {}, '通知日期'), h('th', {}, '是否计入'), h('th', {}, '记录人'))),
+    h('tbody', {}, order.notices.map((n) => h('tr', {},
+      h('td', {}, n.date),
+      h('td', {}, n.counted ? h('span', { class: 'tag' }, '计入转待处置条件') : h('span', { class: 'tag no' }, '早于约定取回日，不计入')),
+      h('td', { class: 'muted' }, n.recordedByName))))));
+}

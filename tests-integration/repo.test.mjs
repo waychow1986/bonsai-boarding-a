@@ -1,0 +1,119 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createTestDb, orderInput } from './helpers.mjs';
+import * as repo from '../src/db/repo.mjs';
+
+let db;
+before(async () => { db = await createTestDb(); });
+after(async () => { await db?.close(); });
+
+const actor = { login: 'test-front', name: '王敏' };
+const ctx = (today) => ({ today, now: new Date(`${today}T04:00:00Z`), actor });
+
+test('EX-1：持久化登记沿用现有规则与消息', async () => {
+  await repo.createOrder(db.pool, orderInput('JY27QS0001'));
+  const order = await repo.getOrder(db.pool, 'JY27QS0001');
+  assert.equal(order.checkOut, null);
+  assert.equal(order.pickupDate, '2027-06-01');
+  assert.deepEqual(order.pots, [{ seq: 1, diameterCm: '25', dailyPrice: '4' }]);
+  const cases = [
+    [orderInput('JY27QS0001'), '寄养单 JY27QS0001 已存在'],
+    [orderInput('X1', { pickupDate: '2027-05-01' }), '约定取回日不能早于进园日'],
+    [orderInput('X2', { nursery: '' }), '缺少 nursery'],
+    [orderInput('X3', { checkIn: '2027/05/20' }), 'checkIn 不是 YYYY-MM-DD 格式'],
+    [orderInput('X4', { pots: [] }), '至少要有一盆'],
+    [orderInput('X5', { pots: [{ diameterCm: 0, dailyPrice: 4 }] }), '每盆要有大于 0 的盆径和日单价'],
+    // T-8：格式对但不是真实日历日
+    [orderInput('X6', { orderedOn: '2027-02-30' }), 'orderedOn 不是 YYYY-MM-DD 格式'],
+  ];
+  for (const [input, message] of cases) {
+    await assert.rejects(repo.createOrder(db.pool, input), (err) => err instanceof repo.OrderInputError && err.message === message);
+  }
+  assert.equal(await repo.getOrder(db.pool, 'X6'), null);
+});
+
+test('EX-2：已出园、已转待处置、已续寄的单子按单号仍能查到；查不到为 null', async () => {
+  assert.equal(await repo.getOrder(db.pool, 'NOPE'), null);
+  await repo.createOrder(db.pool, orderInput('EX2-A'));
+  await repo.checkoutOrder(db.pool, 'EX2-A', '2027-06-10', ctx('2027-06-10'));
+  assert.equal((await repo.getOrder(db.pool, 'EX2-A')).checkOut, '2027-06-10');
+});
+
+test('出园：保存结算并结束；重复确认 409，结算不变', async () => {
+  await repo.createOrder(db.pool, orderInput('CO-1', { checkIn: '2027-05-30' }));
+  const first = await repo.checkoutOrder(db.pool, 'CO-1', '2027-06-10', ctx('2027-06-10'));
+  assert.equal(first.settlement.total, '52.0');
+  assert.equal(first.settlement.kind, 'checkout');
+  const again = await repo.checkoutOrder(db.pool, 'CO-1', '2027-06-11', ctx('2027-06-11'));
+  assert.deepEqual(again, { error: 'order_closed' });
+  assert.deepEqual(await repo.getSettlement(db.pool, 'CO-1'), first.settlement);
+  assert.deepEqual(await repo.getSettlementSummary(db.pool, 'CO-1'), { careDays: 11, minimumFillDays: 0, surchargeDays: 2, total: '52.0' });
+});
+
+test('出园日不合要求时不结算', async () => {
+  await repo.createOrder(db.pool, orderInput('CO-2', { checkIn: '2027-06-10', pickupDate: '2027-06-20' }));
+  const r = await repo.checkoutOrder(db.pool, 'CO-2', '2027-06-09', ctx('2027-07-09'));
+  assert.equal(r.error, 'validation_failed');
+  assert.equal(r.fields[0].message, '出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。');
+  assert.equal((await repo.getOrder(db.pool, 'CO-2')).checkOut, null);
+});
+
+test('通知：保存、记录人、同日重复被拒、已结束不能记', async () => {
+  await repo.createOrder(db.pool, orderInput('NT-1'));
+  const r = await repo.addNotice(db.pool, 'NT-1', '2027-06-01', ctx('2027-06-02'));
+  assert.deepEqual(r, { ok: true, notice: { date: '2027-06-01', counted: true, recordedByName: '王敏' } });
+  const dup = await repo.addNotice(db.pool, 'NT-1', '2027-06-01', ctx('2027-06-02'));
+  assert.equal(dup.fields[0].code, 'duplicate_date');
+  await repo.checkoutOrder(db.pool, 'NT-1', '2027-06-02', ctx('2027-06-02'));
+  assert.deepEqual(await repo.addNotice(db.pool, 'NT-1', '2027-06-02', ctx('2027-06-02')), { error: 'order_closed' });
+});
+
+test('AC13/AC14：续寄一个事务内结算原单并生成新单', async () => {
+  await repo.createOrder(db.pool, orderInput('RN-1'));
+  const r = await repo.renewOrder(db.pool, 'RN-1', { renewOn: '2027-06-10', newOrderId: 'RN-2', newPickupDate: '2027-06-30' }, ctx('2027-06-10'));
+  assert.equal(r.ok, true);
+  assert.equal(r.settlement.total, '92.0');
+  assert.equal(r.settlement.kind, 'renewal');
+  const original = await repo.getOrder(db.pool, 'RN-1');
+  assert.equal(original.checkOut, '2027-06-10');
+  assert.equal(original.renewedTo, 'RN-2');
+  const next = await repo.getOrder(db.pool, 'RN-2');
+  assert.deepEqual([next.orderedOn, next.checkIn, next.pickupDate, next.nursery, next.renewedFrom, next.checkOut], ['2027-06-10', '2027-06-10', '2027-06-30', 'QS', 'RN-1', null]);
+  assert.deepEqual(next.pots, original.pots);
+});
+
+test('AC-108：续寄任一字段不合要求，两件都不生效', async () => {
+  await repo.createOrder(db.pool, orderInput('RN-3'));
+  const r = await repo.renewOrder(db.pool, 'RN-3', { renewOn: '2027-06-10', newOrderId: 'RN-1', newPickupDate: '2027-06-10' }, ctx('2027-06-10'));
+  assert.deepEqual(r.fields.map((f) => f.code), ['exists', 'not_after_renew_on']);
+  assert.equal((await repo.getOrder(db.pool, 'RN-3')).checkOut, null);
+  assert.equal(await repo.getSettlement(db.pool, 'RN-3'), null);
+});
+
+test('转待处置：条件满足时记下日期与操作人；不满足保持代管', async () => {
+  await repo.createOrder(db.pool, orderInput('TR-1'));
+  const boss = { today: '2027-07-08', now: new Date(), actor: { login: 'test-boss', name: '李建国' } };
+  assert.deepEqual(await repo.transferOrder(db.pool, 'TR-1', { ...boss, today: '2027-06-05' }), { error: 'not_in_custody' });
+  await repo.addNotice(db.pool, 'TR-1', '2027-06-01', ctx('2027-06-01'));
+  await repo.addNotice(db.pool, 'TR-1', '2027-06-06', ctx('2027-06-06'));
+  const blocked = await repo.transferOrder(db.pool, 'TR-1', boss);
+  assert.equal(blocked.error, 'transfer_conditions_unmet');
+  assert.equal(blocked.transfer.items[0].result, 'unmet');
+  assert.equal((await repo.getOrder(db.pool, 'TR-1')).transferredOn, null);
+  const ok = await repo.transferOrder(db.pool, 'TR-1', { ...boss, today: '2027-07-09' });
+  assert.deepEqual(ok.order.transferInfo, { on: '2027-07-09', byName: '李建国' });
+  assert.equal(ok.order.status.code, 'pending_disposal');
+  const s = await repo.checkoutOrder(db.pool, 'TR-1', '2027-07-10', ctx('2027-07-10'));
+  assert.equal(s.settlement.total, '332.0');
+});
+
+test('列表行与苗圃', async () => {
+  await repo.createOrder(db.pool, orderInput('LS-1', { nursery: 'LS', pots: [{ diameterCm: 40, dailyPrice: '6.35' }, { diameterCm: 25, dailyPrice: '3.15' }] }));
+  const rows = await repo.listOrderRows(db.pool, { nursery: 'LS' });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].potCount, 2);
+  assert.equal(rows[0].noticeCount, 0);
+  assert.deepEqual(rows[0].noticeDates, []);
+  assert.deepEqual(await repo.listNurseries(db.pool), ['LS', 'QS']);
+  assert.equal((await repo.listOrderRows(db.pool, { id: 'LS-1' })).length, 1);
+});

@@ -1,10 +1,13 @@
 # 盆栽寄养
 
-苗圃的盆栽寄养服务：客户把盆栽寄放在苗圃，按天付养护费，到期取回。本仓库是业务核心模块（Node.js，ES 模块，不依赖第三方包）。
+苗圃的盆栽寄养服务：客户把盆栽寄放在苗圃，按天付养护费，到期取回。本仓库包含业务核心模块和前台、主管使用的网页服务（Node.js，ES 模块）。
 
 ## 已有功能
 
-- `src/orders.mjs`：寄养单的登记与查询（`createOrder`、`findOrder`、`listOrders`），数据存在调用方传入的存储对象里（`createStore()`）。
+- `src/orders.mjs`：寄养单的登记与查询（`createOrder`、`findOrder`、`listOrders`），数据存在调用方传入的存储对象里（`createStore()`）。行为不变；另把内部校验函数以 `validateOrderInput` 导出，供持久化登记复用同一套规则与消息。
+- 网页服务 `src/server/main.mjs`：登录；寄养单列表（状态筛选、苗圃筛选、单号查找、分页）；单子详情；记录取回通知；登记出园与结算；续寄；主管转待处置。接口见 `docs/api.md`。
+  - 计费、状态、转待处置条件、日期校验在 `src/domain/`（纯函数，金额用 BigInt 定点计算）。
+  - 数据存 PostgreSQL（`src/db/`），启动时自动建表（只建不删）。
 
 ## 寄养单的数据
 
@@ -22,8 +25,68 @@
 
 日期一律是 `YYYY-MM-DD` 字符串，按苗圃所在地的日历日，不含时刻。
 
+## 启动网页服务
+
+```
+npm ci
+npm start        # 即 node src/server/main.mjs，监听 PORT（缺省 8080）
+```
+
+需要的环境变量（由平台注入，不写进代码与日志）：
+
+| 变量 | 用途 |
+| --- | --- |
+| `AIDH_DEP_DB_ADDRESS`、`AIDH_DEP_DB_DATABASE`、`AIDH_DEP_DB_USER`、`AIDH_DEP_DB_PASSWORD` | PostgreSQL 连接 |
+| `AIDH_CONFIG_NURSERY_TIME_ZONE` | 苗圃所在地时区（IANA 名称，如 `Asia/Shanghai`），用来确定“今天”；缺失或不合法时服务不启动 |
+| `AIDH_SECRET_TEST_HOOK_TOKEN` | 只在测试环境提供：开放 `/api/test/` 造数入口与测试时钟请求头；正式环境不提供 |
+| `PORT` | 可选，缺省 8080 |
+
+## 运维脚本（在服务容器内执行，读同样的环境变量）
+
+### 预设账号
+
+账号没有管理页面，由运维预设。密码从标准输入读一行，不进命令行参数、不回显、不打印：
+
+```
+node scripts/accounts.mjs upsert --login qiantai01 --name 王敏 --role front
+node scripts/accounts.mjs upsert --login zhuguan01 --name 李建国 --role supervisor
+```
+
+`--role` 为 `front`（前台）或 `supervisor`（主管）。对已有账号执行会更新姓名、角色和密码（不解除锁定）。
+
+### 正式环境登记新寄养单
+
+网页不提供“登记寄养单”页面，网页中新单只通过续寄产生。正式环境的新寄养单由运维在服务容器内执行脚本登记（本交付人的决定 DC-0003）：
+
+```
+node scripts/orders.mjs create < order.json
+```
+
+`order.json` 示例：
+
+```json
+{
+  "id": "JY27QS0050",
+  "nursery": "QS",
+  "orderedOn": "2027-07-08",
+  "checkIn": "2027-07-09",
+  "pickupDate": "2027-07-30",
+  "pots": [ { "diameterCm": 32, "dailyPrice": "4.50" }, { "diameterCm": 42, "dailyPrice": "6.00" } ]
+}
+```
+
+规则与提示和现有登记 `createOrder` 相同，另外拒绝格式对但不是真实日历日的日期（如 `2027-02-30`，提示“{字段} 不是 YYYY-MM-DD 格式”）。成功时输出 `已登记 {单号}`；失败时输出原消息并以非 0 退出。
+
+注意：如果苗圃另有程序直接调用 `src/orders.mjs` 的 `createOrder` 登记，那样登记的单只在该程序的内存里，不会出现在网页上，需要以后另行接通。
+
 ## 测试
 
 ```
-npm test        # 即 node --test tests/，几秒内完成
+npm test                    # 单元测试：node --test tests/，几秒内完成，不连库
+npm run check               # 静态检查：语法、JSON 声明、src/ 中无写死口令
+npm run build               # 构建检查：模块能导入、页面引用的静态文件存在
+npm run test:integration    # 集成测试：连 AIDH_DEP_DB_* 指向的库，每个文件在临时模式 it_* 中运行并删除
+npm run test:e2e            # 端到端：对着 AIDH_SERVICE_WEB_URL，需要 AIDH_SECRET_TEST_HOOK_TOKEN
 ```
+
+端到端用例每个文件自取测试苗圃（`T` 开头）和 `test-e2e-` 账号，结束时删除，可以重复执行、并行执行。
