@@ -1,0 +1,29 @@
+# AC16 第 3 轮操作记录（2026-12-28T13:13:06.315Z，环境 https://cand-9066b8f16ca6.eastus2.cloudapp.azure.com）
+- 造数：测试苗圃 TVE740，寄养单 JY27TVE740R1（进园 2027-05-20，约定 2027-06-01，一盆 25 厘米 4.00 元）→ 201
+- 未登录打开 / → 到 /login?reason=required；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders → 到 /login?reason=required&next=%2Forders；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVE740R1 → 到 /login?reason=required&next=%2Forders%2FJY27TVE740R1；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVE740R1/checkout → 到 /login?reason=required&next=%2Forders%2FJY27TVE740R1%2Fcheckout；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVE740R1/settlement → 到 /login?reason=required&next=%2Forders%2FJY27TVE740R1%2Fsettlement；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVE740R1/renew → 到 /login?reason=required&next=%2Forders%2FJY27TVE740R1%2Frenew；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVE740R1/transfer → 到 /login?reason=required&next=%2Forders%2FJY27TVE740R1%2Ftransfer；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 截图：AC16/r3/1-login-required.png
+- 未登录 GET /api/v1/orders → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 未登录 GET /api/v1/me → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 未登录 GET /api/v1/orders/JY27TVE740R1 → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 未登录 GET /api/v1/orders/JY27TVE740R1/checkout-preview?checkOut=2027-06-10 → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 前台账号 + 错误密码 → /login；提示：账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。；密码框值为空=true
+- 截图：AC16/r3/2-wrong-password.png
+- 不存在的账号 → /login；提示：账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。
+- 截图：AC16/r3/3-no-such-user.png
+- 接口对比：错误密码 → 401 {"error":{"code":"invalid_credentials","message":"账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。"}}；不存在账号 → 401 {"error":{"code":"invalid_credentials","message":"账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。"}}；完全相同=true
+- 前台正确账号密码 → /orders；顶栏：苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出
+- 登录后打开详情 → /orders/JY27TVE740R1；页面含单号=true
+- 截图：AC16/r3/4-logged-in-detail.png
+- 点“退出”→ /login
+- 退出后打开详情 → /login?reason=required&next=%2Forders%2FJY27TVE740R1；页面含单号=false
+- 截图：AC16/r3/5-after-logout.png
+- 主管正确账号密码 → /orders；顶栏：苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出
+- 截图：AC16/r3/6-supervisor-logged-in.png
+- 手机 390 宽度：登录失败提示 账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。；页面 scrollWidth=390
+- 截图：AC16/r3/7-m390-login-error.png
