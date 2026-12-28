@@ -1,0 +1,25 @@
+# AC16 操作记录（2026-12-28T12:44:28.009Z，环境 https://cand-9066b8f16ca6.eastus2.cloudapp.azure.com）
+
+- 未登录打开 / → 到 /login?reason=required；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders → 到 /login?reason=required&next=%2Forders；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVHPAND1 → 到 /login?reason=required&next=%2Forders%2FJY27TVHPAND1；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVHPAND1/checkout → 到 /login?reason=required&next=%2Forders%2FJY27TVHPAND1%2Fcheckout；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVHPANG1/settlement → 到 /login?reason=required&next=%2Forders%2FJY27TVHPANG1%2Fsettlement；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVHPAND1/renew → 到 /login?reason=required&next=%2Forders%2FJY27TVHPAND1%2Frenew；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 未登录打开 /orders/JY27TVHPAND1/transfer → 到 /login?reason=required&next=%2Forders%2FJY27TVHPAND1%2Ftransfer；页面含单号=false；提示：请先登录。登录后才能查看寄养单。
+- 截图：AC16/1-login-required.png
+- 未登录 GET /api/v1/orders → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 未登录 GET /api/v1/me → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 未登录 GET /api/v1/orders/JY27TVHPAND1 → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 未登录 GET /api/v1/orders/JY27TVHPANG1/settlement → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 未登录 GET /api/v1/orders/JY27TVHPAND1/checkout-preview → 401 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+- 正确账号 + 错误密码 → /login；提示：账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。；密码框值为空=true
+- 截图：AC16/2-wrong-password.png
+- 不存在的账号 → /login；提示：账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。
+- 截图：AC16/3-no-such-user.png
+- 接口对比：错误密码 → 401 {"error":{"code":"invalid_credentials","message":"账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。"}}；不存在账号 → 401 {"error":{"code":"invalid_credentials","message":"账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。"}}；完全相同=true
+- 正确账号密码登录 → /orders；顶栏：苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出
+- 截图：AC16/4-logged-in.png
+- 点“退出”→ /login
+- 退出后打开详情 → /login?reason=required&next=%2Forders%2FJY27TVHPAND1
+- 截图：AC16/5-after-logout.png

@@ -1,0 +1,35 @@
+# LF 操作记录（2026-12-28T12:45:38.181Z，环境 https://cand-9066b8f16ca6.eastus2.cloudapp.azure.com）
+
+- 原型页面用 Chromium 以 file:// 打开后截图（proto-*.png，1440 宽）；应用页面以 app-*.png（1440）与 m390-*.png（390 宽手机竖屏）截图
+- 原型截图已生成
+- 观感用数据（苗圃 TVPN7V）：JY27TVPN7V01 代管（进园 6/10、约定 6/20，盆 28/28/42，通知 6/18、6/20、6/22）；JY27TVPN7V02 于 6/10 续寄成 JY27TVPN7V03（新约定 7/20）
+- app-qt-orders.png：/orders?nursery=TVPN7V；页面宽 scrollWidth=1440、视口 1440
+- app-qt-orders-all.png：/orders；页面宽 scrollWidth=1440、视口 1440
+- app-qt-order-custody.png：/orders/JY27TVPN7V01；页面宽 scrollWidth=1440、视口 1440
+- app-qt-order-closed.png：/orders/JY27TVPN7V02；页面宽 scrollWidth=1440、视口 1440
+- app-qt-order-new.png：/orders/JY27TVPN7V03；页面宽 scrollWidth=1440、视口 1440
+- app-qt-checkout.png：/orders/JY27TVPN7V01/checkout；页面宽 scrollWidth=1440、视口 1440
+- app-qt-settlement.png：/orders/JY27TVPN7V02/settlement；页面宽 scrollWidth=1440、视口 1440
+- app-qt-renew.png：/orders/JY27TVPN7V01/renew；页面宽 scrollWidth=1440、视口 1440
+- app-qt-transfer.png：/orders/JY27TVPN7V01/transfer；页面宽 scrollWidth=1440、视口 1440
+- app-qt-settlement-fill.png：/orders/JY27TVHPANF1/settlement；页面宽 scrollWidth=1440、视口 1440
+- app-qt-checkout-error.png / app-qt-renew-error.png / app-qt-note-error.png：出园日 6/09、续寄单号重复 + 新约定 = 今天、通知重复 6/22 的错误状态
+- app-zg-orders.png：/orders?nursery=TVPN7V；页面宽 scrollWidth=1440、视口 1440
+- app-zg-order-custody.png：/orders/JY27TVPN7V01；页面宽 scrollWidth=1440、视口 1440
+- app-zg-transfer.png：/orders/JY27TVPN7V01/transfer；页面宽 scrollWidth=1440、视口 1440
+- app-zg-transfer-blocked.png：主管确认后被卡住
+- m390-qt-orders.png：/orders?nursery=TVPN7V；页面宽 scrollWidth=1037、视口 390（有横向滚动）
+- m390-qt-orders-all.png：/orders；页面宽 scrollWidth=945、视口 390（有横向滚动）
+- m390-qt-order-custody.png：/orders/JY27TVPN7V01；页面宽 scrollWidth=390、视口 390
+- m390-qt-order-closed.png：/orders/JY27TVPN7V02；页面宽 scrollWidth=390、视口 390
+- m390-qt-order-new.png：/orders/JY27TVPN7V03；页面宽 scrollWidth=390、视口 390
+- m390-qt-checkout.png：/orders/JY27TVPN7V01/checkout；页面宽 scrollWidth=390、视口 390
+- m390-qt-settlement.png：/orders/JY27TVPN7V02/settlement；页面宽 scrollWidth=390、视口 390
+- m390-qt-renew.png：/orders/JY27TVPN7V01/renew；页面宽 scrollWidth=390、视口 390
+- m390-qt-transfer.png：/orders/JY27TVPN7V01/transfer；页面宽 scrollWidth=390、视口 390
+- m390-qt-settlement-fill.png：/orders/JY27TVHPANF1/settlement；页面宽 scrollWidth=390、视口 390
+- m390-qt-checkout-error.png / m390-qt-renew-error.png / m390-qt-note-error.png：出园日 6/09、续寄单号重复 + 新约定 = 今天、通知重复 6/22 的错误状态
+- m390-zg-orders.png：/orders?nursery=TVPN7V；页面宽 scrollWidth=1037、视口 390（有横向滚动）
+- m390-zg-order-custody.png：/orders/JY27TVPN7V01；页面宽 scrollWidth=390、视口 390
+- m390-zg-transfer.png：/orders/JY27TVPN7V01/transfer；页面宽 scrollWidth=390、视口 390
+- m390-zg-transfer-blocked.png：主管确认后被卡住
