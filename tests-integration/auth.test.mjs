@@ -91,6 +91,22 @@ test('AC-101：锁定 15 分钟（登录时钟）', async () => {
   assert.equal((await c.login('test-it-lock', 'lock-pw')).status, 200);
 });
 
+test('AC-101 并发：同一账号同时发出 20 次错误密码，账号被锁定、锁定不被延长', async () => {
+  await hook(srv, 'POST', '/api/test/accounts', { login: 'test-it-burst', name: '并发', role: 'front', password: 'burst-pw' });
+  const t0 = Date.parse('2032-01-01T00:00:00Z');
+  const burst = Array.from({ length: 20 }, () => {
+    const c = client(srv);
+    c.authNow = new Date(t0).toISOString();
+    return c.login('test-it-burst', 'bad');
+  });
+  for (const r of await Promise.all(burst)) assert.equal(r.status, 401);
+  const c = client(srv);
+  c.authNow = new Date(t0 + 60_000).toISOString();
+  assert.equal((await c.login('test-it-burst', 'burst-pw')).status, 401, '20 次并发输错后应已锁定');
+  c.authNow = new Date(t0 + 15 * 60_000).toISOString();
+  assert.equal((await c.login('test-it-burst', 'burst-pw')).status, 200, '锁定从第 5 次起算 15 分钟，不被其余并发请求延长');
+});
+
 test('AC-102：12 小时无操作退出；业务时钟切换 400 天不退出', async () => {
   const c = client(srv);
   const t0 = Date.parse('2031-01-01T00:00:00Z');

@@ -22,7 +22,11 @@ export const sessionRoutes = [
         return sendError(res, 400, 'invalid_body', '请填写账号和密码。', { fields: missing.map((name) => ({ name })) });
       }
       const result = await attemptLogin(
-        { getAccount: (l) => repo.getAccount(pool, l), setLoginState: (l, c, u) => repo.setLoginState(pool, l, c, u) },
+        {
+          getAccount: (l) => repo.getAccount(pool, l),
+          recordFailure: (l, now, max, lockUntil) => repo.recordLoginFailure(pool, l, now, max, lockUntil),
+          recordSuccess: (l, now) => repo.recordLoginSuccess(pool, l, now),
+        },
         body.login, body.password, clock.authNow,
       );
       if (!result.ok) {

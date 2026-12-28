@@ -297,8 +297,28 @@ export async function deleteAccount(pool, login) {
   await pool.query('DELETE FROM accounts WHERE login = $1', [login]);
 }
 
-export async function setLoginState(pool, login, failedCount, lockedUntil) {
-  await pool.query('UPDATE accounts SET failed_count = $2, locked_until = $3 WHERE login = $1', [login, failedCount, lockedUntil]);
+/**
+ * 记一次密码错误：一条 UPDATE 原子地把连续输错次数加 1，达到 maxFailures 时同一语句里锁定到 lockUntil 并清零次数。
+ * 账号仍在锁定中（并发请求里别的请求已锁定）时不计数、不延长锁定。并发下不会丢失计数（ai-review 反馈）。
+ */
+export async function recordLoginFailure(pool, login, now, maxFailures, lockUntil) {
+  await pool.query(
+    `UPDATE accounts SET
+       failed_count = CASE WHEN failed_count + 1 >= $3 THEN 0 ELSE failed_count + 1 END,
+       locked_until = CASE WHEN failed_count + 1 >= $3 THEN $4::timestamptz ELSE NULL END
+     WHERE login = $1 AND (locked_until IS NULL OR locked_until <= $2::timestamptz)`,
+    [login, now, maxFailures, lockUntil],
+  );
+}
+
+/** 登录成功时清零次数；账号此刻已被并发的错误尝试锁定时不清除锁定，返回 false。 */
+export async function recordLoginSuccess(pool, login, now) {
+  const { rowCount } = await pool.query(
+    `UPDATE accounts SET failed_count = 0, locked_until = NULL
+     WHERE login = $1 AND (locked_until IS NULL OR locked_until <= $2::timestamptz)`,
+    [login, now],
+  );
+  return rowCount > 0;
 }
 
 export async function insertSession(pool, tokenHash, login, now) {

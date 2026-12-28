@@ -13,7 +13,19 @@ async function fakeStore() {
   return {
     accounts,
     getAccount: async (login) => (accounts.has(login) ? { ...accounts.get(login) } : null),
-    setLoginState: async (login, failedCount, lockedUntil) => Object.assign(accounts.get(login), { failed_count: failedCount, locked_until: lockedUntil }),
+    // 与库里的单条 UPDATE 语义相同：判断与写入之间没有 await，是原子的
+    recordFailure: async (login, now, max, lockUntil) => {
+      const a = accounts.get(login);
+      if (a.locked_until && a.locked_until.getTime() > now.getTime()) return;
+      const failed = a.failed_count + 1;
+      Object.assign(a, failed >= max ? { failed_count: 0, locked_until: lockUntil } : { failed_count: failed, locked_until: null });
+    },
+    recordSuccess: async (login, now) => {
+      const a = accounts.get(login);
+      if (a.locked_until && a.locked_until.getTime() > now.getTime()) return false;
+      Object.assign(a, { failed_count: 0, locked_until: null });
+      return true;
+    },
   };
 }
 
@@ -51,4 +63,22 @@ test('A-6：一次成功登录后重新计数', async () => {
   for (let i = 0; i < 4; i += 1) await attemptLogin(store, 'qiantai01', 'wrong', T0);
   assert.equal(store.accounts.get('qiantai01').locked_until, null);
   assert.equal((await attemptLogin(store, 'qiantai01', 'right', T0)).ok, true);
+});
+
+test('AC-101 并发：同时 20 次错误密码不丢计数，账号锁定 15 分钟、不被延长', async () => {
+  const store = await fakeStore();
+  const results = await Promise.all(Array.from({ length: 20 }, () => attemptLogin(store, 'qiantai01', 'wrong', T0)));
+  for (const r of results) assert.deepEqual(r, { ok: false });
+  assert.equal(store.accounts.get('qiantai01').locked_until.getTime(), at(15 * MIN).getTime());
+  assert.deepEqual(await attemptLogin(store, 'qiantai01', 'right', at(1 * MIN)), { ok: false });
+  assert.equal((await attemptLogin(store, 'qiantai01', 'right', at(15 * MIN))).ok, true);
+});
+
+test('AC-101 并发：读到未锁定、比对期间被别的请求锁定的正确密码不放行，也不解除锁定', async () => {
+  const store = await fakeStore();
+  const stale = { ...store.accounts.get('qiantai01') };
+  for (let i = 0; i < 5; i += 1) await attemptLogin(store, 'qiantai01', 'wrong', T0);
+  const staleStore = { ...store, getAccount: async () => ({ ...stale }) };
+  assert.deepEqual(await attemptLogin(staleStore, 'qiantai01', 'right', T0), { ok: false });
+  assert.equal(store.accounts.get('qiantai01').locked_until.getTime(), at(15 * MIN).getTime());
 });
