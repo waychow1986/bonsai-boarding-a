@@ -2,7 +2,7 @@
 
 依据：意图第 3 版（已接受）；规格 `spec.md`（已接受，下文 FR/AC/LF/EX/SEC/DATA 编号均指规格）；已批准原型 `prototype/`（提交 `64342ac`）；原型批准时人的答案 R1–R17；系统现状 `.ai-delivery/system-current.md`；团队寄养口径（技能 plant-boarding-rules）；项目宪章（`AGENTS.md`）；组织说明（查询参数 400、编码计划写回退方式、前端用 `Intl.DateTimeFormat` 显示日期）；第 1 轮计划审查意见与本交付人的决定 DC-HT-DLV-20261228-9066B8F16CA6-0001～0003（2026-12-28）。
 
-版本：第 2 版。相对第 1 版的修订见第 14 节。
+版本：第 3 版。相对第 1 版、第 2 版的修订见第 14 节。
 
 本计划只写本次改什么；现有模块 `src/orders.mjs` 的行为、代码约定（ES 模块、`.mjs`、具名导出、中文错误消息、`node:test`）沿用系统现状，不在此重写。
 
@@ -59,7 +59,7 @@
 | `src/auth/sessions.mjs`（新） | 会话的建立、校验（12 小时无操作失效）、退出 |
 | `src/server/log.mjs`（新） | JSON 行日志（第 9.3 节），不接受请求体、口令、Cookie、令牌作为字段 |
 | `src/server/clock.mjs`（新） | 每个请求得到两个当前时刻：`businessNow`（定“今天”与业务记录时刻）与 `authNow`（锁定、会话空闲判断）；默认都取系统时钟，测试时钟见 7.2 |
-| `src/web/js/redirect.mjs`（新） | `safeNext(value)`：登录后跳转地址的判断（5.5），纯函数，不依赖浏览器或 Node 专有接口；登录页脚本与服务端（已登录访问 `/login?next=` 时的 302）导入同一文件 |
+| `src/web/js/redirect.mjs`（新） | `safeNext(value)`：登录后跳转地址的判断（5.5），纯函数，不依赖浏览器或 Node 专有接口；只有两处导入它：登录页脚本（登录成功后跳到 `safeNext(next)`）与服务端页面路由 `/login`（已登录时 302 到 `safeNext(next)`）；登录接口不接收跳转地址，不用它 |
 | `src/server/query.mjs`（新） | 查询参数的共同校验（未列出、重复、空值，5.1），各接口共用 |
 | `src/server/http.mjs`（新） | 读 JSON 请求体（上限 64 KB）、写 JSON、统一错误体（5.1）、Cookie 解析 |
 | `src/server/app.mjs`（新） | `createApp({ db, config, log, clock })` 返回请求处理函数；路由表见 5.2、5.3、7.2 |
@@ -293,7 +293,7 @@
 
 | 方法与路径 | 请求 | 成功 | 失败 |
 | --- | --- | --- | --- |
-| `POST /api/v1/session` | `{ "login": string, "password": string }`，都必填、非空 | 200 `{ "account": Account }`，并设 Cookie | 400 `invalid_body`（缺字段或类型不对，`fields` 列出字段名）；401 `invalid_credentials`，消息固定为 `账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。`——账号不存在、密码错误、处于锁定都返回这一个错误（FR-002、FR-003、SEC-5） |
+| `POST /api/v1/session` | `{ "login": string, "password": string }`，都必填、非空；不接收跳转地址（请求体中其他字段忽略），登录后去哪里由登录页脚本按 5.5 决定 | 200 `{ "account": Account }`，并设 Cookie | 400 `invalid_body`（缺字段或类型不对，`fields` 列出字段名）；401 `invalid_credentials`，消息固定为 `账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。`——账号不存在、密码错误、处于锁定都返回这一个错误（FR-002、FR-003、SEC-5） |
 | `DELETE /api/v1/session` | — | 204，删除会话并清 Cookie（FR-005） | 没有会话时也返回 204 |
 | `GET /api/v1/me` | — | 200 `{ "account": Account, "today": "YYYY-MM-DD" }` | 401 |
 
@@ -422,7 +422,7 @@
 
 | 路径 | 页面 | 未登录时 |
 | --- | --- | --- |
-| `/login` | 登录（LF-001）；`?reason=required` 时显示“请先登录。登录后才能查看寄养单。”；`?next=` 由 `safeNext` 判断：只接受第 1 个字符是 `/`、第 2 个字符既不是 `/` 也不是 `\`（或只有一个 `/`）、且全文不含控制字符（U+0000–U+001F、U+007F）的值；其余一律（含缺省、为空、`//evil.example`、`/\evil.example`、`https://…`、`javascript:…`）登录后去 `/orders`。页面骨架与登录接口都用同一函数判断 | 正常显示；已登录时 302 到 `/orders` |
+| `/login` | 登录（LF-001）；`?reason=required` 时显示“请先登录。登录后才能查看寄养单。”；`?next=` 由 `safeNext` 判断：只接受第 1 个字符是 `/`、第 2 个字符既不是 `/` 也不是 `\`（或只有一个 `/`）、且全文不含控制字符（U+0000–U+001F、U+007F）的值，接受时原样返回；其余一律（含缺省、为空、`//evil.example`、`/\evil.example`、`https://…`、`javascript:…`）返回 `/orders`。用到 `safeNext` 的只有两处：登录页脚本（登录成功后跳到 `safeNext(next)`）与本路由（已登录时，见右栏）；登录接口 `POST /api/v1/session` 不接收、不判断跳转地址 | 未登录：正常显示登录页。已登录：302 到 `safeNext(next)` 的结果——`next` 是合格的站内地址时去该地址（如 `/login?next=/orders/JY27LS0007` 去 `/orders/JY27LS0007`），缺省或不合格时去 `/orders` |
 | `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
 | `/orders` | 列表（LF-003）；URL 查询参数原样转给列表接口，接口 400 时页面显示提示、不显示列表 | 302 到 `/login?reason=required&next=…` |
 | `/orders/{id}` | 详情（LF-005～LF-009） | 同上 |
@@ -569,7 +569,7 @@
 | AC9、AC-105、AC-106 | `rules.test.mjs`：通知日期各边界 | `api.test.mjs`：重复日期 422、PUT/DELETE 405、已结束 409 | `notices.spec.mjs`：两条通知与记录人、四种错误提示、列表不变 |
 | AC10、AC11、AC12、AC-107 | `transfer.test.mjs`：(a)–(d) 与多条同时不满足；R12 | `api.test.mjs`：前台 403 状态不变；待取 409；条件不满足 409 带全部未满足项 | `transfer.spec.mjs`：主管 7/9 成功、7/8 被卡、前台按钮不可用并直接 `POST` 得 403、确认页取消 |
 | AC13、AC14、AC15、AC-108 | `billing.test.mjs`：92.0、12.0、124.0 | `api.test.mjs`：续寄事务（任一字段错误两件都不生效）；已结束 409；并发同号；**AC15 逐个状态**：在养、待取、代管、待处置四张单各办理一次续寄（待处置一例先用主管账号经 `POST …/transfer` 转入，再续寄），每例断言原单为已结束、有 `kind: "renewal"` 的结算、新单为在养且 `renewedFrom` 指向原单 | `renew.spec.mjs`：AC13/AC14 全流程（同一会话内切换日期）、续自/续成链接、新单 6/11 为在养、各错误提示；待处置单的详情页有可用的“办理续寄”链接 |
-| AC16、AC-101、AC-102、AC-113、AC-115 | `login.test.mjs`、`sessions.test.mjs`：第 5 次锁、15 分钟整解锁、12 小时整失效；`clock.test.mjs`：`X-Test-Now` 不改 `authNow`、`X-Test-Auth-Now` 不改“今天”、令牌不对时两头都忽略；`redirect.test.mjs`：`safeNext` 接受 `/orders`、`/orders/JY27LS0007?status=custody`、`/`，拒绝缺省、空、`//evil.example`、`/\evil.example`、`/\/evil.example`、`https://evil.example`、`javascript:alert(1)`、`orders`、含换行或制表符的值（都返回 `/orders`） | `auth.test.mjs`：未登录访问全部接口 401 且数据不变；不存在账号与错误密码响应相同；同一会话切换业务时钟跨 400 天仍是 200；已登录访问 `/login?next=/\evil.example` 302 到 `/orders`；`logs.test.mjs`：捕获日志输出，登录成功 / 失败 / 锁定后不含密码原文 | `auth.spec.mjs`：未登录打开各页跳登录页、错密码、锁定与 15 分钟后登录、12 小时后要求重新登录 |
+| AC16、AC-101、AC-102、AC-113、AC-115 | `login.test.mjs`、`sessions.test.mjs`：第 5 次锁、15 分钟整解锁、12 小时整失效；`clock.test.mjs`：`X-Test-Now` 不改 `authNow`、`X-Test-Auth-Now` 不改“今天”、令牌不对时两头都忽略；`redirect.test.mjs`：`safeNext` 接受 `/orders`、`/orders/JY27LS0007?status=custody`、`/`，拒绝缺省、空、`//evil.example`、`/\evil.example`、`/\/evil.example`、`https://evil.example`、`javascript:alert(1)`、`orders`、含换行或制表符的值（都返回 `/orders`） | `auth.test.mjs`：未登录访问全部接口 401 且数据不变；不存在账号与错误密码响应相同；同一会话切换业务时钟跨 400 天仍是 200；已登录访问 `/login?next=/\evil.example` 与不带 `next` 的 `/login` 都 302 到 `/orders`，访问 `/login?next=/orders/<本例单号>` 302 到 `/orders/<本例单号>`；`logs.test.mjs`：捕获日志输出，登录成功 / 失败 / 锁定后不含密码原文 | `auth.spec.mjs`：未登录打开各页跳登录页、错密码、锁定与 15 分钟后登录、12 小时后要求重新登录 |
 | AC-103 | `rules.test.mjs`；`messages.test.mjs`：页面按参数名、原因、`context` 与输入值拼出的文字等于 4.4 的消息 | `api.test.mjs`：出园预览 `checkOut=2027-06-09` 得 400，`params` 为 `checkOut`/`before_check_in`、`context.checkIn` 为 `2027-06-10`，整个错误体的文字中不含 `2027-06-09`；确认出园 422 的字段消息为规格原文 | `checkout.spec.mjs`：出园日下方显示“出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。” |
 | AC-112 | `listing.test.mjs`：每个参数的每种 reason | `api.test.mjs`：列表、详情、出园预览、续寄预览四个带查询参数的接口都检查：400 且错误体有参数名、不含原值；未列出的参数名得 `unknown` | `list.spec.mjs`：页面提示 |
 | AC-114 | — | — | `list.spec.mjs`、`checkout.spec.mjs`：页面中没有“客户”“电话”字样 |
@@ -668,7 +668,9 @@
 - H-3 探测脚本的 SCRAM-SHA-256 计算已用 RFC 7677 的测试向量核对一致、连不上时的输出已实测；但本 Pod 没有 PostgreSQL，没有对真实实例跑过。若平台探测失败，在准备依赖时按探测证据修脚本（属于计划的一部分，回到计划修订）。
 - H-4 本 Pod 的 Node 是 26，平台文档写 Pod 预装 Node 22；代码只用 Node 22 已有的接口（`node:test`、`fetch`、`crypto.scrypt`、`Intl`），镜像固定 `node:22`。
 
-## 14. 计划审查意见的处理（第 2 版）
+## 14. 计划审查意见的处理
+
+### 第 1 轮审查（第 2 版）
 
 第 1 轮审查的意见全部采纳，没有不同意的意见。
 
@@ -682,3 +684,11 @@
 | RV-6 | 规格问题：新单登记“沿用现有登记做法”，现有做法写进程内存 | 产品负责人决定不回退（DC-0003）；按运维脚本登记实现，批准时由技术负责人确认并告知产品负责人；加脚本的集成测试 | 11.1 RISK-1；第 5 步 `scripts/orders.mjs`、`README.md`；8.2 EX 行；8.3 |
 | DC-0001 | T-8 持久化登记多拒绝非真实日历日 | 技术负责人接受，照第 1 版 | T-8；结果信封 `narrowings` |
 | DC-0002 | T-7 未列出的查询参数名一律拒绝 | 技术负责人接受，照第 1 版 | 5.1；T-7 |
+
+### 第 2 轮审查（第 3 版）
+
+第 2 轮审查的意见采纳，没有不同意的意见；DC-0001～0003 的决定照第 2 版（T-8、T-7、RISK-1），未改。
+
+| 编号 | 意见 | 处理 | 改动位置 |
+| --- | --- | --- | --- |
+| RV-7 | 已登录时打开带跳转地址的登录页，计划前后说法不一致（第 2 节说服务端按 `safeNext` 302，5.5 表右栏写“302 到列表”，且说登录接口也用该函数而登录接口并不接收跳转地址） | 采纳审查建议的做法：已登录访问 `/login?next=…` 时 302 到 `safeNext(next)` 的结果（合格的站内地址去该地址，否则去 `/orders`）；`safeNext` 只由登录页脚本与 `/login` 页面路由使用；删去“登录接口用同一函数判断”的说法，并在登录接口中写明不接收跳转地址（`docs/api.md` 在实现第 5 步照本节写入，不会出现该说法）。不影响任何验收标准 | 第 2 节 `redirect.mjs`；5.2 `POST /api/v1/session`；5.5 `/login` 行；8.2 AC16 行集成测试 |
