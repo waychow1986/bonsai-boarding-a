@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 3,
+  "dependencies": [
+    {
+      "name": "db",
+      "kind": "postgresql",
+      "purpose": "保存寄养单、盆栽、取回通知、转待处置记录、结算结果、账号与登录会话。网页服务重启或多副本运行时数据不能丢，结算确认后要能随时原样查看（规格 FR-062、DATA-1、DATA-3），所以不能再用进程内存存储。",
+      "recommendation": {
+        "form": "container",
+        "reason": "系统现状里没有记录客户对数据库形态的偏好；PostgreSQL 是开源组件，由平台以容器运行最简单，测试环境与开发环境都能得到真实实例。需要托管数据库时可在准备依赖时改为客户提供，接入字段相同。"
+      },
+      "realInstance": { "dev": true, "test": true },
+      "access": {
+        "fields": [
+          { "name": "ADDRESS", "purpose": "数据库服务地址（主机名:端口），应用与探测脚本只连这个地址", "target": true, "secret": false, "example": "<主机名>:<端口>" },
+          { "name": "DATABASE", "purpose": "库名", "secret": false, "example": "<库名>" },
+          { "name": "USER", "purpose": "登录用户名，需要在该库中建表、读写的权限", "secret": false, "example": "<用户名>" },
+          { "name": "PASSWORD", "purpose": "登录口令", "secret": true }
+        ]
+      },
+      "probe": { "path": "scripts/probes/db.sh" },
+      "container": {
+        "image": "postgres:16",
+        "ports": [ { "name": "pg", "port": 5432 } ],
+        "health": { "port": "pg" },
+        "env": {
+          "POSTGRES_USER": "boarding",
+          "POSTGRES_DB": "boarding",
+          "POSTGRES_PASSWORD": "{{secret.DB_PASSWORD}}",
+          "PGDATA": "/var/lib/postgresql/data/pgdata"
+        },
+        "generatedSecrets": [ "DB_PASSWORD" ],
+        "storage": { "path": "/var/lib/postgresql/data", "sizeGi": 2 },
+        "runAs": { "user": 999, "group": 999 },
+        "connection": {
+          "ADDRESS": "{{host}}:{{port.pg}}",
+          "DATABASE": "boarding",
+          "USER": "boarding",
+          "PASSWORD": "{{secret.DB_PASSWORD}}"
+        }
+      },
+      "sharing": {
+        "description": "可以与其他项目共用一个实例，但本项目要独占一个库（DATABASE）；应用启动时在该库的 public 模式中建表（表名见编码计划“数据模型”），不碰其他库。集成测试每次在该库中新建一个 it_ 开头的临时模式并在结束时删除。"
+      }
+    }
+  ],
+  "secrets": [
+    {
+      "name": "NURSERY_TIME_ZONE",
+      "purpose": "苗圃所在地的时区（IANA 名称，例如 Asia/Shanghai），用来把当前时刻换成“今天”的日历日：状态、出园日与通知日期“不晚于今天”都按它判断（意图假设 1）。",
+      "secret": false,
+      "environments": [ "dev", "test" ],
+      "required": true,
+      "requiredInProduction": true
+    },
+    {
+      "name": "TEST_HOOK_TOKEN",
+      "purpose": "只在测试环境开放的造数入口与测试时钟的令牌：请求头 X-Test-Token 与它一致时，服务才开放 /api/test/ 下的造数、清理入口并接受 X-Test-Now 测试时钟。没有提供时这些入口一律返回 404、测试时钟头被忽略。",
+      "secret": true,
+      "testOnly": true,
+      "environments": [ "dev", "test" ],
+      "required": true
+    }
+  ]
+}

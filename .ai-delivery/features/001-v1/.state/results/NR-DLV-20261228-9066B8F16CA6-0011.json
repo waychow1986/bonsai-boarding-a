@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划 plan.md：新增 Node.js 网页服务（node:http + 原生 JS 页面 + /api/v1 JSON 接口）与 PostgreSQL 依赖，计费/状态/转待处置为精确十进制的纯函数，接口契约与数据模型到字段级，含令牌开放的测试造数入口与测试时钟、测试账号、开发者命令、依赖与部署声明、探测脚本、回退方式和风险（含正式环境登记入口的规格问题 RISK-1）。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json",
+    "scripts/probes/db.sh"
+  ],
+  "narrowings": [
+    "EX-1（登记规则不变）：持久化的登记函数在现有校验之外多拒绝格式正确但不是真实日历日的日期（如 2027-02-30），消息沿用“{字段} 不是 YYYY-MM-DD 格式”，因为数据库日期列存不下这种值；现有内存版 createOrder 行为不变（plan.md 第 12 节 T-8）。"
+  ]
+}

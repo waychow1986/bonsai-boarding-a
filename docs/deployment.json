@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "services": [
+    {
+      "name": "web",
+      "description": "苗圃寄养网页与接口：登录、寄养单列表与详情、取回通知、转待处置、出园结算、续寄（Node.js，同一进程提供页面与 /api/v1 接口）",
+      "build": {
+        "context": ".",
+        "file": "Dockerfile"
+      },
+      "port": 8080,
+      "healthPath": "/healthz",
+      "exposed": true
+    }
+  ],
+  "testEnvironmentSetupCommands": [
+    "node scripts/test-env-setup.mjs"
+  ],
+  "testIdentities": [
+    {
+      "name": "VERIFY_FRONT_PASSWORD",
+      "purpose": "核验与冒烟用的“前台”账号 test-verify-qiantai 的密码；准备命令用它建账号，核验用它登录"
+    },
+    {
+      "name": "VERIFY_SUPERVISOR_PASSWORD",
+      "purpose": "核验与冒烟用的“主管”账号 test-verify-zhuguan 的密码；准备命令用它建账号，核验用它登录"
+    }
+  ],
+  "operations": {
+    "errorLogRules": [
+      {
+        "name": "app-error-log",
+        "kind": "structured",
+        "field": "level",
+        "values": [
+          "error",
+          "fatal"
+        ],
+        "messageField": "event",
+        "severity": "high"
+      }
+    ]
+  }
+}
