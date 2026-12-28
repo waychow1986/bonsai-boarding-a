@@ -142,3 +142,20 @@ test('AC15：在养、待取、代管、待处置都能办理续寄，已结束�
   expect(r.status).toBe(409);
   await context.close();
 });
+
+test('AC6、AC15：续寄页打开后单子在别处结束，确认被拒且页头状态随之更新', async ({ browser }) => {
+  const id = await createOrder(N, `${N}-60`, { checkIn: '2027-06-25', pickupDate: '2027-07-05' });
+  const context = await loggedIn(browser, front, '2027-07-09');
+  const page = await context.newPage();
+  await page.goto(`/orders/${id}/renew`);
+  await expect(page.getByRole('region', { name: '原单结算预览' })).toContainText('合计');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('待取');
+  expect((await apiPost(context, `/api/v1/orders/${id}/checkout`, { checkOut: '2027-07-09' })).status).toBe(201);
+  await page.getByLabel('新寄养单号').fill(`${N}-61`);
+  await page.getByLabel('新约定取回日').fill('2027-08-09');
+  await page.getByRole('button', { name: '确认续寄' }).click();
+  await expect(page.locator('.alert[role=alert]')).toContainText('没有办理续寄，也没有生成新单');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('已结束');
+  expect((await apiGet(context, `/api/v1/orders/${N}-61`)).status).toBe(404);
+  await context.close();
+});

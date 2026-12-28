@@ -10,7 +10,7 @@ const main = document.getElementById('main');
 const id = orderIdFromPath();
 const base = `/orders/${enc(id)}`;
 
-async function render() {
+async function render(notice = null) {
   const res = await get(`/api/v1/orders/${enc(id)}`);
   if (!res.ok) {
     pageError(main, '没有这张寄养单', `寄养单 ${id} 不存在，请检查单号。`);
@@ -24,6 +24,7 @@ async function render() {
 
   if (order.status.code !== 'custody') {
     card.append(h('h1', {}, `${order.id} 不能转为待处置`),
+      ...(notice ? [h('div', { class: 'alert err', role: 'alert' }, notice)] : []),
       h('p', {}, '当前状态 ', badge(order.status), '。只有代管的单子可以转待处置。'),
       h('div', { class: 'actions' }, h('a', { class: 'btn', href: base }, '返回单子详情')));
     return;
@@ -53,6 +54,11 @@ async function render() {
           sessionStorage.setItem('boarding.transferBlocked', JSON.stringify({ id, items: r.data.error.transfer.items }));
         } catch { /* 忽略 */ }
         location.assign(base);
+        return;
+      }
+      if (r.status === 409 || r.status === 404) {
+        // 单子已在别处变了状态（如已出园）：按最新数据重画，页面上的状态与实际一致
+        await render(r.data?.error?.message);
         return;
       }
       alertBox.replaceChildren(h('div', { class: 'alert err', role: 'alert' }, r.data?.error?.message ?? '系统出错了，请稍后再试。'));

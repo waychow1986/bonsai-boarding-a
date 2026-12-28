@@ -3,7 +3,7 @@
 import { h, clear, enc, orderIdFromPath, setFlash } from './dom.mjs';
 import { get, post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
-import { badge } from './progress.mjs';
+import { liveBadge } from './progress.mjs';
 import { settlementCards } from './settlement-view.mjs';
 import { previewErrorMessages } from './messages.mjs';
 
@@ -19,11 +19,12 @@ async function render() {
   }
   const { order, today, permissions } = res.data;
   document.title = `登记出园 ${order.id} · 苗圃寄养`;
+  const status = liveBadge(order.status, order.id);
   clear(main);
   main.append(
     h('nav', { class: 'crumb', 'aria-label': '面包屑' }, h('a', { href: '/orders' }, '寄养单'), ' › ', h('a', { href: base }, order.id), ' › 登记出园'),
     h('div', { class: 'page-head' }, h('div', { class: 'big' },
-      h('h1', {}, `登记出园 · ${order.id} `, badge(order.status)),
+      h('h1', {}, `登记出园 · ${order.id} `, status.node),
       h('span', { class: 'muted' }, `进园 ${order.checkIn} · 约定取回 ${order.pickupDate} · ${order.pots.length} 盆，整单一次出园`))),
   );
   if (!permissions.canCheckout) {
@@ -57,6 +58,7 @@ async function render() {
     }
     if (r.status === 409) {
       pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，不能再登记出园。 ', h('a', { href: base }, '返回单子详情')));
+      await status.refresh();
       return;
     }
     input.classList.add('bad');
@@ -80,6 +82,7 @@ async function render() {
     if (r.status === 409) {
       pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，没有再结算一次。 ', h('a', { href: `${base}/settlement` }, '查看结算明细')));
       clear(preview);
+      await status.refresh();
       return;
     }
     confirm.disabled = false;

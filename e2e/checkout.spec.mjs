@@ -185,8 +185,12 @@ test('AC-104、AC6：预览后取消单子不变；同一单重复确认只结�
   await page.getByRole('button', { name: '确认出园并结算' }).click();
   await expect(page).toHaveURL(/\/settlement$/);
   await expect(page.locator('.total .amt')).toHaveText(previewTotal);
+  await expect(other.getByRole('heading', { level: 1 })).toContainText('待取');
   await other.getByRole('button', { name: '确认出园并结算' }).click();
   await expect(other.locator('.alert[role=alert]')).toContainText('已经结束');
+  // 被拒后同一页面的状态徽标与实际状态一致（核验反馈 AC6）
+  await expect(other.getByRole('heading', { level: 1 })).toContainText('已结束');
+  await expect(other.getByRole('heading', { level: 1 })).not.toContainText('待取');
   await page.reload();
   await expect(page.locator('.total .amt')).toHaveText(previewTotal);
   await context.close();

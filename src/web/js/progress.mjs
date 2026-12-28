@@ -2,12 +2,32 @@
 
 import { h } from './dom.mjs';
 import { monthDay } from './format.mjs';
+import { get } from './api.mjs';
 
 const BADGE = { boarding: 'st-zy', awaiting_pickup: 'st-dq', custody: 'st-dg', pending_disposal: 'st-dc', closed: 'st-js' };
 export const STATUS_NAMES = { boarding: '在养', awaiting_pickup: '待取', custody: '代管', pending_disposal: '待处置', closed: '已结束' };
 
 export function badge(status) {
   return h('span', { class: `st ${BADGE[status.code]}` }, status.label ?? STATUS_NAMES[status.code]);
+}
+
+/**
+ * 页头里可刷新的状态徽标：操作被拒（如 409，单子已在别处结束）后重新读取单子，
+ * 让同一页面上显示的状态与实际状态一致。
+ */
+export function liveBadge(status, orderId) {
+  let node = badge(status);
+  return {
+    get node() { return node; },
+    async refresh() {
+      const r = await get(`/api/v1/orders/${encodeURIComponent(orderId)}`);
+      if (!r.ok) return null;
+      const next = badge(r.data.order.status);
+      node.replaceWith(next);
+      node = next;
+      return r.data.order;
+    },
+  };
 }
 
 /** 进度说明的文字（不含“可转待处置”的加粗部分）。 */

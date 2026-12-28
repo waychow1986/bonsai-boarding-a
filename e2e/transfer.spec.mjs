@@ -141,3 +141,18 @@ test('AC-107：确认页取消不变；待取的单子没有转待处置操作�
   expect((await apiGet(context, `/api/v1/orders/${awaiting}`)).body.order.status.code).toBe('awaiting_pickup');
   await context.close();
 });
+
+test('AC6：确认页打开后单子在别处出园，确认被拒且状态显示为已结束', async ({ browser }) => {
+  const id = await custodyOrder(browser, ['2027-06-01', '2027-06-06']);
+  const context = await loggedIn(browser, boss, '2027-07-09');
+  const page = await context.newPage();
+  await page.goto(`/orders/${id}/transfer`);
+  await expect(page.getByRole('heading', { name: `把 ${id} 转为待处置？` })).toBeVisible();
+  await expect(page.locator('#main')).toContainText('代管');
+  expect((await apiPost(context, `/api/v1/orders/${id}/checkout`, { checkOut: '2027-07-09' })).status).toBe(201);
+  await page.getByRole('button', { name: '确认转为待处置' }).click();
+  await expect(page.locator('.alert[role=alert]')).toBeVisible();
+  await expect(page.locator('.st').first()).toHaveText('已结束');
+  expect((await apiGet(context, `/api/v1/orders/${id}`)).body.order.status.code).toBe('closed');
+  await context.close();
+});

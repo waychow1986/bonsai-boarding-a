@@ -3,7 +3,7 @@
 import { h, clear, enc, orderIdFromPath, setFlash } from './dom.mjs';
 import { get, post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
-import { badge } from './progress.mjs';
+import { liveBadge } from './progress.mjs';
 import { settlementCards } from './settlement-view.mjs';
 import { previewErrorMessages } from './messages.mjs';
 
@@ -29,11 +29,12 @@ async function render() {
   }
   const { order, today, permissions } = res.data;
   document.title = `续寄 ${order.id} · 苗圃寄养`;
+  const status = liveBadge(order.status, order.id);
   clear(main);
   main.append(
     h('nav', { class: 'crumb', 'aria-label': '面包屑' }, h('a', { href: '/orders' }, '寄养单'), ' › ', h('a', { href: base }, order.id), ' › 办理续寄'),
     h('div', { class: 'page-head' }, h('div', { class: 'big' },
-      h('h1', {}, `办理续寄 · ${order.id} `, badge(order.status)),
+      h('h1', {}, `办理续寄 · ${order.id} `, status.node),
       h('span', { class: 'muted' }, '客户电话说再寄放一段时间：原单在续寄当天结算并结束，盆栽不动，开一张新单从续寄当天起单独计费。'))),
   );
   if (!permissions.canRenew) {
@@ -83,6 +84,7 @@ async function render() {
     if (!r.ok) {
       if (r.status === 409) {
         pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，不能办理续寄。 ', h('a', { href: base }, '返回单子详情')));
+        await status.refresh();
         return;
       }
       previewCard.append(h('h2', {}, `原单 ${order.id} 结算（预览）`), h('p', { class: 'muted' }, '续寄日不合要求，改好后会重新计算原单结算。'));
@@ -123,11 +125,12 @@ async function render() {
       location.assign(`/orders/${enc(r.data.newOrder.id)}`);
       return;
     }
-    confirm.disabled = false;
     if (r.status === 409) {
       pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，没有办理续寄，也没有生成新单。 ', h('a', { href: base }, '返回单子详情')));
+      await status.refresh();
       return;
     }
+    confirm.disabled = false;
     const errs = r.data?.error?.fields;
     if (errs?.length) {
       for (const f of errs) showError(f.name, f.message);
