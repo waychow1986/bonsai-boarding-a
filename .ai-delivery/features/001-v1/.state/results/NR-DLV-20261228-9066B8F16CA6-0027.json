@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "stepId": "ai-review",
+  "result": "done",
+  "summary": "首次代码审查：计费、状态、转待处置、续寄、列表、登录与页面整体与规格和编码计划一致，各验收标准都有会在实现改坏时失败的测试；发现一个阻断问题——并发登录尝试可以绕过“连续输错 5 次锁定 15 分钟”，另有两条观察项。",
+  "asks": [],
+  "outputs": [],
+  "review": {
+    "mode": "final",
+    "conclusion": "不通过，有一个阻断问题需回到“实现”修复：登录失败计数先读后写、没有加锁，并发发出的错误密码请求只累计一次，锁定规则（人的答案 R13，规格 FR-003、AC-101）在并发下失效，等于放开了暴力猜密码。\n\n其余部分核对结果：计费、状态、转待处置条件都写成纯函数，金额用 BigInt 定点计算、只在合计处四舍五入到角；出园、续寄、转待处置、记通知都在事务内先锁住原单再判断，重复确认与并发同号续寄都有处理；转待处置在接口层按会话账号的角色判断，前台直接调接口得 403；造数入口与两只测试时钟只在测试令牌正确时生效，凭据都从注入的环境变量读取，日志不记密码、Cookie 和令牌；查询参数不合要求时返回 400 并给出参数名、不回显原值。改动的文件、接口契约、数据模型、依赖与部署声明与编码计划一致，非实质偏离已写进实现报告；现有寄养单模块只多导出一个校验函数，现有 4 个单元测试照常运行；端到端用例从环境变量取地址、每个文件自建自清测试苗圃和账号；14 张截图对应 LF-001～LF-014 的页面都已列出。\n\n测试核对：AC1–AC3、AC7、AC8、AC13、AC14 的算例在 tests/billing.test.mjs 中逐项断言金额、天数和区间（含 88.8 反例）；AC4 在 tests/status.test.mjs 和 tests-integration/api.test.mjs 中断言各日状态码；AC5 在 api.test.mjs 断言筛选“只列且列全”；AC6、AC9–AC12、AC15 在 api.test.mjs 中按状态逐个断言出园、通知、403、409 与条件明细，AC11 的 (a)–(d) 在 tests/transfer.test.mjs 中逐条断言；AC16 在 tests-integration/auth.test.mjs 与 e2e/auth.spec.mjs 中断言未登录 401/跳转、错误密码被拒。把实现改成最可能的错误（去掉大盆倍率、逐盆取整、去掉角色判断、去掉重复检查）时这些断言都会失败。锁定规则的单元测试只覆盖顺序尝试，没有覆盖并发，所以没能发现上面的阻断问题。",
+    "items": [],
+    "findings": [
+      {
+        "ownerStep": "implement",
+        "title": "并发登录尝试可以绕过“连续输错 5 次锁定”",
+        "text": "触发条件：对同一账号同时发出多次错误密码的登录请求（例如一次并发 100 个）。可观察的后果：每个请求都先读到同一个连续输错次数（例如 0），各自做完约几十毫秒的密码哈希比对后都写回“次数 + 1”，100 次错误只记成 1 次；照此每批任意多次，要到第 5 批才会锁定，锁定解除后又可重复。规定的“连续输错 5 次锁定 15 分钟”（人的答案 R13，规格 FR-003、AC-101）在并发下不成立，暴力猜密码的速度不再受限。原因在 src/auth/login.mjs 第 10、25–30 行：读取账号与写回次数之间没有锁，也不是原子自增；src/db/repo.mjs 的 setLoginState 写的是绝对值。修复方向：在库里用原子更新（例如 UPDATE … SET failed_count = failed_count + 1 … RETURNING，并在同一语句里判断是否达到 5 次而设置锁定），或在事务内 SELECT … FOR UPDATE 锁住账号行后再判断；并补一条并发错误密码后账号被锁定的测试。",
+        "blocking": true,
+        "severity": "high",
+        "category": "security",
+        "proof": "src/auth/login.mjs:10 读取 account（未加锁）→ :21 await verifyPassword（scrypt，异步耗时）→ :25 const failed = account.failed_count + 1 → :29 setLoginState(login, failed, null)。src/db/repo.mjs:300-302 UPDATE accounts SET failed_count = $2（绝对值）。N 个并发请求读到同一 failed_count，最终只写回 failed_count + 1。tests/login.test.mjs 的“AC-101：第 5 次输错锁定…”只按顺序逐次尝试。"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "已登录时打开带非 ASCII 跳转地址的登录页返回 500 并写错误日志",
+        "text": "触发条件：已登录的用户打开 /login?next=/orders/%E4%B8%AD（跳转地址解码后含中文等非 ASCII 字符）。后果：safeNext 原样接受该地址，服务端把它直接写进 302 的 Location 响应头，Node 拒绝头里的非 Latin-1 字符而抛错，用户看到“系统出错了”，同时写一条 error 级日志，会触发部署声明中的错误日志告警。正常操作中单号是 ASCII，较难出现，不阻断。位置：src/server/routes/pages.mjs 第 35 行。可在写入 Location 前对路径做 encodeURI 或按 URL 规范化。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "functional-defect"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "持久化登记在日期之外还多拒绝了几种现有登记接受的输入，未写进实现报告",
+        "text": "运维脚本与造数入口共用的持久化登记（src/db/repo.mjs 第 42–47 行）除技术负责人已接受的“非真实日历日”收窄外，还拒绝了现有登记接受的输入：单号或苗圃不是文字（例如单号写成数字 123，提示“缺少 id”，与原因不符），盆径或日单价是带空格或科学计数法的文字（例如 \"1e2\"）。实际单号都是 JY 开头的文字，影响很小，不阻断；建议在实现报告中写明这一收窄，或让提示与原因一致。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "requirement-gap"
+      }
+    ]
+  }
+}
