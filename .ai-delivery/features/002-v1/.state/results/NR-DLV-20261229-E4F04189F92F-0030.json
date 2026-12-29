@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "stepId": "ai-review",
+  "result": "done",
+  "summary": "首次代码审查：产品代码与编码计划一致，没有发现功能、并发或安全方面的阻断问题；有 1 项阻断：三个新写的端到端文件中，用例共用同一个测试苗圃，断言依赖文件内的执行顺序，不满足“互不依赖、可重复执行”的约定，需要回到实现修改用例。",
+  "asks": [],
+  "outputs": [],
+  "review": {
+    "mode": "final",
+    "conclusion": "产品代码与已批准的编码计划一致。新增的三张表、只加不删的迁移、外键改为随单号更新、给号在“苗圃 + 年份”流水行锁下进行并跳过已占用和已停用的号、所有改单子的事务先锁单子再判断、作废只许主管并在服务端判断、状态不能退回（产品负责人的决定）的判断、没有暂停时结算输出与原来逐字相同，都按计划做了。实现报告写明的非实质偏离（数天工具另放一个文件、待取状态与进度条多出只读字段、清理入口返回字段沿用原名）与自定事项相符。没有发现越权、未校验的外部输入，也没有机密或作废原因进入日志；仓库中没有写死的连接信息或凭据，测试里的口令只是临时测试账号自带的。部署声明只改了服务说明，依赖声明和持续集成没有改动。规格列出的十项受影响的已有功能，在没有暂停、没有作废的单子上行为不变，原有单元与集成断言没有放宽。界面方面，计划要求的五个新页面和各页改动都已做出，实现报告列出了 LF-001～LF-016 的截图。\n\n测试核对：AC-01～AC-31 和“状态不能退回”都能找到在实现改坏时会失败的单元、集成或端到端断言。例如 AC-08～AC-10 的金额 50.7、38.0、132.3，AC-15、AC-16、AC-25、AC-27 用两位苗圃代码断言原样单号，AC-23 先判断“已续成新单”的顺序，AC-26 中九个写接口和两个预览都返回“已作废”。计划第 8.4 节允许修改的五个已有测试文件，改法与计划一致，没有放宽断言。\n\n阻断 1 项：端到端用例 e2e/numbering.spec.mjs、e2e/void.spec.mjs、e2e/move.spec.mjs 中，同一文件的几个用例共用一个测试苗圃，而 AC-15、AC-21、AC-27 的断言依赖它们排在本文件最前面。这不满足端到端用例“互不依赖、可重复执行”的约定。观察项 5 条，不阻断。",
+    "items": [],
+    "findings": [
+      {
+        "ownerStep": "implement",
+        "title": "三个新端到端文件的用例共用测试苗圃，断言依赖执行顺序",
+        "text": "e2e/numbering.spec.mjs、e2e/void.spec.mjs、e2e/move.spec.mjs 在文件顶部各生成一两个测试苗圃，同一文件的所有用例都在里面建单；有几条断言只在该用例排在本文件最前面时才成立。\n- numbering.spec.mjs 第 19–22 行（AC-15）断言苗圃 A、B 在 2027 年的第一张单是 0001。可是同文件第 32 行（AC-19）也在 A 建了 2027 年的单，第 48 行（AC-111）把 B 的 2027 年流水设成了 9999。\n- void.spec.mjs 第 49–54 行（AC-21、AC-110）断言苗圃 N 的“全部”为 3、“已作废”为 2，并核对整列行的顺序。可是第 66、82、103、130 行等其余用例都在 N 里继续建单、作废。\n- move.spec.mjs 第 66 行（AC-28）断言原苗圃的下一张单是 0002。可是第 93–94 行（AC-31）也在同一苗圃建了 2027 年的单。\n触发条件：用例的执行顺序与文件中的书写顺序不同时就会失败。比如开启并行模式（fullyParallel 或 describe 的 parallel 模式），或者在同一 worker 中先跑了后面的用例。\n后果：AC-15 拿到的是 JY27{A}0002 或流水编满的错误，AC-21 的计数和行顺序对不上，AC-28 拿到 0003；这些失败与产品是否正确无关。现在能通过，只是因为文件内按书写顺序串行执行。\n要求：按端到端用例的约定，每个用例自己生成测试苗圃（或者断言只看本用例建的单号），保证任意顺序、单独执行都能通过。",
+        "blocking": true,
+        "severity": "high",
+        "category": "test-evidence",
+        "proof": "e2e/numbering.spec.mjs:6-7、19-22、32、48；e2e/void.spec.mjs:5、49-54、66、103、130-131；e2e/move.spec.mjs:6、65-66、93-94；playwright.config.mjs 没有开 fullyParallel，用例目前只是因为文件内按书写顺序串行才通过。"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "作废单上修改或撤销已有暂停被拒，没有经接口的测试",
+        "text": "AC-26 要求作废的单子不能再修改暂停。规则本身由单元测试证明：tests/pauses.test.mjs 第 90 行断言 pauseEditDenied 对已作废单返回 voided。但是集成用例 tests-integration/void-move.test.mjs 第 96–120 行和端到端用例 e2e/void.spec.mjs 第 102–127 行，作废前都没有先登记暂停，所以没有经接口提交修改回园日或撤销暂停。如果把 src/db/repo.mjs 第 430 行映射表里的 voided 一项去掉，修改会被放行，而没有任何测试失败。建议补一条：先登记暂停，作废后经接口修改或撤销，断言 409 order_voided，并且暂停不变。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "test-evidence"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "回园日当天撤销暂停被拒，没有经接口的断言",
+        "text": "AC-12 中“回园日当天及以后不能撤销”：集成测试只断言了修改回园日时返回 pause_locked（tests-integration/pauses.test.mjs 第 198–199 行），端到端只断言撤销链接不显示（e2e/pause.spec.mjs 第 247 行）。修改和撤销走同一个 lockPause 判断，规则改坏时修改的用例会失败，所以不阻断；但撤销接口自身的拒绝没有直接证明。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "test-evidence"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "续寄结算明细中的暂停分段与每日金额为 0 只经续寄预览证明",
+        "text": "AC-11 要求续寄结算明细显示暂停。端到端只检查了续寄页的原单结算预览（e2e/pause.spec.mjs 第 202–205 行）。集成测试对续寄结算只断言了暂停天数和合计（tests-integration/pauses.test.mjs 第 182–184 行），没有断言暂停分段和每日金额为 0。预览和确认用的是同一个结算函数，所以不阻断。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "test-evidence"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "转苗圃后“养护日从原进园日连续计算”没有用结算核对",
+        "text": "AC-27 的测试断言了进园日、约定取回日、通知和暂停在转苗圃后保持不变（e2e/move.spec.mjs 第 52–55 行；tests-integration/numbering.test.mjs 第 56–70 行），但没有在转苗圃后用出园预览核对养护日数。转苗圃只改单号和苗圃、不动日期，从代码看结论成立，所以不阻断。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "test-evidence"
+      },
+      {
+        "ownerStep": "implement",
+        "title": "作废用例仍用不自动等待的读取写法",
+        "text": "e2e/void.spec.mjs 第 53 行用 allTextContents() 读列表单号。这和实现报告在 move.spec.mjs 中修过的写法相同，在测试环境稍慢时可能先于渲染读取。前面有标签断言等待，概率不高。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "test-evidence"
+      }
+    ]
+  }
+}
