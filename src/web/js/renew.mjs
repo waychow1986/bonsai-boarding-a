@@ -6,6 +6,8 @@ import { loadTopbar, pageError } from './topbar.mjs';
 import { liveBadge } from './progress.mjs';
 import { settlementCards } from './settlement-view.mjs';
 import { previewErrorMessages } from './messages.mjs';
+import { serialExhaustedText } from './pause-text.mjs';
+import { yearOf } from './format.mjs';
 
 const main = document.getElementById('main');
 const id = orderIdFromPath();
@@ -38,17 +40,25 @@ async function render() {
       h('span', { class: 'muted' }, '客户电话说再寄放一段时间：原单在续寄当天结算并结束，盆栽不动，开一张新单从续寄当天起单独计费。'))),
   );
   if (!permissions.canRenew) {
-    main.append(h('div', { class: 'alert warn', role: 'alert' }, '已结束的单子不能办理续寄。 ', h('a', { href: base }, '返回单子详情')));
+    const text = order.status.code === 'voided' ? '已作废的单子不能办理续寄。 ' : '已结束的单子不能办理续寄。 ';
+    main.append(h('div', { class: 'alert warn', role: 'alert' }, text, h('a', { href: base }, '返回单子详情')));
     return;
   }
 
   const renewOn = h('input', { type: 'date', id: 'renew-on', name: 'renewOn', value: today, 'aria-describedby': 'renew-on-hint' });
-  const newId = h('input', { type: 'text', id: 'new-order-id', name: 'newOrderId', autocomplete: 'off', placeholder: '如 JY27QS0042' });
   const newPickup = h('input', { type: 'date', id: 'new-pickup', name: 'newPickupDate' });
-  const fRenew = field('续寄日', renewOn, { hint: '续寄日 = 原单出园日 = 新单进园日；不能早于原单进园日，不能晚于今天。', errorId: 'renew-on-error' });
-  const fId = field('新寄养单号', newId, { hint: '按现有做法手工填写，不能与已有单号相同。', errorId: 'new-order-id-error' });
+  const fRenew = field('续寄日', renewOn, { hint: '续寄日 = 原单出园日 = 新单进园日；不能早于原单进园日，不能晚于今天，也不能落在参展暂停的开始日之后、回园日之前。', errorId: 'renew-on-error' });
   const fPickup = field('新约定取回日', newPickup, { hint: '必须晚于续寄日。', errorId: 'new-pickup-error' });
-  const fields = { renewOn: [renewOn, fRenew.err], newOrderId: [newId, fId.err], newPickupDate: [newPickup, fPickup.err] };
+  const fields = { renewOn: [renewOn, fRenew.err], newPickupDate: [newPickup, fPickup.err] };
+  // 新寄养单号由系统给出，确认前只说明给号规则，不显示具体单号（FR-035、R8、LF-013）
+  const numberRule = h('p', { class: 'muted small' });
+  const setNumberRule = (date) => {
+    const year = date ? yearOf(date) : yearOf(today);
+    numberRule.textContent = `格式 JY + 年份（取续寄日 ${year} 年）+ 苗圃代码 ${order.nursery} + 四位流水，接着该苗圃该年的流水编；不能填写或修改。`;
+  };
+  numberRule.classList.add('hint-under');
+  const fId = { node: h('div', { class: 'f number-rule' }, h('span', { class: 'muted' }, '新寄养单号'),
+    h('b', {}, '确认续寄后由系统自动给号'), numberRule) };
   const orderedOn = h('input', { type: 'text', id: 'new-ordered-on', readonly: true, value: `${today}（取续寄当天）` });
   const pots = order.pots.map((p) => `${p.diameterCm} 厘米 / ${p.dailyPrice} 元`).join('、');
 
@@ -79,13 +89,20 @@ async function render() {
     fRenew.err.textContent = '';
     renewOn.classList.remove('bad');
     orderedOn.value = value ? `${value}（取续寄当天）` : '（取续寄当天）';
+    setNumberRule(value);
+    if (pageAlert.dataset.kind) { pageAlert.replaceChildren(); delete pageAlert.dataset.kind; }
     const r = await get(`/api/v1/orders/${enc(id)}/renewal-preview?renewOn=${enc(value)}`);
     clear(previewCard);
     if (!r.ok) {
       if (r.status === 409) {
-        pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，不能办理续寄。 ', h('a', { href: base }, '返回单子详情')));
+        const text = r.data?.error?.code === 'order_voided' ? '这张单子已作废，不能办理续寄。 ' : '这张单子已经结束，不能办理续寄。 ';
+        pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, text, h('a', { href: base }, '返回单子详情')));
         await status.refresh();
         return;
+      }
+      if (r.data?.error?.params?.some((p) => p.reason === 'in_pause')) {
+        pageAlert.dataset.kind = 'in_pause';
+        pageAlert.replaceChildren(h('div', { class: 'alert err', role: 'alert' }, h('b', {}, '不能按这个续寄日办理续寄。'), '盆栽不在园，不能续寄。'));
       }
       previewCard.append(h('h2', {}, `原单 ${order.id} 结算（预览）`), h('p', { class: 'muted' }, '续寄日不合要求，改好后会重新计算原单结算。'));
       showError('renewOn', previewErrorMessages('renewOn', r.data?.error, value).join(' '));
@@ -105,9 +122,10 @@ async function render() {
       },
     }, '展开原单结算明细');
     const fill = s.minimumFillDays ? `，保底补足 ${s.minimumFillDays} 个` : '';
+    const pause = s.pauseDays ? `，参展暂停 ${s.pauseDays} 天不计` : '';
     previewCard.append(
       h('h2', {}, `原单 ${order.id} 按 ${s.checkOut} 出园结算（预览）`),
-      h('p', { class: 'summary-line' }, `${s.careDays} 个养护日${fill}，其中加价 ${s.surchargeDays} 天（之前的代管、待处置加价照算）；`,
+      h('p', { class: 'summary-line' }, `${s.careDays} 个养护日${fill}${pause}，其中加价 ${s.surchargeDays} 天（之前的代管、待处置加价照算）；`,
         h('b', {}, `合计 ${s.total} 元`), '。确认后原单变为“已结束”，不能撤销。'),
       h('p', {}, toggle), detail);
   }
@@ -119,19 +137,26 @@ async function render() {
     }
     clearErrors();
     confirm.disabled = true;
-    const r = await post(`/api/v1/orders/${enc(id)}/renewal`, { renewOn: renewOn.value, newOrderId: newId.value.trim(), newPickupDate: newPickup.value });
+    const r = await post(`/api/v1/orders/${enc(id)}/renewal`, { renewOn: renewOn.value, newPickupDate: newPickup.value });
     if (r.ok) {
       setFlash(`新单 ${r.data.newOrder.id} 已建立，续自 ${order.id}；原单已按 ${renewOn.value} 结算并结束。`);
       location.assign(`/orders/${enc(r.data.newOrder.id)}`);
       return;
     }
+    if (r.data?.error?.code === 'serial_exhausted') {
+      // 流水编满：续寄没有办理，原单不变（FR-036、ER-3）
+      pageAlert.replaceChildren(h('div', { class: 'alert err', role: 'alert' }, h('b', {}, '没有办理续寄，原单不变：'),
+        h('ul', {}, h('li', {}, serialExhaustedText(r.data.error.serial, '续寄')))));
+      return;
+    }
     if (r.status === 409) {
-      pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，没有办理续寄，也没有生成新单。 ', h('a', { href: base }, '返回单子详情')));
+      const text = r.data?.error?.code === 'order_voided' ? '这张单子已作废，没有办理续寄，也没有生成新单。 ' : '这张单子已经结束，没有办理续寄，也没有生成新单。 ';
+      pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, text, h('a', { href: base }, '返回单子详情')));
       await status.refresh();
       return;
     }
     confirm.disabled = false;
-    const errs = r.data?.error?.fields;
+    const errs = r.data?.error?.fields?.filter((f) => fields[f.name]);
     if (errs?.length) {
       for (const f of errs) showError(f.name, f.message);
       fields[errs[0].name][0].focus();
@@ -153,7 +178,7 @@ async function render() {
             h('label', { class: 'f' }, h('span', {}, '下单日期'), orderedOn),
             h('label', { class: 'f' }, h('span', {}, '盆栽（沿用原单，不能修改）'),
               h('input', { type: 'text', readonly: true, class: 'wide-input', value: `${order.pots.length} 盆：${pots}` })))),
-        h('p', { class: 'muted small' }, '新单状态、保底、代管和待处置天数都按新单单独判断，不继承原单的状态。'))),
+        h('p', { class: 'muted small' }, '新单状态、保底、代管和待处置天数都按新单单独判断，不继承原单的状态；原单已登记的参展暂停只影响原单结算，新单的暂停次数单独计。'))),
     h('div', { class: 'actions end' }, h('a', { class: 'btn', href: base }, '取消'), confirm),
   );
   await recalc();

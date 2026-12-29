@@ -45,7 +45,12 @@ test('AC1：出园预览与确认一致，结算页原样返回', async () => {
   const detail = await front.get(`/api/v1/orders/${id}`);
   assert.equal(detail.body.order.status.code, 'closed');
   assert.deepEqual(detail.body.order.settlementSummary, { careDays: 7, minimumFillDays: 0, surchargeDays: 0, total: '88.7' });
-  assert.deepEqual(detail.body.permissions, { canCheckout: false, canRenew: false, canNote: false, canTransfer: false, transferDeniedReason: 'status' });
+  // 计划 8.4：permissions 加上本次新增的字段
+  assert.deepEqual(detail.body.permissions, {
+    canCheckout: false, canRenew: false, canNote: false, canTransfer: false, transferDeniedReason: 'status',
+    canPause: false, pauseDeniedReason: 'status', canVoid: false, voidDeniedReason: 'closed',
+    canMove: false, moveDeniedReason: 'status', actionsDeniedReason: 'closed',
+  });
 });
 
 test('AC4：同一会话依次切换业务日期，状态变化且不被退出登录', async () => {
@@ -87,7 +92,7 @@ test('AC5、AC-110、AC-111：状态筛选只列且列全；计数；分页；�
   assert.deepEqual(custody.items.map((i) => i.id).sort(), [custodyA, custodyB].sort());
   assert.deepEqual((await list('&status=pending_disposal')).items.map((i) => i.id), [pending]);
   const all = await list('');
-  assert.deepEqual(all.counts, { all: 6, boarding: 1, awaiting_pickup: 1, custody: 2, pending_disposal: 1, closed: 1 });
+  assert.deepEqual(all.counts, { all: 6, boarding: 1, awaiting_pickup: 1, custody: 2, pending_disposal: 1, closed: 1, voided: 0 });
   assert.deepEqual(all.items.map((i) => i.id), [pending, custodyA, custodyB, awaiting, boarding, closed]);
   assert.equal(all.items.find((i) => i.id === pending).status.transferredOn, '2027-07-09');
   assert.equal(all.items.find((i) => i.id === pending).noticeCount, 2);
@@ -267,13 +272,17 @@ test('AC13–AC15：续寄事务；四种状态都能续寄；已结束 409', as
   front.today = '2027-06-10';
   const pv = await front.get(`/api/v1/orders/${id}/renewal-preview`);
   assert.equal(pv.body.settlement.total, '92.0');
-  assert.deepEqual(pv.body.newOrderDefaults, { nursery: N, orderedOn: '2027-06-10', checkIn: '2027-06-10', pots: [{ seq: 1, diameterCm: '25', dailyPrice: '4.00', isLarge: false }] });
-  const newId = nextId();
-  const r = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-06-10', newOrderId: newId, newPickupDate: '2027-06-30' });
+  assert.deepEqual(pv.body.newOrderDefaults, {
+    nursery: N, orderedOn: '2027-06-10', checkIn: '2027-06-10', pots: [{ seq: 1, diameterCm: '25', dailyPrice: '4.00', isLarge: false }],
+    numberRule: { nursery: N, year: 2027 },
+  });
+  // 计划 8.4：续寄不再填新单号，新单由系统给号
+  const r = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-06-10', newPickupDate: '2027-06-30' });
   assert.equal(r.status, 201);
   assert.equal(r.body.settlement.kind, 'renewal');
   assert.equal(r.body.settlement.total, '92.0');
-  assert.deepEqual(r.body.newOrder, { id: newId });
+  const newId = r.body.newOrder.id;
+  assert.match(newId, new RegExp(`^JY27${N}\\d{4}$`));
   const orig = (await front.get(`/api/v1/orders/${id}`)).body.order;
   assert.deepEqual([orig.status.code, orig.renewedTo], ['closed', newId]);
   front.today = '2027-06-11';
@@ -283,7 +292,7 @@ test('AC13–AC15：续寄事务；四种状态都能续寄；已结束 409', as
   front.today = '2027-07-09';
   assert.equal((await front.get(`/api/v1/orders/${newId}/checkout-preview`)).body.settlement.total, '124.0');
   // 已结束不能续寄
-  const closedAgain = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-09', newOrderId: nextId(), newPickupDate: '2027-08-01' });
+  const closedAgain = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-09', newPickupDate: '2027-08-01' });
   assert.equal(closedAgain.status, 409);
 
   // AC15：在养、待取、代管、待处置各续寄一次
@@ -301,9 +310,9 @@ test('AC13–AC15：续寄事务；四种状态都能续寄；已结束 409', as
   assert.equal((await boss.post(`/api/v1/orders/${states.pending_disposal}/transfer`, {})).status, 200);
   for (const [code, oid] of Object.entries(states)) {
     assert.equal((await front.get(`/api/v1/orders/${oid}`)).body.order.status.code, code);
-    const nid = nextId();
-    const rr = await front.post(`/api/v1/orders/${oid}/renewal`, { renewOn: '2027-07-09', newOrderId: nid, newPickupDate: '2027-08-09' });
+    const rr = await front.post(`/api/v1/orders/${oid}/renewal`, { renewOn: '2027-07-09', newPickupDate: '2027-08-09' });
     assert.equal(rr.status, 201, code);
+    const nid = rr.body.newOrder.id;
     const o = (await front.get(`/api/v1/orders/${oid}`)).body.order;
     assert.equal(o.status.code, 'closed');
     assert.equal(o.renewedTo, nid);
@@ -313,25 +322,22 @@ test('AC13–AC15：续寄事务；四种状态都能续寄；已结束 409', as
   }
 });
 
-test('AC-108：续寄填错两件都不生效；并发同号只成功一个', async () => {
+test('AC-108：续寄填错两件都不生效；并发续寄得到不同的号（计划 8.4 修改）', async () => {
   const id = await makeOrder();
-  const existing = await makeOrder();
   front.today = '2027-07-09';
-  const r = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-09', newOrderId: existing, newPickupDate: '2027-07-09' });
+  const r = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-09', newOrderId: 'JY27XX0001', newPickupDate: '2027-07-09' });
   assert.equal(r.status, 422);
   assert.deepEqual(r.body.error.fields.map((f) => f.message), [
-    `寄养单 ${existing} 已存在，请换一个单号。`, '新约定取回日必须晚于续寄日 2027-07-09。',
+    '新寄养单号由系统给出，不能填写。', '新约定取回日必须晚于续寄日 2027-07-09。',
   ]);
   assert.equal((await front.get(`/api/v1/orders/${id}`)).body.order.status.code, 'custody');
-  // 两张单同时续成同一个新单号
+  // 两张单同时续寄：都成功，新单号不同
   const other = await makeOrder();
-  const nid = nextId();
-  const results = await Promise.all([id, other].map((oid) => front.post(`/api/v1/orders/${oid}/renewal`, { renewOn: '2027-07-09', newOrderId: nid, newPickupDate: '2027-08-01' })));
-  assert.deepEqual(results.map((x) => x.status).sort(), [201, 422]);
-  const loser = results.find((x) => x.status === 422);
-  assert.equal(loser.body.error.fields[0].code, 'exists');
+  const results = await Promise.all([id, other].map((oid) => front.post(`/api/v1/orders/${oid}/renewal`, { renewOn: '2027-07-09', newPickupDate: '2027-08-01' })));
+  assert.deepEqual(results.map((x) => x.status), [201, 201]);
+  assert.notEqual(results[0].body.newOrder.id, results[1].body.newOrder.id);
   const statuses = await Promise.all([id, other].map(async (oid) => (await front.get(`/api/v1/orders/${oid}`)).body.order.status.code));
-  assert.deepEqual(statuses.sort(), ['closed', 'custody']);
+  assert.deepEqual(statuses, ['closed', 'closed']);
 });
 
 test('写操作只接受 application/json；请求体过大 413', async () => {

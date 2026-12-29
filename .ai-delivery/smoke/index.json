@@ -7,13 +7,29 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 11
   }, {
     "id" : "SMK-002",
     "title" : "转待处置主流程（AC10–AC12、AC-107）",
     "command" : "npm ci && npx playwright test e2e/transfer.spec.mjs",
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
+    },
+    "lastSeconds" : 10
+  }, {
+    "id" : "SMK-003",
+    "title" : "作废主流程",
+    "command" : "npm ci && npx playwright test e2e/void.spec.mjs",
+    "source" : {
+      "deliveryId" : "DLV-20261229-E4F04189F92F"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-004",
+    "title" : "转苗圃主流程",
+    "command" : "npm ci && npx playwright test e2e/move.spec.mjs",
+    "source" : {
+      "deliveryId" : "DLV-20261229-E4F04189F92F"
     },
     "lastSeconds" : null
   } ]

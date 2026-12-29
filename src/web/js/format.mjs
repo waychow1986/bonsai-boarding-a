@@ -21,3 +21,11 @@ export function weekday(date) {
 }
 
 export const dash = (value) => (value === null || value === undefined || value === '' ? '—' : value);
+
+/** 2027-07-01、2027-07-10 → “7 月 1 日至 7 月 10 日” */
+export function dateRange(from, to) {
+  return `${monthDay(from)}至 ${monthDay(to)}`;
+}
+
+/** 2027-07-09 → 2027 */
+export const yearOf = (date) => Number(String(date).slice(0, 4));

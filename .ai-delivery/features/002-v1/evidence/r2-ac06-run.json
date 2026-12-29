@@ -1,0 +1,406 @@
+{
+  "nursery": "TVKU1AN6",
+  "A": "JY27TVKU1AN60001",
+  "B": "JY27TVKU1AN60002",
+  "C": "JY27TVKU1AN60003",
+  "D": "JY27TVKU1AN60004",
+  "regB": {
+    "status": 201,
+    "body": {
+      "pause": {
+        "seq": 1,
+        "startsOn": "2027-06-03",
+        "returnsOn": "2027-06-05",
+        "days": 3,
+        "state": "upcoming",
+        "registeredOn": "2027-06-02",
+        "registeredByName": "核验前台",
+        "modifiedOn": null,
+        "modifiedByName": null,
+        "revokedOn": null,
+        "revokedByName": null,
+        "editDeniedReason": null
+      }
+    }
+  },
+  "regD": {
+    "status": 201,
+    "body": {
+      "pause": {
+        "seq": 1,
+        "startsOn": "2027-07-22",
+        "returnsOn": "2027-07-25",
+        "days": 4,
+        "state": "upcoming",
+        "registeredOn": "2027-07-05",
+        "registeredByName": "核验前台",
+        "modifiedOn": null,
+        "modifiedByName": null,
+        "revokedOn": null,
+        "revokedByName": null,
+        "editDeniedReason": null
+      }
+    }
+  },
+  "api": {
+    "A-0605": {
+      "http": 200,
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 4
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "passed",
+          "since": "2027-05-01"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "current",
+          "since": "2027-06-01"
+        },
+        {
+          "status": "custody",
+          "state": "future",
+          "since": null,
+          "expectedOn": "2027-06-09"
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    },
+    "A-0608": {
+      "http": 200,
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 7
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "passed",
+          "since": "2027-05-01"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "current",
+          "since": "2027-06-01"
+        },
+        {
+          "status": "custody",
+          "state": "future",
+          "since": null,
+          "expectedOn": "2027-06-09"
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    },
+    "A-0609": {
+      "http": 200,
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 1,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "passed",
+          "since": "2027-05-01"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "passed",
+          "since": "2027-06-01"
+        },
+        {
+          "status": "custody",
+          "state": "current",
+          "since": "2027-06-09"
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    },
+    "B-0602": {
+      "http": 200,
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 1,
+        "postponedDays": 3
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "passed",
+          "since": "2027-05-01"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "current",
+          "since": "2027-06-01"
+        },
+        {
+          "status": "custody",
+          "state": "future",
+          "since": null,
+          "expectedOn": "2027-06-12",
+          "postponedDays": 3
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    },
+    "B-0611": {
+      "http": 200,
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 10,
+        "postponedDays": 3
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "passed",
+          "since": "2027-05-01"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "current",
+          "since": "2027-06-01"
+        },
+        {
+          "status": "custody",
+          "state": "future",
+          "since": null,
+          "expectedOn": "2027-06-12",
+          "postponedDays": 3
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    },
+    "B-0612": {
+      "http": 200,
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 1,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "passed",
+          "since": "2027-05-01"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "passed",
+          "since": "2027-06-01"
+        },
+        {
+          "status": "custody",
+          "state": "current",
+          "since": "2027-06-12",
+          "postponedDays": 3
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    },
+    "C-0705": {
+      "http": 200,
+      "status": {
+        "code": "boarding",
+        "label": "在养",
+        "daysToPickup": 15
+      },
+      "pickupDate": "2027-07-20",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "current",
+          "since": "2027-06-20"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "custody",
+          "state": "future",
+          "since": null,
+          "expectedOn": "2027-07-28"
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    },
+    "D-0705": {
+      "http": 200,
+      "status": {
+        "code": "boarding",
+        "label": "在养",
+        "daysToPickup": 15
+      },
+      "pickupDate": "2027-07-20",
+      "timeline": [
+        {
+          "status": "boarding",
+          "state": "current",
+          "since": "2027-06-20"
+        },
+        {
+          "status": "awaiting_pickup",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "custody",
+          "state": "future",
+          "since": null,
+          "expectedOn": "2027-08-01",
+          "postponedDays": 4
+        },
+        {
+          "status": "pending_disposal",
+          "state": "future",
+          "since": null
+        },
+        {
+          "status": "closed",
+          "state": "future",
+          "since": null
+        }
+      ]
+    }
+  },
+  "ui": {
+    "A-0605": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TVKU1AN60001",
+      "today": "2027-06-05",
+      "flow": "在养\n2027-05-01\n待取\n2027-06-01\n代管\n预计 2027-06-09\n待处置\n已结束",
+      "head": "JY27TVKU1AN60001 待取\n过约定取回日第 4 天，4 天后转代管\n登记出园\n办理续寄\n转苗圃\n作废",
+      "screenshot": "evidence/r2-ac06-A-0605.png"
+    },
+    "A-0609": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TVKU1AN60001",
+      "today": "2027-06-09",
+      "flow": "在养\n2027-05-01\n待取\n2027-06-01\n代管\n2027-06-09\n待处置\n已结束",
+      "head": "JY27TVKU1AN60001 代管\n代管第 1 个养护日\n登记出园\n办理续寄\n转苗圃\n作废",
+      "screenshot": "evidence/r2-ac06-A-0609.png"
+    },
+    "B-0611": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TVKU1AN60002",
+      "today": "2027-06-11",
+      "flow": "在养\n2027-05-01\n待取\n2027-06-01\n代管\n预计 2027-06-12\n\n（因参展暂停顺延 3 天）\n待处置\n已结束",
+      "head": "JY27TVKU1AN60002 待取\n过约定取回日第 10 天，明天转代管\n登记出园\n办理续寄\n转苗圃\n作废",
+      "screenshot": "evidence/r2-ac06-B-0611.png"
+    },
+    "B-0612": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TVKU1AN60002",
+      "today": "2027-06-12",
+      "flow": "在养\n2027-05-01\n待取\n2027-06-01\n代管\n2027-06-12\n\n（因参展暂停顺延 3 天）\n待处置\n已结束",
+      "head": "JY27TVKU1AN60002 代管\n代管第 1 个养护日\n登记出园\n办理续寄\n转苗圃\n作废",
+      "screenshot": "evidence/r2-ac06-B-0612.png"
+    },
+    "C-0705": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TVKU1AN60003",
+      "today": "2027-07-05",
+      "flow": "在养\n2027-06-20\n待取\n代管\n预计 2027-07-28\n待处置\n已结束",
+      "head": "JY27TVKU1AN60003 在养\n还有 15 天到约定取回日\n登记出园\n办理续寄\n转苗圃\n作废",
+      "screenshot": "evidence/r2-ac06-C-0705.png"
+    },
+    "D-0705": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TVKU1AN60004",
+      "today": "2027-07-05",
+      "flow": "在养\n2027-06-20\n待取\n代管\n预计 2027-08-01\n\n（因参展暂停顺延 4 天）\n待处置\n已结束",
+      "head": "JY27TVKU1AN60004 在养\n还有 15 天到约定取回日\n登记出园\n办理续寄\n转苗圃\n作废",
+      "screenshot": "evidence/r2-ac06-D-0705.png"
+    },
+    "B-0611-390": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TVKU1AN60002",
+      "today": "2027-06-11",
+      "flow": "在养\n2027-05-01\n待取\n2027-06-01\n代管\n预计 2027-06-12\n\n（因参展暂停顺延 3 天）\n待处置\n已结束",
+      "head": "JY27TVKU1AN60002 待取\n过约定取回日第 10 天，明天转代管\n登记出园\n办理续寄\n转苗圃\n作废",
+      "screenshot": "evidence/r2-ac06-B-0611-390.png"
+    }
+  },
+  "cleanup": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 4
+    }
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "ac08": {
+    "id": "JY27TFNEM33L0001",
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0001",
+      "err": null
+    },
+    "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0001/settlement",
+    "settlement": {
+      "careDays": 4,
+      "minimumFillDays": 0,
+      "surchargeDays": 0,
+      "pauseDays": 3,
+      "potsSum": "50.70",
+      "total": "50.7",
+      "pots": [
+        {
+          "amount": "38.10",
+          "normal": {
+            "days": 4,
+            "unitPrice": "9.525"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "19.05"
+          },
+          "fill": {
+            "days": 0,
+            "unitPrice": "9.525"
+          },
+          "pause": {
+            "days": 3
+          }
+        },
+        {
+          "amount": "12.60",
+          "normal": {
+            "days": 4,
+            "unitPrice": "3.15"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "6.30"
+          },
+          "fill": {
+            "days": 0,
+            "unitPrice": "3.15"
+          },
+          "pause": {
+            "days": 3
+          }
+        }
+      ],
+      "ranges": [
+        {
+          "to": "2027-03-04",
+          "days": 1,
+          "from": "2027-03-04",
+          "type": "normal"
+        },
+        {
+          "to": "2027-03-07",
+          "days": 3,
+          "from": "2027-03-05",
+          "type": "pause"
+        },
+        {
+          "to": "2027-03-10",
+          "days": 3,
+          "from": "2027-03-08",
+          "type": "normal"
+        }
+      ],
+      "dailyPause": [
+        {
+          "date": "2027-03-05",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-03-06",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-03-07",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        }
+      ]
+    }
+  },
+  "ac11": {
+    "id": "JY27TFNEM33L0002",
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0002",
+      "err": null
+    },
+    "inputs": [
+      "renew-on:date",
+      "new-pickup:date",
+      ":text",
+      "new-ordered-on:text",
+      ":text"
+    ],
+    "preview": {
+      "careDays": 4,
+      "minimumFillDays": 0,
+      "surchargeDays": 0,
+      "pauseDays": 3,
+      "potsSum": "50.70",
+      "total": "50.7",
+      "pots": [
+        {
+          "amount": "38.10",
+          "normal": {
+            "days": 4,
+            "unitPrice": "9.525"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "19.05"
+          },
+          "fill": {
+            "days": 0,
+            "unitPrice": "9.525"
+          },
+          "pause": {
+            "days": 3
+          }
+        },
+        {
+          "amount": "12.60",
+          "normal": {
+            "days": 4,
+            "unitPrice": "3.15"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "6.30"
+          },
+          "fill": {
+            "days": 0,
+            "unitPrice": "3.15"
+          },
+          "pause": {
+            "days": 3
+          }
+        }
+      ],
+      "ranges": [
+        {
+          "from": "2027-03-04",
+          "to": "2027-03-04",
+          "days": 1,
+          "type": "normal"
+        },
+        {
+          "from": "2027-03-05",
+          "to": "2027-03-07",
+          "days": 3,
+          "type": "pause"
+        },
+        {
+          "from": "2027-03-08",
+          "to": "2027-03-10",
+          "days": 3,
+          "type": "normal"
+        }
+      ],
+      "dailyPause": [
+        {
+          "date": "2027-03-05",
+          "fillIndex": null,
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ]
+        },
+        {
+          "date": "2027-03-06",
+          "fillIndex": null,
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ]
+        },
+        {
+          "date": "2027-03-07",
+          "fillIndex": null,
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ]
+        }
+      ]
+    },
+    "afterUrl": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0003",
+    "settlement": {
+      "careDays": 4,
+      "minimumFillDays": 0,
+      "surchargeDays": 0,
+      "pauseDays": 3,
+      "potsSum": "50.70",
+      "total": "50.7",
+      "pots": [
+        {
+          "amount": "38.10",
+          "normal": {
+            "days": 4,
+            "unitPrice": "9.525"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "19.05"
+          },
+          "fill": {
+            "days": 0,
+            "unitPrice": "9.525"
+          },
+          "pause": {
+            "days": 3
+          }
+        },
+        {
+          "amount": "12.60",
+          "normal": {
+            "days": 4,
+            "unitPrice": "3.15"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "6.30"
+          },
+          "fill": {
+            "days": 0,
+            "unitPrice": "3.15"
+          },
+          "pause": {
+            "days": 3
+          }
+        }
+      ],
+      "ranges": [
+        {
+          "to": "2027-03-04",
+          "days": 1,
+          "from": "2027-03-04",
+          "type": "normal"
+        },
+        {
+          "to": "2027-03-07",
+          "days": 3,
+          "from": "2027-03-05",
+          "type": "pause"
+        },
+        {
+          "to": "2027-03-10",
+          "days": 3,
+          "from": "2027-03-08",
+          "type": "normal"
+        }
+      ],
+      "dailyPause": [
+        {
+          "date": "2027-03-05",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-03-06",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-03-07",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        }
+      ]
+    }
+  },
+  "ac09": {
+    "id": "JY27TFNEM33L0004",
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0004",
+      "err": null
+    },
+    "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0004/settlement",
+    "settlement": {
+      "careDays": 2,
+      "minimumFillDays": 1,
+      "surchargeDays": 0,
+      "pauseDays": 3,
+      "potsSum": "38.025",
+      "total": "38.0",
+      "pots": [
+        {
+          "amount": "28.575",
+          "normal": {
+            "days": 2,
+            "unitPrice": "9.525"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "19.05"
+          },
+          "fill": {
+            "days": 1,
+            "unitPrice": "9.525"
+          },
+          "pause": {
+            "days": 3
+          }
+        },
+        {
+          "amount": "9.45",
+          "normal": {
+            "days": 2,
+            "unitPrice": "3.15"
+          },
+          "cs": {
+            "days": 0,
+            "unitPrice": "6.30"
+          },
+          "fill": {
+            "days": 1,
+            "unitPrice": "3.15"
+          },
+          "pause": {
+            "days": 3
+          }
+        }
+      ],
+      "ranges": [
+        {
+          "to": "2027-03-06",
+          "days": 3,
+          "from": "2027-03-04",
+          "type": "pause"
+        },
+        {
+          "to": "2027-03-08",
+          "days": 2,
+          "from": "2027-03-07",
+          "type": "normal"
+        },
+        {
+          "to": null,
+          "days": 1,
+          "from": null,
+          "type": "minimum_fill"
+        }
+      ],
+      "dailyPause": [
+        {
+          "date": "2027-03-04",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-03-05",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-03-06",
+          "type": "pause",
+          "amounts": [
+            "0.00",
+            "0.00"
+          ],
+          "fillIndex": null
+        }
+      ]
+    }
+  },
+  "ac10": {
+    "id": "JY27TFNEM33L0005",
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0005",
+      "err": null
+    },
+    "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TFNEM33L0005/settlement",
+    "settlement": {
+      "careDays": 40,
+      "minimumFillDays": 0,
+      "surchargeDays": 2,
+      "pauseDays": 3,
+      "potsSum": "132.30",
+      "total": "132.3",
+      "pots": [
+        {
+          "amount": "132.30",
+          "normal": {
+            "days": 38,
+            "unitPrice": "3.15"
+          },
+          "cs": {
+            "days": 2,
+            "unitPrice": "6.30"
+          },
+          "fill": {
+            "days": 0,
+            "unitPrice": "3.15"
+          },
+          "pause": {
+            "days": 3
+          }
+        }
+      ],
+      "ranges": [
+        {
+          "to": "2027-06-02",
+          "days": 32,
+          "from": "2027-05-02",
+          "type": "normal"
+        },
+        {
+          "to": "2027-06-05",
+          "days": 3,
+          "from": "2027-06-03",
+          "type": "pause"
+        },
+        {
+          "to": "2027-06-11",
+          "days": 6,
+          "from": "2027-06-06",
+          "type": "normal"
+        },
+        {
+          "to": "2027-06-13",
+          "days": 2,
+          "from": "2027-06-12",
+          "type": "custody_surcharge"
+        }
+      ],
+      "dailyPause": [
+        {
+          "date": "2027-06-03",
+          "type": "pause",
+          "amounts": [
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-06-04",
+          "type": "pause",
+          "amounts": [
+            "0.00"
+          ],
+          "fillIndex": null
+        },
+        {
+          "date": "2027-06-05",
+          "type": "pause",
+          "amounts": [
+            "0.00"
+          ],
+          "fillIndex": null
+        }
+      ]
+    }
+  }
+}

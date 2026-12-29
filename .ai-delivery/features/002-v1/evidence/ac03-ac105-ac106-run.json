@@ -1,0 +1,122 @@
+{
+  "ac03": {
+    "id": "JY27TBPZ4B4X0001",
+    "p1": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TBPZ4B4X0001",
+      "err": null
+    },
+    "p2": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TBPZ4B4X0001",
+      "err": null
+    },
+    "p3": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TBPZ4B4X0001/pauses/new",
+      "err": "不受理，没有保存：\n这张单开始日在 2027 年的参展暂停已登记 2 次，同一年最多 2 次，不能再登记。"
+    },
+    "p4": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TBPZ4B4X0001",
+      "err": null
+    },
+    "pauses": [
+      [
+        "2027-03-01",
+        "2027-03-03",
+        "upcoming",
+        "核验主管"
+      ],
+      [
+        "2027-12-30",
+        "2028-01-02",
+        "upcoming",
+        "核验主管"
+      ],
+      [
+        "2028-02-01",
+        "2028-02-03",
+        "upcoming",
+        "核验主管"
+      ]
+    ],
+    "counts": {
+      "2027": 2,
+      "2028": 1
+    },
+    "api3": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "填写的内容不合要求。",
+          "fields": [
+            {
+              "name": "startsOn",
+              "code": "year_limit",
+              "message": "这张单开始日在 2027 年的参展暂停已登记 2 次，同一年最多 2 次，不能再登记。",
+              "args": {
+                "year": 2027
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ac105": {
+    "id": "JY27TCM97ZQ20001",
+    "base": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TCM97ZQ20001",
+      "err": null
+    },
+    "bad": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TCM97ZQ20001/pauses/new",
+      "err": "不受理，没有保存：\n回园日期不能早于开始日期。\n与已登记的 6 月 3 日至 6 月 5 日暂停重叠，两次暂停的日期不能重叠。"
+    },
+    "vals": [
+      "2027-06-04",
+      "2027-06-02"
+    ],
+    "early": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TCM97ZQ20001/pauses/new",
+      "err": "不受理，没有保存：\n开始日期 5 月 1 日早于进园日 5 月 2 日，不能登记。"
+    },
+    "pauses": [
+      [
+        "2027-06-03",
+        "2027-06-05",
+        "upcoming"
+      ]
+    ]
+  },
+  "ac106": {
+    "id": "JY27TDNUNDNY0001",
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TDNUNDNY0001",
+      "err": null
+    },
+    "preview": {
+      "careDays": 30,
+      "pauseDays": 4,
+      "total": "94.5",
+      "ranges": [
+        {
+          "from": "2027-06-02",
+          "to": "2027-06-14",
+          "days": 13,
+          "type": "normal"
+        },
+        {
+          "from": "2027-06-15",
+          "to": "2027-06-18",
+          "days": 4,
+          "type": "pause"
+        },
+        {
+          "from": "2027-06-19",
+          "to": "2027-07-05",
+          "days": 17,
+          "type": "normal"
+        }
+      ]
+    }
+  }
+}

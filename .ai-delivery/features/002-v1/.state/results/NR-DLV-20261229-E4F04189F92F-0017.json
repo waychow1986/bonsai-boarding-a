@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按第二轮计划审查意见修订编码计划：第 4.2 节写明“状态不能退回”实际只在给代管中的单子补登过去日期的暂停时触发，推后回园日与待处置两支按计划自己的规则不会触发，函数保留并由单元测试直接构造输入证明，不得为造它们绕开回园日锁定或改库；第 8.2 节集成测试改为“代管中的单子推后回园日照常受理”；第 7.1 节观察点与 D-15 相应说明，产品行为不变。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/plan.md"
+  ],
+  "narrowings": [
+    "规格假设 A-1 写的是“补登过去日期的暂停后，同一天看到的状态可以从代管回到待取”。按产品负责人的决定 DC-HT-DLV-20261229-E4F04189F92F-0001（手册 D2-1：状态不能退回），计划收窄为：会让已进入代管或待处置的单子退回待取或代管的暂停登记、回园日修改都不受理，并说明原因（实际能触发的只有给代管中的单子补登过去日期的暂停）；A-1 的其余内容照做。"
+  ],
+  "testChanges": [
+    "tests/rules.test.mjs",
+    "tests-integration/repo.test.mjs",
+    "tests-integration/orders-script.test.mjs",
+    "tests-integration/api.test.mjs",
+    "e2e/renew.spec.mjs"
+  ]
+}

@@ -1,0 +1,341 @@
+{
+  "ac12": {
+    "id": "JY27TGA6BOTB0001",
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TGA6BOTB0001",
+      "err": null
+    },
+    "e15": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TGA6BOTB0001/pauses/1/edit",
+      "err": "不受理，回园日没有修改：\n单次暂停不能超过 14 天（首尾都算），现在是 15 天。",
+      "inputs": [
+        "pause-return:date"
+      ]
+    },
+    "after15": [
+      {
+        "seq": 1,
+        "startsOn": "2027-07-01",
+        "returnsOn": "2027-07-10",
+        "days": 10,
+        "state": "active",
+        "registeredOn": "2027-06-25",
+        "registeredByName": "核验前台",
+        "modifiedOn": null,
+        "modifiedByName": null,
+        "revokedOn": null,
+        "revokedByName": null,
+        "editDeniedReason": null
+      }
+    ],
+    "e14": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TGA6BOTB0001",
+      "err": null,
+      "inputs": [
+        "pause-return:date"
+      ]
+    },
+    "after14": [
+      {
+        "seq": 1,
+        "startsOn": "2027-07-01",
+        "returnsOn": "2027-07-14",
+        "days": 14,
+        "state": "active",
+        "registeredOn": "2027-06-25",
+        "registeredByName": "核验前台",
+        "modifiedOn": "2027-07-05",
+        "modifiedByName": "核验前台",
+        "revokedOn": null,
+        "revokedByName": null,
+        "editDeniedReason": null
+      }
+    ],
+    "lockedEdit": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "pause_locked",
+          "message": "回园日当天及以后不能再修改或撤销。"
+        }
+      }
+    },
+    "lockedRevoke": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "pause_locked",
+          "message": "回园日当天及以后不能再修改或撤销。"
+        }
+      }
+    },
+    "b0710": {
+      "id": "JY27TGA6BOTB0002",
+      "edit": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "pause_locked",
+            "message": "回园日当天及以后不能再修改或撤销。"
+          }
+        }
+      },
+      "revoke": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "pause_locked",
+            "message": "回园日当天及以后不能再修改或撤销。"
+          }
+        }
+      },
+      "editDenied": "returned"
+    }
+  },
+  "ac103": {
+    "id": "JY27TGA6BOTB0003",
+    "e630": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TGA6BOTB0003/pauses/1/edit",
+      "err": "不受理，回园日没有修改：\n回园日期不能早于开始日期。",
+      "inputs": [
+        "pause-return:date"
+      ]
+    },
+    "after630": "2027-07-10",
+    "e703": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TGA6BOTB0003",
+      "err": null,
+      "inputs": [
+        "pause-return:date"
+      ]
+    },
+    "after703": {
+      "seq": 1,
+      "startsOn": "2027-07-01",
+      "returnsOn": "2027-07-03",
+      "days": 3,
+      "state": "returned",
+      "registeredOn": "2027-06-25",
+      "registeredByName": "核验前台",
+      "modifiedOn": "2027-07-05",
+      "modifiedByName": "核验前台",
+      "revokedOn": null,
+      "revokedByName": null,
+      "editDeniedReason": "returned"
+    },
+    "preview": {
+      "careDays": 12,
+      "pauseDays": 3,
+      "ranges": [
+        {
+          "from": "2027-06-21",
+          "to": "2027-06-30",
+          "days": 10,
+          "type": "normal"
+        },
+        {
+          "from": "2027-07-01",
+          "to": "2027-07-03",
+          "days": 3,
+          "type": "pause"
+        },
+        {
+          "from": "2027-07-04",
+          "to": "2027-07-05",
+          "days": 2,
+          "type": "normal"
+        }
+      ],
+      "total": "37.8"
+    }
+  },
+  "ac13": {
+    "id": "JY27TGA6BOTB0004",
+    "revokeUrl": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TGA6BOTB0004/pauses/2/revoke",
+    "revokeInputs": [],
+    "afterCancel": [
+      "returned",
+      "active"
+    ],
+    "afterRevoke": [
+      {
+        "seq": 1,
+        "startsOn": "2027-03-01",
+        "returnsOn": "2027-03-03",
+        "days": 3,
+        "state": "returned",
+        "registeredOn": "2027-02-10",
+        "registeredByName": "核验前台",
+        "modifiedOn": null,
+        "modifiedByName": null,
+        "revokedOn": null,
+        "revokedByName": null,
+        "editDeniedReason": "returned"
+      },
+      {
+        "seq": 2,
+        "startsOn": "2027-07-01",
+        "returnsOn": "2027-07-10",
+        "days": 10,
+        "state": "revoked",
+        "registeredOn": "2027-02-10",
+        "registeredByName": "核验前台",
+        "modifiedOn": null,
+        "modifiedByName": null,
+        "revokedOn": "2027-07-05",
+        "revokedByName": "核验前台",
+        "editDeniedReason": "revoked"
+      }
+    ],
+    "counts": {
+      "2027": 1
+    },
+    "activePause": null,
+    "preview": {
+      "careDays": 151,
+      "pauseDays": 3,
+      "ranges": [
+        {
+          "from": "2027-02-02",
+          "to": "2027-02-28",
+          "days": 27,
+          "type": "normal"
+        },
+        {
+          "from": "2027-03-01",
+          "to": "2027-03-03",
+          "days": 3,
+          "type": "pause"
+        },
+        {
+          "from": "2027-03-04",
+          "to": "2027-07-05",
+          "days": 124,
+          "type": "normal"
+        }
+      ],
+      "total": "475.7"
+    },
+    "reg3": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TGA6BOTB0004",
+      "err": null
+    },
+    "final": {
+      "2027": 2
+    }
+  },
+  "ac101_2027-07-05": {
+    "banner": "参展中 · 7 月 10 日回园。盆栽 7 月 1 日外出参展，暂停期间不计养护日；回园前不能出园或续寄。",
+    "listActive": [
+      [
+        "JY27TGA6BOTB0001",
+        {
+          "startsOn": "2027-07-01",
+          "returnsOn": "2027-07-14"
+        }
+      ],
+      [
+        "JY27TGA6BOTB0002",
+        {
+          "startsOn": "2027-07-01",
+          "returnsOn": "2027-07-10"
+        }
+      ],
+      [
+        "JY27TGA6BOTB0003",
+        null
+      ],
+      [
+        "JY27TGA6BOTB0004",
+        null
+      ]
+    ]
+  },
+  "ac101_2027-07-10": {
+    "banner": "参展中 · 7 月 10 日回园。盆栽 7 月 1 日外出参展，暂停期间不计养护日；回园前不能出园或续寄。",
+    "listActive": [
+      [
+        "JY27TGA6BOTB0001",
+        {
+          "startsOn": "2027-07-01",
+          "returnsOn": "2027-07-14"
+        }
+      ],
+      [
+        "JY27TGA6BOTB0002",
+        {
+          "startsOn": "2027-07-01",
+          "returnsOn": "2027-07-10"
+        }
+      ],
+      [
+        "JY27TGA6BOTB0003",
+        null
+      ],
+      [
+        "JY27TGA6BOTB0004",
+        null
+      ]
+    ]
+  },
+  "ac101_2027-07-11": {
+    "banner": null,
+    "listActive": [
+      [
+        "JY27TGA6BOTB0001",
+        {
+          "startsOn": "2027-07-01",
+          "returnsOn": "2027-07-14"
+        }
+      ],
+      [
+        "JY27TGA6BOTB0002",
+        null
+      ],
+      [
+        "JY27TGA6BOTB0003",
+        null
+      ],
+      [
+        "JY27TGA6BOTB0004",
+        null
+      ]
+    ]
+  },
+  "ac107": {
+    "id": "JY27TGA6BOTB0005",
+    "co": 201,
+    "edit": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "order_closed",
+          "message": "这张单子已经结束，不能再登记出园、续寄或记录通知。"
+        }
+      }
+    },
+    "revoke": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "order_closed",
+          "message": "这张单子已经结束，不能再登记出园、续寄或记录通知。"
+        }
+      }
+    },
+    "pause": {
+      "seq": 1,
+      "startsOn": "2027-07-10",
+      "returnsOn": "2027-07-12",
+      "days": 3,
+      "state": "upcoming",
+      "registeredOn": "2027-06-25",
+      "registeredByName": "核验前台",
+      "modifiedOn": null,
+      "modifiedByName": null,
+      "revokedOn": null,
+      "revokedByName": null,
+      "editDeniedReason": "closed"
+    }
+  }
+}

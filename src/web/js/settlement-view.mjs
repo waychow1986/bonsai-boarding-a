@@ -1,4 +1,5 @@
-// 结算明细（FR-065；LF-010、LF-011）：逐盆明细、合计、养护日与加价日、可展开的每日明细。出园预览、续寄预览、结算页共用。
+// 结算明细（FR-065、FR-019；LF-010、LF-011、002 LF-012）：逐盆明细、合计、养护日、加价日与参展暂停、可展开的每日明细。
+// 出园预览、续寄预览、结算页共用。老结算与没有暂停日的结算不带 pauseDays、pots[].pause，按 0 处理（计划 5.4）。
 
 import { h } from './dom.mjs';
 import { weekday } from './format.mjs';
@@ -8,14 +9,16 @@ const RANGE_TAG = {
   custody_surcharge: ['tag sur', '代管加价 ×2'],
   disposal_surcharge: ['tag dc', '待处置加价 ×2'],
   minimum_fill: ['tag fill', '整单不足 3 个养护日，按 3 个计，补足的天不加价'],
+  pause: ['tag pause', '参展暂停 · 不计费'],
 };
 const DAILY_TAG = {
   normal: null,
   custody_surcharge: ['tag sur', '代管加价'],
   disposal_surcharge: ['tag dc', '待处置加价'],
   minimum_fill: ['tag fill', '保底'],
+  pause: ['tag pause', '参展暂停 · 不计费'],
 };
-const ROW_CLASS = { normal: '', custody_surcharge: 'sur', disposal_surcharge: 'sur', minimum_fill: 'fill' };
+const ROW_CLASS = { normal: '', custody_surcharge: 'sur', disposal_surcharge: 'sur', minimum_fill: 'fill', pause: 'pause' };
 
 const daysTimes = (part) => (part.days > 0 ? `${part.days} 天 × ${part.unitPrice}` : '—');
 
@@ -24,7 +27,7 @@ function potTable(s) {
     h('thead', {}, h('tr', {},
       h('th', {}, '盆'), h('th', { class: 'num' }, '盆径'), h('th', { class: 'num' }, '日单价（元）'), h('th', {}, '倍率'),
       h('th', { class: 'num' }, '普通养护日'), h('th', { class: 'num' }, '加价养护日（×2）'), h('th', { class: 'num' }, '保底补足'),
-      h('th', { class: 'num' }, '金额（元，不取整）'))),
+      h('th', { class: 'num' }, '参展暂停（不计费）'), h('th', { class: 'num' }, '金额（元，不取整）'))),
     h('tbody', {}, s.pots.map((p) => {
       const surcharge = { days: p.custodySurcharge.days + p.disposalSurcharge.days, unitPrice: p.custodySurcharge.unitPrice };
       return h('tr', {},
@@ -35,13 +38,18 @@ function potTable(s) {
         h('td', { class: 'num' }, daysTimes(p.normal)),
         h('td', { class: 'num' }, daysTimes(surcharge)),
         h('td', { class: 'num' }, daysTimes(p.minimumFill)),
+        h('td', { class: 'num' }, p.pause?.days ? `${p.pause.days} 天` : '—'),
         h('td', { class: 'num' }, h('b', {}, p.amount)));
     })),
-    h('tfoot', {}, h('tr', {}, h('td', { colspan: '7' }, '逐盆金额相加'), h('td', { class: 'num' }, s.potsSum)))));
+    h('tfoot', {}, h('tr', {}, h('td', { colspan: '8' }, '逐盆金额相加'), h('td', { class: 'num' }, s.potsSum)))));
 }
 
 export function summaryText(s) {
   const fill = s.minimumFillDays > 0 ? `，保底补足 ${s.minimumFillDays} 个` : '';
+  const pauseDays = s.pauseDays ?? 0;
+  if (pauseDays > 0) {
+    return `${s.checkIn} 进园当天不计，${s.checkOut} 出园当天计，共 ${s.careDays + pauseDays} 天；其中参展暂停 ${pauseDays} 天不计，养护日 ${s.careDays} 个${fill}，其中加价 ${s.surchargeDays} 天；逐盆相加 ${s.potsSum} 元，只取整一次，四舍五入到角`;
+  }
   return `养护日 ${s.careDays} 个（${s.checkIn} 进园当天不计，${s.checkOut} 出园当天计）${fill}，其中加价 ${s.surchargeDays} 天；逐盆相加 ${s.potsSum} 元，四舍五入到角`;
 }
 
@@ -57,8 +65,8 @@ function rangeLabel(r) {
 }
 
 function rangesTable(s) {
-  return h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '养护日与加价日' },
-    h('thead', {}, h('tr', {}, h('th', {}, '养护日'), h('th', { class: 'num' }, '天数'), h('th', {}, '计费'))),
+  return h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '养护日、加价日与参展暂停' },
+    h('thead', {}, h('tr', {}, h('th', {}, '日期'), h('th', { class: 'num' }, '天数'), h('th', {}, '计费'))),
     h('tbody', {}, s.ranges.length === 0
       ? h('tr', {}, h('td', { colspan: '3', class: 'muted' }, '没有养护日。'))
       : s.ranges.map((r) => h('tr', { class: ROW_CLASS[r.type] },
@@ -95,7 +103,7 @@ function dailyBlock(s) {
 export function settlementCards(s, { preview = false } = {}) {
   return [
     h('section', { class: 'card', 'aria-label': '逐盆明细与合计' }, h('h2', {}, '逐盆明细'), potTable(s), totalLine(s, preview)),
-    h('section', { class: 'card', 'aria-label': '养护日与加价日' }, h('h2', {}, '养护日与加价日'), rangesTable(s), dailyBlock(s),
-      h('p', { class: 'muted small' }, '加价日：处于代管或待处置的养护日，日单价 ×2，再乘大盆倍率。节假日照常计费。')),
+    h('section', { class: 'card', 'aria-label': '养护日、加价日与参展暂停' }, h('h2', {}, '养护日、加价日与参展暂停'), rangesTable(s), dailyBlock(s),
+      h('p', { class: 'muted small' }, '加价日：处于代管或待处置的养护日，日单价 ×2，再乘大盆倍率。节假日照常计费。参展暂停的日子（开始日、回园日都算）不计养护日，既不计费也不加价。')),
   ];
 }

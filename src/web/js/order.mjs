@@ -1,11 +1,16 @@
-// 单子详情（FR-030～FR-032、FR-040～FR-043、FR-051、FR-053、FR-055、FR-074；LF-005～LF-009、LF-013）。
+// 单子详情（FR-030～FR-032、FR-040～FR-043、FR-051、FR-053、FR-055、FR-074；002：FR-001、FR-010、FR-045、FR-056；
+// LF-005～LF-010、LF-013；002 原型 LF-006～LF-010）。
 
 import { h, append, clear, enc, orderIdFromPath, takeFlash, setFlash, flashBar } from './dom.mjs';
 import { get, post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { badge, progressNodes, timelineList } from './progress.mjs';
-import { dash } from './format.mjs';
+import { dash, monthDay, yearOf } from './format.mjs';
 import { transferCard, noticesTable } from './order-parts.mjs';
+import {
+  activePauseLabel, pauseDenyText, pauseEditDenyText, voidDenyText, moveDenyText, actionsDenyText, retiredText,
+  PAUSE_RULES, PAUSE_EFFECT, MAX_PAUSES_PER_YEAR,
+} from './pause-text.mjs';
 
 const main = document.getElementById('main');
 const id = orderIdFromPath();
@@ -21,19 +26,60 @@ function takeBlocked() {
   }
 }
 
+const disabledBtn = (label, title) => h('button', { type: 'button', class: 'btn', disabled: true, 'aria-disabled': 'true', title }, label);
+
+/** 按钮区：登记出园、办理续寄、转苗圃、作废；不能用的为禁用按钮，下方逐条写原因（LF-006）。 */
 function headActions(data) {
-  const { order, permissions } = data;
+  const { order, permissions: p } = data;
   const base = `/orders/${enc(order.id)}`;
-  if (permissions.canCheckout) {
-    return h('div', { class: 'actions' },
-      h('a', { class: 'btn primary', href: `${base}/checkout` }, '登记出园'),
-      h('a', { class: 'btn', href: `${base}/renew` }, '办理续寄'));
-  }
+  const voided = order.status.code === 'voided';
   return h('div', { class: 'actions' },
     order.settlementSummary ? h('a', { class: 'btn primary', href: `${base}/settlement` }, '查看结算明细') : null,
-    h('button', { type: 'button', class: 'btn', 'aria-disabled': 'true', title: '已结束的单子不能再登记出园' }, '登记出园'),
-    h('button', { type: 'button', class: 'btn', 'aria-disabled': 'true', title: '已结束的单子不能续寄' }, '办理续寄'),
-    h('span', { class: 'muted small' }, '已结束的单子不能再登记出园或续寄。'));
+    p.canCheckout ? h('a', { class: 'btn primary', href: `${base}/checkout` }, '登记出园') : disabledBtn('登记出园', actionsDenyText(p.actionsDeniedReason)),
+    p.canRenew ? h('a', { class: 'btn', href: `${base}/renew` }, '办理续寄') : disabledBtn('办理续寄', actionsDenyText(p.actionsDeniedReason)),
+    p.canMove ? h('a', { class: 'btn', href: `${base}/move` }, '转苗圃') : disabledBtn('转苗圃', moveDenyText(p.moveDeniedReason, order.status.label)),
+    voided ? null
+      : p.canVoid ? h('a', { class: 'btn warn', href: `${base}/void` }, '作废') : disabledBtn('作废', voidDenyText(p.voidDeniedReason, p.voidRenewedTo)));
+}
+
+function actionNotes(data) {
+  const { order, permissions: p } = data;
+  const notes = [];
+  if (p.actionsDeniedReason) notes.push(actionsDenyText(p.actionsDeniedReason));
+  if (p.moveDeniedReason && p.actionsDeniedReason !== 'voided') notes.push(moveDenyText(p.moveDeniedReason, order.status.label));
+  if (p.voidDeniedReason && p.voidDeniedReason !== 'voided') notes.push(voidDenyText(p.voidDeniedReason, p.voidRenewedTo));
+  if (!notes.length) return null;
+  return h('div', { class: 'card action-notes', id: 'action-notes' }, notes.map((t) => h('p', { class: 'muted small' }, t)));
+}
+
+function renamedLines(order) {
+  return order.moves.filter((m) => m.formerId).map((m) => h('span', { class: 'renamed' },
+    `原单号 ${m.formerId}，${monthDay(m.on)}转苗圃后改为 ${m.newId}`));
+}
+
+function pauseBanner(order) {
+  const p = order.activePause;
+  if (!p) return null;
+  return h('div', { class: 'pause-banner', role: 'status', id: 'pause-banner' },
+    h('b', {}, activePauseLabel(p)), `。盆栽 ${monthDay(p.startsOn)}外出参展，暂停期间不计养护日；回园前不能出园或续寄。`);
+}
+
+function voidBanner(order) {
+  const v = order.voidInfo;
+  if (!v) return null;
+  return h('section', { class: 'void-banner', 'aria-label': '作废说明' },
+    h('b', {}, '这张单已作废。'), `${monthDay(v.on)}由主管 ${v.byName} 作废，不产生结算，不能恢复。`,
+    h('dl', { class: 'kv' },
+      h('dt', {}, '作废日期'), h('dd', {}, v.on),
+      h('dt', {}, '操作的主管'), h('dd', {}, v.byName),
+      h('dt', {}, '作废原因'), h('dd', {}, v.reason)));
+}
+
+function moveLines(order) {
+  return order.moves.map((m) => h('div', {},
+    m.formerId ? ['原单号 ', h('span', { class: 'ono' }, m.formerId), '（已停用）；'] : null,
+    `${monthDay(m.on)}由 ${m.byName} 从苗圃 ${m.fromNursery} 转入 ${m.toNursery}`,
+    m.formerId ? `，单号改为 ${m.newId}` : '（旧单号，单号不变）'));
 }
 
 function infoCard(order) {
@@ -42,7 +88,12 @@ function infoCard(order) {
   ];
   return h('section', { class: 'card', 'aria-label': '寄养信息' }, h('h2', {}, '寄养信息'),
     h('dl', { class: 'kv' },
-      rows.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]),
+      h('dt', {}, '寄养单号'),
+      h('dd', {}, h('span', { class: 'ono' }, order.id), ' ',
+        order.idSource === 'system' ? h('span', { class: 'tag ok' }, '系统给号') : h('span', { class: 'tag' }, '旧单号')),
+      rows.slice(0, 1).map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]),
+      order.moves.length ? [h('dt', {}, '转苗圃'), h('dd', {}, moveLines(order))] : null,
+      rows.slice(1).map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]),
       order.renewedFrom ? [h('dt', {}, '续自'), h('dd', {}, h('a', { href: `/orders/${enc(order.renewedFrom)}` }, `续自 ${order.renewedFrom}`),
         h('span', { class: 'muted small kv-link' }, `（原单在 ${order.checkIn} 续寄结算）`))] : null,
       order.renewedTo ? [h('dt', {}, '续成'), h('dd', {}, h('a', { href: `/orders/${enc(order.renewedTo)}` }, `续成 ${order.renewedTo}`),
@@ -59,6 +110,53 @@ function potsCard(order) {
         h('td', { class: 'num' }, `${p.dailyPrice} 元`)))))));
 }
 
+const PAUSE_STATE = { upcoming: ['tag pause', '未开始'], active: ['tag pause', '参展中'], returned: ['tag ok', '已回园'], revoked: ['tag', '已撤销'] };
+
+function pauseRow(order, p) {
+  const base = `/orders/${enc(order.id)}/pauses/${p.seq}`;
+  const [cls, text] = PAUSE_STATE[p.state];
+  let ops;
+  if (p.state === 'revoked') ops = null;
+  else if (!p.editDeniedReason) {
+    ops = [
+      h('a', { href: `${base}/edit`, 'aria-label': `修改 ${monthDay(p.startsOn)}起暂停的回园日` }, '修改回园日'), ' · ',
+      h('a', { href: `${base}/revoke`, 'aria-label': `撤销 ${monthDay(p.startsOn)}起的暂停` }, '撤销'),
+    ];
+  } else {
+    ops = [disabledBtn('修改回园日'), ' ', disabledBtn('撤销'), h('div', { class: 'muted small' }, pauseEditDenyText(p.editDeniedReason))];
+    ops[0].classList.add('small');
+    ops[2].classList.add('small');
+  }
+  return h('tr', { class: p.state === 'revoked' ? 'revoked' : null },
+    h('td', { class: 'dates' }, p.startsOn),
+    h('td', { class: 'dates' }, p.returnsOn,
+      p.modifiedOn && p.state !== 'revoked' ? h('div', { class: 'muted small' }, `${monthDay(p.modifiedOn)}由 ${p.modifiedByName} 改过回园日`) : null),
+    h('td', { class: 'num' }, `${p.days} 天`),
+    h('td', {}, p.registeredByName),
+    h('td', {}, h('span', { class: cls }, text),
+      p.state === 'revoked' ? [' ', h('span', { class: 'muted small' }, `${p.revokedByName} ${monthDay(p.revokedOn)} 撤销`)] : null),
+    h('td', {}, ops));
+}
+
+function pauseCard(data) {
+  const { order, permissions: p, today } = data;
+  const year = yearOf(today);
+  const used = order.pauseCounts[String(year)] ?? 0;
+  return h('section', { class: 'card', id: 'pause', 'aria-label': '参展暂停' },
+    h('h2', {}, '参展暂停 ', order.status.code === 'voided' ? null : h('span', { class: 'meter' }, `${year} 年已登记 ${used} / ${MAX_PAUSES_PER_YEAR} 次`)),
+    order.pauses.length
+      ? h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '参展暂停记录' },
+        h('thead', {}, h('tr', {}, h('th', {}, '开始日'), h('th', {}, '回园日'), h('th', { class: 'num' }, '共几天（首尾都算）'),
+          h('th', {}, '登记人'), h('th', {}, '状态'), h('th', {}, '操作'))),
+        h('tbody', {}, order.pauses.map((x) => pauseRow(order, x)))))
+      : h('p', { class: 'muted' }, '这张单还没有登记参展暂停。'),
+    h('div', { class: 'actions top' },
+      p.canPause
+        ? [h('a', { class: 'btn primary', href: `/orders/${enc(order.id)}/pauses/new` }, '登记参展暂停'), h('span', { class: 'muted small' }, PAUSE_RULES)]
+        : [disabledBtn('登记参展暂停'), h('span', { class: 'muted small' }, pauseDenyText(p.pauseDeniedReason, order.status.label))]),
+    h('p', { class: 'muted small' }, PAUSE_EFFECT));
+}
+
 function pendingCard(order) {
   return h('section', { class: 'card', 'aria-label': '待处置' }, h('h2', {}, '待处置'),
     h('p', {}, `${order.transferInfo.on} 由主管 ${order.transferInfo.byName} 转入待处置。`),
@@ -68,9 +166,10 @@ function pendingCard(order) {
 function settlementCard(order) {
   const s = order.settlementSummary;
   const fill = s.minimumFillDays ? `，保底补足 ${s.minimumFillDays} 个` : '';
+  const pause = s.pauseDays ? `，参展暂停 ${s.pauseDays} 天不计` : '';
   return h('section', { class: 'card', 'aria-label': '结算' }, h('h2', {}, '结算'),
     h('div', { class: 'total' },
-      h('span', { class: 'muted' }, `${s.careDays} 个养护日${fill}，加价 ${s.surchargeDays} 天`),
+      h('span', { class: 'muted' }, `${s.careDays} 个养护日${fill}，加价 ${s.surchargeDays} 天${pause}`),
       h('span', { class: 'amt-label' }, '合计 ', h('span', { class: 'amt' }, s.total), ' 元')),
     h('p', { class: 'actions end' }, h('a', { href: `/orders/${enc(order.id)}/settlement` }, '查看结算明细 ›')));
 }
@@ -80,7 +179,7 @@ function noticeCard(data, rerender) {
   const section = h('section', { class: 'card', 'aria-label': `取回通知（${order.notices.length} 次）` },
     h('h2', {}, `取回通知（${order.notices.length} 次）`), noticesTable(order));
   if (!permissions.canNote) {
-    section.append(h('p', { class: 'muted small' }, '单子已结束，不能再记录通知。'));
+    section.append(h('p', { class: 'muted small' }, order.status.code === 'voided' ? '单子已作废，不能再记录取回通知。' : '单子已结束，不能再记录通知。'));
     return section;
   }
   const input = h('input', { type: 'date', name: 'date', id: 'notice-date', 'aria-label': '通知日期', value: today, 'aria-describedby': 'notice-help' });
@@ -110,11 +209,22 @@ function noticeCard(data, rerender) {
   return section;
 }
 
+function retiredPage(err) {
+  clear(main);
+  main.append(
+    h('div', { class: 'crumb' }, h('a', { href: '/orders' }, '寄养单')),
+    h('div', { class: 'card' }, h('div', { class: 'empty' }, h('div', { class: 'icon', 'aria-hidden': 'true' }, '🪴'),
+      h('h1', {}, '单号已停用'),
+      h('p', { role: 'status' }, retiredText(id, err.movedOn, err.currentId)),
+      h('a', { class: 'btn primary', href: `/orders/${enc(err.currentId)}` }, `查看 ${err.currentId}`))));
+}
+
 async function render() {
   const res = await get(`/api/v1/orders/${enc(id)}`);
   if (!res.ok) {
+    if (res.status === 404 && res.data?.error?.currentId) return retiredPage(res.data.error);
     pageError(main, res.status === 404 ? '没有这张寄养单' : '加载失败', res.status === 404 ? `寄养单 ${id} 不存在，请检查单号。` : (res.data?.error?.message ?? '系统出错了，请稍后再试。'));
-    return;
+    return undefined;
   }
   const data = res.data;
   const { order } = data;
@@ -124,17 +234,23 @@ async function render() {
   append(main, [
     h('nav', { class: 'crumb', 'aria-label': '面包屑' }, h('a', { href: '/orders' }, '寄养单'), ' › ', order.id),
     h('div', { class: 'page-head' },
-      h('div', { class: 'big' }, h('h1', {}, order.id, ' ', badge(order.status)), h('span', { class: 'muted' }, progressNodes(order.status))),
+      h('div', { class: 'big' }, h('h1', {}, h('span', { class: 'ono' }, order.id), ' ', badge(order.status)),
+        h('span', { class: 'muted' }, progressNodes(order.status), renamedLines(order).map((n) => [' · ', n]))),
       headActions(data)),
+    actionNotes(data),
     flashBar(takeFlash()),
-    h('div', { class: 'card' }, timelineList(order.timeline)),
+    pauseBanner(order),
+    voidBanner(order),
+    h('div', { class: 'card', 'aria-label': '状态进度' }, timelineList(order.timeline)),
     h('div', { class: 'grid2' }, infoCard(order), potsCard(order)),
     h('div', { class: 'spacer' }),
     order.status.code === 'pending_disposal' ? pendingCard(order) : null,
     order.settlementSummary ? settlementCard(order) : null,
     order.transfer ? transferCard(data, { blocked, onTransfer: () => location.assign(`/orders/${enc(order.id)}/transfer`) }) : null,
+    pauseCard(data),
     noticeCard(data, render),
   ]);
+  return undefined;
 }
 
 loadTopbar().then(render);

@@ -1,0 +1,258 @@
+{
+  "ac14": {
+    "X": "JY27THWJ089J0001",
+    "Y": "JY27THWJ089J0002",
+    "preview": {
+      "2027-07-01": 200,
+      "2027-07-02": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-03": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-04": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-05": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-06": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-07": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-08": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-09": [
+        400,
+        [
+          {
+            "name": "checkOut",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-10": 200
+    },
+    "renewPreview": {
+      "2027-07-01": 200,
+      "2027-07-02": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-03": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-04": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-05": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-06": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-07": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-08": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-09": [
+        400,
+        [
+          {
+            "name": "renewOn",
+            "reason": "in_pause"
+          }
+        ]
+      ],
+      "2027-07-10": 200
+    },
+    "co0705": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "填写的内容不合要求。",
+          "fields": [
+            {
+              "name": "checkOut",
+              "code": "in_pause",
+              "message": "盆栽还在参展暂停中（2027-07-01 外出，2027-07-10 回园），2027-07-02 至 2027-07-09 不能作为出园日。请在 2027-07-10 回园当天或以后登记出园。",
+              "args": {
+                "startsOn": "2027-07-01",
+                "returnsOn": "2027-07-10"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "rn0705": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "填写的内容不合要求。",
+          "fields": [
+            {
+              "name": "renewOn",
+              "code": "in_pause",
+              "message": "盆栽还在参展暂停中（2027-07-01 外出，2027-07-10 回园），2027-07-02 至 2027-07-09 不能作为续寄日。请在 2027-07-10 回园当天或以后办理续寄。",
+              "args": {
+                "startsOn": "2027-07-01",
+                "returnsOn": "2027-07-10"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "coBtnDisabled": true,
+    "rnBtnDisabled": true,
+    "Ystate": "boarding",
+    "Xafter": {
+      "code": "closed",
+      "label": "已结束",
+      "checkOut": "2027-07-10"
+    }
+  },
+  "ac04": {
+    "P": "JY27THWJ089J0003",
+    "transfer": 200,
+    "C": "JY27THWJ089J0004",
+    "co": 201,
+    "V": "JY27THWJ089J0005",
+    "void": 200,
+    "pending": {
+      "pageText": "寄养单 › JY27THWJ089J0003 › 登记参展暂停\n登记参展暂停 · JY27THWJ089J0003 待处置\n苗圃 THWJ089J · 进园 2027-05-01 · 约定取回 2027-06-01\n单子当前为“待处置”，不能申请参展暂停（只有在养、待取、代管的单子可以申请）。\n返回单子详情",
+      "hasForm": 0,
+      "api": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "pause_not_allowed",
+            "message": "单子当前为“待处置”，不能申请参展暂停（只有在养、待取、代管的单子可以申请）。",
+            "status": "pending_disposal"
+          }
+        }
+      },
+      "pauses": 0
+    },
+    "closed": {
+      "pageText": "寄养单 › JY27THWJ089J0004 › 登记参展暂停\n登记参展暂停 · JY27THWJ089J0004 已结束\n苗圃 THWJ089J · 进园 2027-06-20 · 约定取回 2027-08-31\n单子当前为“已结束”，不能申请参展暂停（只有在养、待取、代管的单子可以申请）。\n返回单子详情",
+      "hasForm": 0,
+      "api": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "pause_not_allowed",
+            "message": "单子当前为“已结束”，不能申请参展暂停（只有在养、待取、代管的单子可以申请）。",
+            "status": "closed"
+          }
+        }
+      },
+      "pauses": 0
+    },
+    "voided": {
+      "pageText": "寄养单 › JY27THWJ089J0005 › 登记参展暂停\n登记参展暂停 · JY27THWJ089J0005 已作废\n苗圃 THWJ089J · 进园 2027-06-20 · 约定取回 2027-08-31\n单子已作废，不能再登记或修改参展暂停。\n返回单子详情",
+      "hasForm": 0,
+      "api": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "order_voided",
+            "message": "这张单子已作废，不能再办理任何业务。"
+          }
+        }
+      },
+      "pauses": 0
+    }
+  }
+}

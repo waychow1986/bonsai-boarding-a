@@ -1,4 +1,4 @@
-// AC13、AC14、AC15、AC-108 与细化：续寄。
+// AC13、AC14、AC15、AC-108 与细化：续寄。002：新单由系统给号，续寄页没有新单号输入框（AC-17，计划 8.4 修改）。
 import { test, expect } from '@playwright/test';
 import { newNursery, createAccount, createOrder, cleanup, loggedIn, setToday, apiPost, apiGet, expectSignedIn } from './support.mjs';
 
@@ -12,11 +12,12 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => { await cleanup([N], [front, boss]); });
 
-const rangeRows = (page) => page.getByRole('table', { name: '养护日与加价日' }).locator('tbody tr');
+const rangeRows = (page) => page.getByRole('table', { name: '养护日、加价日与参展暂停' }).locator('tbody tr');
+const systemId = (n) => new RegExp(`/orders/(JY27${n}\\d{4})$`);
+const newIdFrom = (page, n) => systemId(n).exec(new URL(page.url()).pathname)[1];
 
-test('AC13、AC14 与细化：6/10 续寄，原单结算结束；新单单独计费与判断状态', async ({ browser }) => {
+test('AC13、AC14、AC-17 与细化：6/10 续寄，原单结算结束；新单系统给号，单独计费与判断状态', async ({ browser }) => {
   const id = await createOrder(N, `${N}-01`, { checkIn: '2027-05-20', pickupDate: '2027-06-01', pots: [['25', '4.00']] });
-  const newId = `${N}-02`;
   const context = await loggedIn(browser, front, '2027-06-10');
   const page = await context.newPage();
   await page.goto(`/orders/${id}`);
@@ -29,10 +30,17 @@ test('AC13、AC14 与细化：6/10 续寄，原单结算结束；新单单独计
   await expect(page.getByLabel('续寄日')).toHaveValue('2027-06-10');
   await expect(page.getByLabel('苗圃')).toHaveValue(N);
   await expect(page.getByLabel('下单日期')).toHaveValue(/2027-06-10/);
-  await page.getByLabel('新寄养单号').fill(newId);
+  // AC-17：没有可以填写的新单号输入框；确认前只说明给号规则，不显示具体单号
+  await expect(page.getByLabel('新寄养单号')).toHaveCount(0);
+  const newRegion = page.getByRole('region', { name: '新单' });
+  await expect(newRegion).toContainText('确认续寄后由系统自动给号');
+  await expect(newRegion).toContainText(`取续寄日 2027 年`);
+  await expect(page.locator('main')).not.toContainText(`JY27${N}`);
   await page.getByLabel('新约定取回日').fill('2027-06-30');
   await page.getByRole('button', { name: '确认续寄' }).click();
-  await expect(page).toHaveURL(new RegExp(`/orders/${newId}$`));
+  await expect(page).toHaveURL(systemId(N));
+  const newId = newIdFrom(page, N);
+  await expect(page.getByRole('region', { name: '寄养信息' })).toContainText('系统给号');
   await expect(page.getByRole('status')).toContainText(`新单 ${newId} 已建立，续自 ${id}`);
   const info = page.getByRole('region', { name: '寄养信息' });
   await expect(info).toContainText(`苗圃${N}`);
@@ -75,17 +83,12 @@ test('AC13、AC14 与细化：6/10 续寄，原单结算结束；新单单独计
 
 test('AC-108：续寄填错时提示，原单不变也不出现新单', async ({ browser }) => {
   const id = await createOrder(N, `${N}-10`, { checkIn: '2027-05-25', pickupDate: '2027-06-01' });
-  const existing = await createOrder(N, `${N}-11`, { checkIn: '2027-06-25', pickupDate: '2027-07-05' });
-  const fresh = `${N}-12`;
   const context = await loggedIn(browser, front, '2027-07-09');
   const page = await context.newPage();
   await page.goto(`/orders/${id}/renew`);
-  await page.getByLabel('新寄养单号').fill(existing);
   await page.getByLabel('新约定取回日').fill('2027-07-09');
   await page.getByRole('button', { name: '确认续寄' }).click();
-  await expect(page.locator('#new-order-id-error')).toHaveText(`寄养单 ${existing} 已存在，请换一个单号。`);
   await expect(page.locator('#new-pickup-error')).toHaveText('新约定取回日必须晚于续寄日 2027-07-09。');
-  await page.getByLabel('新寄养单号').fill(fresh);
   await page.getByLabel('新约定取回日').fill('2027-07-08');
   await page.getByRole('button', { name: '确认续寄' }).click();
   await expect(page.locator('#new-pickup-error')).toHaveText('新约定取回日必须晚于续寄日 2027-07-09。');
@@ -97,12 +100,16 @@ test('AC-108：续寄填错时提示，原单不变也不出现新单', async ({
   await page.getByLabel('续寄日').dispatchEvent('change');
   await expect(page.locator('#renew-on-error')).toContainText('晚于今天');
   // 直接提交也不生效
-  const r = await apiPost(context, `/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-10', newOrderId: fresh, newPickupDate: '2027-08-01' });
+  const r = await apiPost(context, `/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-10', newPickupDate: '2027-08-01' });
   expect(r.status).toBe(422);
+  // 直接提交带新单号也被拒（AC-17）
+  const withId = await apiPost(context, `/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-09', newOrderId: `${N}-12`, newPickupDate: '2027-08-01' });
+  expect(withId.status).toBe(422);
+  expect(withId.body.error.fields[0]).toMatchObject({ name: 'newOrderId', code: 'not_allowed' });
   const original = (await apiGet(context, `/api/v1/orders/${id}`)).body.order;
   expect(original.status.code).toBe('custody');
   expect(original.checkOut).toBeNull();
-  expect((await apiGet(context, `/api/v1/orders/${fresh}`)).status).toBe(404);
+  expect(original.renewedTo).toBeNull();
   await context.close();
 });
 
@@ -122,23 +129,20 @@ test('AC15：在养、待取、代管、待处置都能办理续寄，已结束�
   await ctx.close();
   const context = await loggedIn(browser, front, '2027-07-09');
   const page = await context.newPage();
-  let n = 30;
   for (const [label, id] of Object.entries(ids)) {
     await page.goto(`/orders/${id}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(label);
     await page.getByRole('link', { name: '办理续寄' }).click();
-    n += 1;
-    await page.getByLabel('新寄养单号').fill(`${N}-${n}`);
     await page.getByLabel('新约定取回日').fill('2027-08-09');
     await page.getByRole('button', { name: '确认续寄' }).click();
-    await expect(page).toHaveURL(new RegExp(`/orders/${N}-${n}$`));
+    await expect(page).toHaveURL(systemId(N));
     await expect(page.getByRole('heading', { level: 1 })).toContainText('在养');
     await page.goto(`/orders/${id}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('已结束');
     await expect(page.getByRole('button', { name: '办理续寄' })).toHaveAttribute('aria-disabled', 'true');
     await expect(page.getByRole('link', { name: '办理续寄' })).toHaveCount(0);
   }
-  const r = await apiPost(context, `/api/v1/orders/${ids.在养}/renewal`, { renewOn: '2027-07-09', newOrderId: `${N}-99`, newPickupDate: '2027-08-09' });
+  const r = await apiPost(context, `/api/v1/orders/${ids.在养}/renewal`, { renewOn: '2027-07-09', newPickupDate: '2027-08-09' });
   expect(r.status).toBe(409);
   await context.close();
 });
@@ -151,11 +155,10 @@ test('AC6、AC15：续寄页打开后单子在别处结束，确认被拒且页�
   await expect(page.getByRole('region', { name: '原单结算预览' })).toContainText('合计');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('待取');
   expect((await apiPost(context, `/api/v1/orders/${id}/checkout`, { checkOut: '2027-07-09' })).status).toBe(201);
-  await page.getByLabel('新寄养单号').fill(`${N}-61`);
   await page.getByLabel('新约定取回日').fill('2027-08-09');
   await page.getByRole('button', { name: '确认续寄' }).click();
   await expect(page.locator('.alert[role=alert]')).toContainText('没有办理续寄，也没有生成新单');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('已结束');
-  expect((await apiGet(context, `/api/v1/orders/${N}-61`)).status).toBe(404);
+  expect((await apiGet(context, `/api/v1/orders/${id}`)).body.order.renewedTo).toBeNull();
   await context.close();
 });

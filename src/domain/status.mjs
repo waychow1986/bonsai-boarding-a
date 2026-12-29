@@ -1,6 +1,8 @@
-// 寄养单状态（规格 FR-010～FR-013；计划 4.1）。order 需要 checkIn、pickupDate、checkOut、transferredOn（可空）。
+// 寄养单状态（规格 FR-010～FR-013、BR-2；计划 4.1、4.2）。order 需要 checkIn、pickupDate、checkOut、transferredOn（可空），
+// 可选 pauses（有效暂停，缺省为空）与 voidedOn。没有暂停时结果与上线前逐字相同（IMP-1）。
 
 import { addDays, diffDays } from './dates.mjs';
+import { nthCountedDayAfter, countCountedDays } from './pause-days.mjs';
 
 export const STATUS_LABELS = {
   boarding: '在养',
@@ -8,14 +10,23 @@ export const STATUS_LABELS = {
   custody: '代管',
   pending_disposal: '待处置',
   closed: '已结束',
+  voided: '已作废',
 };
 
 export const STATUS_ORDER = ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal', 'closed'];
 
-/** 约定取回日后第 8 天起为代管。 */
+/** 约定取回日后第 8 个（不含暂停日的）日子起为代管。 */
 export const CUSTODY_START_OFFSET = 8;
 
+/** 代管开始日：从约定取回日次日起数第 8 个不是暂停日的日子（没有暂停时为约定取回日 + 8）。 */
+export function custodyStart(order, pauses = order.pauses ?? []) {
+  return nthCountedDayAfter(order.pickupDate, CUSTODY_START_OFFSET, pauses);
+}
+
 export function orderStatus(order, today) {
+  if (order.voidedOn) {
+    return { code: 'voided', label: STATUS_LABELS.voided, voidedOn: order.voidedOn, voidedByName: order.voidedByName ?? null };
+  }
   if (order.checkOut) return { code: 'closed', label: STATUS_LABELS.closed, checkOut: order.checkOut };
   if (order.transferredOn) {
     return {
@@ -25,21 +36,32 @@ export function orderStatus(order, today) {
       transferredByName: order.transferredByName ?? null,
     };
   }
+  const pauses = order.pauses ?? [];
+  const start = custodyStart(order, pauses);
+  if (today >= start) {
+    return { code: 'custody', label: STATUS_LABELS.custody, custodyDay: countCountedDays(addDays(start, -1), today, pauses) };
+  }
   const k = diffDays(today, order.pickupDate);
-  if (k >= CUSTODY_START_OFFSET) return { code: 'custody', label: STATUS_LABELS.custody, custodyDay: k - (CUSTODY_START_OFFSET - 1) };
-  if (k >= 0) return { code: 'awaiting_pickup', label: STATUS_LABELS.awaiting_pickup, overdueDays: k };
+  if (k >= 0) {
+    const status = { code: 'awaiting_pickup', label: STATUS_LABELS.awaiting_pickup, overdueDays: k };
+    const postponed = diffDays(start, addDays(order.pickupDate, CUSTODY_START_OFFSET));
+    if (postponed > 0) status.postponedDays = postponed;
+    return status;
+  }
   return { code: 'boarding', label: STATUS_LABELS.boarding, daysToPickup: -k };
 }
 
-/** 状态进度条五项。 */
+/** 状态进度条五项。作废的单子五项都不高亮（LF-010）。 */
 export function timeline(order, today) {
+  if (order.voidedOn) return STATUS_ORDER.map((status) => ({ status, state: 'inactive', since: null }));
   const current = orderStatus(order, today).code;
   const currentIndex = STATUS_ORDER.indexOf(current);
-  const custodyStart = addDays(order.pickupDate, CUSTODY_START_OFFSET);
+  const start = custodyStart(order);
+  const postponedDays = diffDays(start, addDays(order.pickupDate, CUSTODY_START_OFFSET));
   const since = {
     boarding: order.checkIn,
     awaiting_pickup: order.pickupDate,
-    custody: custodyStart,
+    custody: start,
     pending_disposal: order.transferredOn ?? null,
     closed: order.checkOut ?? null,
   };
@@ -48,13 +70,19 @@ export function timeline(order, today) {
   const passed = {
     boarding: order.checkIn < order.pickupDate,
     awaiting_pickup: end ? end >= order.pickupDate : true,
-    custody: end ? end >= custodyStart : !!order.transferredOn || today >= custodyStart,
+    custody: end ? end >= start : !!order.transferredOn || today >= start,
     pending_disposal: !!order.transferredOn,
     closed: !!end,
   };
+  const withPostpone = (step) => (step.status === 'custody' && step.since && postponedDays > 0 ? { ...step, postponedDays } : step);
   return STATUS_ORDER.map((status, i) => {
-    if (i === currentIndex) return { status, state: 'current', since: since[status] };
-    if (i > currentIndex) return { status, state: 'future', since: null };
-    return passed[status] ? { status, state: 'passed', since: since[status] } : { status, state: 'skipped', since: null };
+    if (i === currentIndex) return withPostpone({ status, state: 'current', since: since[status] });
+    if (i > currentIndex) {
+      // 在养、待取时代管项带预计开始日（原型：“预计 {日期}（因参展暂停顺延 n 天）”），只读展示
+      if (status !== 'custody') return { status, state: 'future', since: null };
+      const step = { status, state: 'future', since: null, expectedOn: start };
+      return postponedDays > 0 ? { ...step, postponedDays } : step;
+    }
+    return passed[status] ? withPostpone({ status, state: 'passed', since: since[status] }) : { status, state: 'skipped', since: null };
   });
 }

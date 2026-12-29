@@ -1,0 +1,108 @@
+{
+  "nurseries": {
+    "A": "TYY299JN",
+    "B": "TXZ028M9",
+    "C": "T3H7YM4B",
+    "N": "T7I3O12O"
+  },
+  "ac15": {
+    "a1": "JY27TYY299JN0001",
+    "a2": "JY27TYY299JN0002",
+    "b1": "JY27TXZ028M90001",
+    "a2028": "JY28TYY299JN0001"
+  },
+  "ac16": "JY27TYY299JN0003",
+  "ac16detail": {
+    "id": "JY27TYY299JN0003",
+    "orderedOn": "2027-12-30",
+    "checkIn": "2028-01-02",
+    "nursery": "TYY299JN"
+  },
+  "ac25": {
+    "c1": "JY27T3H7YM4B0001",
+    "c2": "JY27T3H7YM4B0002",
+    "c2status": {
+      "code": "voided",
+      "label": "已作废",
+      "voidedOn": "2027-02-03",
+      "voidedByName": "核验主管"
+    },
+    "c3": "JY27T3H7YM4B0003"
+  },
+  "ac21": {
+    "n1": "JY27T7I3O12O0001",
+    "n2": "JY27T7I3O12O0002",
+    "n3": "JY27T7I3O12O0003",
+    "n4": "JY27T7I3O12O0004",
+    "close": 201,
+    "void4": {
+      "status": 200,
+      "body": {
+        "order": {
+          "id": "JY27T7I3O12O0004",
+          "status": {
+            "code": "voided",
+            "label": "已作废",
+            "voidedOn": "2027-06-10",
+            "voidedByName": "核验主管"
+          },
+          "voidInfo": {
+            "on": "2027-06-10",
+            "byName": "核验主管",
+            "reason": "核验：较早作废"
+          }
+        }
+      }
+    },
+    "countsBefore": {
+      "all": 4,
+      "boarding": 2,
+      "awaiting_pickup": 0,
+      "custody": 0,
+      "pending_disposal": 0,
+      "closed": 1,
+      "voided": 1
+    },
+    "n1detail": {
+      "status": {
+        "code": "voided",
+        "label": "已作废",
+        "voidedOn": "2027-07-02",
+        "voidedByName": "核验主管"
+      },
+      "voidInfo": {
+        "on": "2027-07-02",
+        "byName": "核验主管",
+        "reason": "核验：客户取消寄养，单子下错"
+      }
+    },
+    "countsAfter": {
+      "all": 4,
+      "boarding": 1,
+      "awaiting_pickup": 0,
+      "custody": 0,
+      "pending_disposal": 0,
+      "closed": 1,
+      "voided": 2
+    },
+    "allOrder": [
+      "JY27T7I3O12O0002:在养",
+      "JY27T7I3O12O0003:已结束",
+      "JY27T7I3O12O0001:已作废",
+      "JY27T7I3O12O0004:已作废"
+    ],
+    "voidedTab": [
+      "JY27T7I3O12O0001",
+      "JY27T7I3O12O0004"
+    ],
+    "search": [
+      "JY27T7I3O12O0001:已作废"
+    ]
+  },
+  "cleanup": {
+    "TYY299JN": 200,
+    "TXZ028M9": 200,
+    "T3H7YM4B": 200,
+    "T7I3O12O": 200
+  }
+}

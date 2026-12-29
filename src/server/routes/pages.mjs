@@ -43,6 +43,11 @@ export const pageRoutes = [
   { method: 'GET', path: '/orders/:id/settlement', auth: 'page', query: null, handler: page('settlement.html') },
   { method: 'GET', path: '/orders/:id/renew', auth: 'page', query: null, handler: page('renew.html') },
   { method: 'GET', path: '/orders/:id/transfer', auth: 'page', query: null, handler: page('transfer.html') },
+  { method: 'GET', path: '/orders/:id/pauses/new', auth: 'page', query: null, handler: page('pause-new.html') },
+  { method: 'GET', path: '/orders/:id/pauses/:seq/edit', auth: 'page', query: null, handler: page('pause-edit.html') },
+  { method: 'GET', path: '/orders/:id/pauses/:seq/revoke', auth: 'page', query: null, handler: page('pause-revoke.html') },
+  { method: 'GET', path: '/orders/:id/void', auth: 'page', query: null, handler: page('void.html') },
+  { method: 'GET', path: '/orders/:id/move', auth: 'page', query: null, handler: page('move.html') },
 ];
 
 const ASSET = /^\/assets\/(style\.css|favicon\.svg|js\/[a-z-]+\.mjs)$/;

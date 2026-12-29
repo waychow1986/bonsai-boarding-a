@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码把系统现状更新为发布后的整体状态：补入参展暂停、系统给号与单号流水、作废、转苗圃的模块、接口与错误码、数据表（order_pauses、order_moves、order_serials 及 orders 新列）、只供测试的入口（流水设置、legacy 造数、清理范围）、页面、权限与业务规则，计费与状态规则改为扣除暂停日的算法，全部出处与行号按现有代码重新核对。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}

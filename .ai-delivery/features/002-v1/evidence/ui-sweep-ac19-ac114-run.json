@@ -1,0 +1,387 @@
+{
+  "pages": {
+    "sup-1440-list": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "nursery:select-one:rw:TU2H9AR3",
+        "id:text:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-list-search-former": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "nursery:select-one:rw:",
+        "id:text:rw:JY27TU2H9AR30004"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-detail-paused": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "notice-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-detail-moved": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "notice-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-detail-voided": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-detail-closed": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-detail-legacy": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "notice-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-pause-new": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "pause-start:date:rw:",
+        "pause-return:date:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-pause-edit": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "pause-return:date:rw:2027-07-10"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-pause-revoke": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-checkout": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "checkout-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-settlement": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-renew": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "renew-on:date:rw:2027-07-05",
+        "new-pickup:date:rw:",
+        ":text:ro:TU2H9AR3",
+        "new-ordered-on:text:ro:2027-07-05（取续寄当天）",
+        ":text:ro:2 盆：40 厘米 / 6.35 元、25 厘米 / 3.1"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-move": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "move-to:select-one:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-void": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "void-reason:textarea:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-1440-transfer": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-1440-detail-paused": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "notice-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-1440-pause-edit": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "pause-return:date:rw:2027-07-10"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-1440-renew": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "renew-on:date:rw:2027-07-05",
+        "new-pickup:date:rw:",
+        ":text:ro:TU2H9AR3",
+        "new-ordered-on:text:ro:2027-07-05（取续寄当天）",
+        ":text:ro:2 盆：40 厘米 / 6.35 元、25 厘米 / 3.1"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-1440-move": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [
+        "move-to:select-one:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-1440-void": {
+      "sw": 1440,
+      "cw": 1440,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-list": {
+      "sw": 892,
+      "cw": 390,
+      "inputs": [
+        "nursery:select-one:rw:TU2H9AR3",
+        "id:text:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-list-search-former": {
+      "sw": 922,
+      "cw": 390,
+      "inputs": [
+        "nursery:select-one:rw:",
+        "id:text:rw:JY27TU2H9AR30004"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-detail-paused": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "notice-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-detail-moved": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "notice-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-detail-voided": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-detail-closed": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-detail-legacy": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "notice-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-pause-new": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "pause-start:date:rw:",
+        "pause-return:date:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-pause-edit": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "pause-return:date:rw:2027-07-10"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-pause-revoke": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-checkout": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "checkout-date:date:rw:2027-07-05"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-settlement": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-renew": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "renew-on:date:rw:2027-07-05",
+        "new-pickup:date:rw:",
+        ":text:ro:TU2H9AR3",
+        "new-ordered-on:text:ro:2027-07-05（取续寄当天）",
+        ":text:ro:2 盆：40 厘米 / 6.35 元、25 厘米 / 3.1"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-move": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "move-to:select-one:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-void": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "front-390-transfer": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-390-detail-voided": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-390-void": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [
+        "void-reason:textarea:rw:"
+      ],
+      "editLinks": [],
+      "debug": []
+    },
+    "sup-390-transfer": {
+      "sw": 390,
+      "cw": 390,
+      "inputs": [],
+      "editLinks": [],
+      "debug": []
+    }
+  },
+  "N": "TU2H9AR3",
+  "oP": "JY27TU2H9AR30001",
+  "oC": "JY27TU2H9AR30002",
+  "oK": "JY27TU2H9AR30003",
+  "oM0": "JY27TU2H9AR30004",
+  "oM": "JY27TJ2EVKAR0002",
+  "oV": "JY27TU2H9AR30005",
+  "legId": "20262053",
+  "ac114": {
+    "page": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 寄养单 状态按“今天”的日期自动算出；转待处置只能由主管操作。 全部 在养 待取 代管 待处置 已结束 已作废 全部苗圃 查找 排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废，同一状态按约定取回日从早到晚（已结束按出园日、已作废按作废日期从近到远） 列表条件不合要求：状态不在允许的取值中。 查看全部寄养单",
+    "api": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_query",
+          "message": "列表条件不合要求：状态不在允许的取值中。",
+          "params": [
+            {
+              "name": "status",
+              "reason": "not_allowed"
+            }
+          ]
+        }
+      }
+    },
+    "apiVoided": [
+      [
+        "JY27TU2H9AR30005",
+        "voided"
+      ]
+    ],
+    "dup": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 寄养单 状态按“今天”的日期自动算出；转待处置只能由主管操作。 全部 在养 待取 代管 待处置 已结束 已作废 全部苗圃 查找 排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废，同一状态按约定取回日从早到晚（已结束按出园日、已作废按作废日期从近到远） 列表条件不合要求：状态重复出现。 查看全部寄养单"
+  }
+}

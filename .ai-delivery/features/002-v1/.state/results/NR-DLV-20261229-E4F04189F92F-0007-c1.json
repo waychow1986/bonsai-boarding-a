@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "stepId": "prototype",
+  "result": "continue",
+  "reply": "第 2 轮原型已更新，入口 prototype/index.html。\n\n这一轮改了什么：\n- R11 按您的回答（手册没有规定，按推荐）改为已定：某个苗圃某一年的流水编到 9999 后不再给号。运维登记、续寄、转入该苗圃都不受理，并提示联系运维。\n  - 运维登记示意页加了一条被拒的结果。\n  - 新增两个页面：续寄被拒（qt-renew-JY27HQ0007-full.html）和转苗圃被拒（qt-move-JY27LS0005-full.html）。页面说明原因，确认按钮不可用，单子不变。原型目录里有入口。\n- 已定的规则在页面上用绿色的“已定 Rn”标出，原型目录的规则表逐条显示待定或已定。\n\n这一轮没有新增或改动待定规则。R1–R10、R12 仍是待定，页面上照旧按推荐做法画出。",
+  "summary": "第 2 轮：R11 按产品负责人的回答定为“流水用满 9999 后不再给号，提示联系运维”，并画出运维登记、续寄、转苗圃被拒的画面；没有新增待定规则。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/prototype/"
+  ],
+  "prototype": {
+    "entry": "prototype/index.html",
+    "round": 2,
+    "commitSha": null,
+    "newRules": []
+  }
+}

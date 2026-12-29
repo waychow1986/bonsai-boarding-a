@@ -1,11 +1,12 @@
-// 运维脚本：在正式环境登记新寄养单（计划 RISK-1，按本交付人的决定 DC-0003 采用）。
+// 运维脚本：在正式环境登记新寄养单（001 计划 RISK-1；002 计划 5.6）。
 //   node scripts/orders.mjs create < order.json
-// order.json 的字段与现有登记相同：{ "id", "nursery", "orderedOn", "checkIn", "pickupDate", "pots": [{ "diameterCm", "dailyPrice" }] }
-// 规则与提示和现有登记相同（另拒绝格式对但不是真实日历日的日期，计划 T-8）。成功时只输出“已登记 {单号}”；失败时输出原消息并以非 0 退出。
+// order.json：{ "nursery", "orderedOn", "checkIn", "pickupDate", "pots": [{ "diameterCm", "dailyPrice" }] }。
+// 单号由系统按 JY + 两位年份（取下单日期）+ 苗圃代码 + 四位流水给出；传入 id 键即报错、不登记（R12）。
+// 该苗圃该年流水已编到 9999 时不登记（R11）。成功时只输出“已登记 {系统给出的单号}”；失败时输出消息并以退出码 1 退出。
 
 import { createPool } from '../src/db/pool.mjs';
 import { migrate } from '../src/db/migrate.mjs';
-import { createOrder, OrderInputError } from '../src/db/repo.mjs';
+import { createOrder, OrderInputError, SerialExhaustedError } from '../src/db/repo.mjs';
 
 if (process.argv[2] !== 'create' || process.argv.length !== 3) {
   console.error('用法：node scripts/orders.mjs create < order.json');
@@ -32,7 +33,7 @@ try {
   const order = await createOrder(pool, input);
   console.log(`已登记 ${order.id}`);
 } catch (err) {
-  if (err instanceof OrderInputError) {
+  if (err instanceof OrderInputError || err instanceof SerialExhaustedError) {
     console.error(err.message);
     process.exitCode = 1;
   } else {

@@ -28,8 +28,9 @@ async function render() {
       h('span', { class: 'muted' }, `进园 ${order.checkIn} · 约定取回 ${order.pickupDate} · ${order.pots.length} 盆，整单一次出园`))),
   );
   if (!permissions.canCheckout) {
-    main.append(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，不能再登记出园。 ',
-      h('a', { href: `${base}/settlement` }, '查看结算明细')));
+    main.append(order.status.code === 'voided'
+      ? h('div', { class: 'alert warn', role: 'alert' }, '这张单子已作废，不能登记出园。 ', h('a', { href: base }, '返回单子详情'))
+      : h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，不能再登记出园。 ', h('a', { href: `${base}/settlement` }, '查看结算明细')));
     return;
   }
 
@@ -47,6 +48,7 @@ async function render() {
     err.textContent = '';
     input.classList.remove('bad');
     input.removeAttribute('aria-invalid');
+    if (pageAlert.dataset.kind === 'in_pause') { pageAlert.replaceChildren(); delete pageAlert.dataset.kind; }
     const q = value ? `?checkOut=${enc(value)}` : '?checkOut=';
     const r = await get(`/api/v1/orders/${enc(id)}/checkout-preview${q}`);
     clear(preview);
@@ -57,9 +59,15 @@ async function render() {
       return;
     }
     if (r.status === 409) {
-      pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, '这张单子已经结束，不能再登记出园。 ', h('a', { href: base }, '返回单子详情')));
+      const text = r.data?.error?.code === 'order_voided' ? '这张单子已作废，不能登记出园。 ' : '这张单子已经结束，不能再登记出园。 ';
+      pageAlert.replaceChildren(h('div', { class: 'alert warn', role: 'alert' }, text, h('a', { href: base }, '返回单子详情')));
       await status.refresh();
       return;
+    }
+    if (r.data?.error?.params?.some((p) => p.reason === 'in_pause')) {
+      // 出园日落在参展暂停中：盆栽不在园（LF-016、ER-2）
+      pageAlert.dataset.kind = 'in_pause';
+      pageAlert.replaceChildren(h('div', { class: 'alert err', role: 'alert' }, h('b', {}, '不能按这个出园日登记出园。'), '盆栽不在园，不能出园。'));
     }
     input.classList.add('bad');
     input.setAttribute('aria-invalid', 'true');
@@ -102,7 +110,7 @@ async function render() {
         h('label', { for: 'checkout-date' }, '出园日 '), input, h('button', { class: 'btn', type: 'submit' }, '重新计算')),
       err,
       h('p', { class: 'muted small', id: 'checkout-help' },
-        '出园日默认今天，不能早于进园日，不能晚于今天。下面是按这个出园日算出的结算预览，点“确认出园并结算”后才生效，生效后单子变为“已结束”，不能撤销。')),
+        '出园日默认今天，不能早于进园日，不能晚于今天，也不能落在参展暂停的开始日之后、回园日之前。下面是按这个出园日算出的结算预览，点“确认出园并结算”后才生效，生效后单子变为“已结束”，不能撤销。')),
     preview,
     h('div', { class: 'actions end' }, h('a', { class: 'btn', href: base }, '取消'), confirm),
   );

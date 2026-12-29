@@ -3,15 +3,32 @@
 import * as repo from '../../db/repo.mjs';
 import { parseListQuery, checkPage, sortOrders, paginate, listQueryMessage, LIST_STATUSES } from '../../domain/listing.mjs';
 import { settle } from '../../domain/billing.mjs';
-import { checkOutDateErrors } from '../../domain/rules.mjs';
+import { checkOutDateErrors, inPauseMessage } from '../../domain/rules.mjs';
+import { blockingPause } from '../../domain/pauses.mjs';
+import { orderYear } from '../../domain/numbering.mjs';
 import { readQuery } from '../query.mjs';
 import { sendJson, sendError } from '../http.mjs';
 import { orderRowView, orderDetailView, potView } from '../views.mjs';
 
+/** 单号不存在时 404；是已停用的单号时错误体另带 currentId（计划 5.2、D-8）。 */
+export async function sendNotFound(pool, res, id) {
+  const retired = await repo.resolveRetiredId(pool, id);
+  if (retired) {
+    return sendError(res, 404, 'not_found', `单号 ${id} 已于 ${retired.movedOn} 转苗圃改为 ${retired.currentId}。`, {
+      currentId: retired.currentId, movedOn: retired.movedOn,
+    });
+  }
+  return sendError(res, 404, 'not_found', '寄养单不存在。');
+}
+
 export async function loadOpenOrder(pool, res, id) {
   const order = await repo.getOrder(pool, id);
   if (!order) {
-    sendError(res, 404, 'not_found', '寄养单不存在。');
+    await sendNotFound(pool, res, id);
+    return null;
+  }
+  if (order.voidedOn) {
+    sendError(res, 409, 'order_voided', '这张单子已作废，不能再办理任何业务。');
     return null;
   }
   if (order.checkOut) {
@@ -27,12 +44,14 @@ const PREVIEW_TEXT = {
     invalid_date: () => '出园日不是有效的日期。',
     before_check_in: (c) => `出园日早于进园日 ${c.checkIn}，请重新选择。`,
     after_today: (c) => `出园日晚于今天 ${c.today}，请重新选择。`,
+    in_pause: (c) => inPauseMessage(c.pause, '出园日', '登记出园'),
   },
   renewOn: {
     title: '续寄预览',
     invalid_date: () => '续寄日不是有效的日期。',
     before_check_in: (c) => `续寄日早于原单进园日 ${c.checkIn}，请重新选择。`,
     after_today: (c) => `续寄日晚于今天 ${c.today}，请重新选择。`,
+    in_pause: (c) => inPauseMessage(c.pause, '续寄日', '办理续寄'),
   },
 };
 const SHAPE_TEXT = { empty: '为空', duplicated: '重复', unknown: '不认识' };
@@ -48,7 +67,11 @@ function previewDate(url, res, name, order, today) {
     return null;
   }
   const date = values[name] ?? today;
-  const reasons = checkOutDateErrors(date, order.checkIn, today);
+  const reasons = checkOutDateErrors(date, order.checkIn, today, order.pauses);
+  if (reasons.includes('in_pause')) {
+    const p = blockingPause(date, order.pauses);
+    context.pause = { startsOn: p.startsOn, returnsOn: p.returnsOn };
+  }
   if (reasons.length) {
     sendError(res, 400, 'invalid_query', text[reasons[0]](context), { params: reasons.map((reason) => ({ name, reason })), context });
     return null;
@@ -80,9 +103,9 @@ export const orderRoutes = [
     method: 'GET', path: '/api/v1/orders/:id', auth: 'api', query: [],
     async handler({ res, pool, clock, account, params }) {
       const order = await repo.getOrder(pool, params.id);
-      if (!order) return sendError(res, 404, 'not_found', '寄养单不存在。');
+      if (!order) return sendNotFound(pool, res, params.id);
       const summary = order.checkOut ? await repo.getSettlementSummary(pool, order.id) : null;
-      return sendJson(res, 200, orderDetailView(order, clock.today, account, summary));
+      return sendJson(res, 200, orderDetailView(order, clock.today, account, summary, await repo.listNurseries(pool)));
     },
   },
   {
@@ -112,7 +135,10 @@ export const orderRoutes = [
       if (!date) return undefined;
       return sendJson(res, 200, {
         settlement: settle(order, date, 'preview'),
-        newOrderDefaults: { nursery: order.nursery, orderedOn: date, checkIn: date, pots: order.pots.map(potView) },
+        newOrderDefaults: {
+          nursery: order.nursery, orderedOn: date, checkIn: date, pots: order.pots.map(potView),
+          numberRule: { nursery: order.nursery, year: orderYear(date) },
+        },
       });
     },
   },

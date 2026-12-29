@@ -3,9 +3,9 @@
 import { readQuery, REASON_TEXT } from '../server/query.mjs';
 
 export const PAGE_SIZE = 20;
-export const LIST_STATUSES = ['all', 'boarding', 'awaiting_pickup', 'custody', 'pending_disposal', 'closed'];
+export const LIST_STATUSES = ['all', 'boarding', 'awaiting_pickup', 'custody', 'pending_disposal', 'closed', 'voided'];
 const PARAM_LABELS = { status: '状态', nursery: '苗圃', id: '寄养单号', page: '页码' };
-const SORT_RANK = { pending_disposal: 0, custody: 1, awaiting_pickup: 2, boarding: 3, closed: 4 };
+const SORT_RANK = { pending_disposal: 0, custody: 1, awaiting_pickup: 2, boarding: 3, closed: 4, voided: 5 };
 
 export function listQueryMessage(params) {
   const parts = params.map((p) => (PARAM_LABELS[p.name]
@@ -51,13 +51,18 @@ export function checkPage(page, totalPages) {
   return page > totalPages ? { name: 'page', reason: 'out_of_range' } : null;
 }
 
-/** 待处置 → 代管 → 待取 → 在养 → 已结束；未结束的按约定取回日升序，已结束按出园日降序；再按单号升序。 */
+/**
+ * 待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废；未结束的按约定取回日升序，已结束按出园日降序，
+ * 已作废按作废日期从近到远（R10）；再按单号升序。
+ */
 export function sortOrders(rows) {
   return [...rows].sort((a, b) => {
     const ra = SORT_RANK[a.status.code];
     const rb = SORT_RANK[b.status.code];
     if (ra !== rb) return ra - rb;
-    if (a.status.code === 'closed') {
+    if (a.status.code === 'voided') {
+      if (a.status.voidedOn !== b.status.voidedOn) return a.status.voidedOn < b.status.voidedOn ? 1 : -1;
+    } else if (a.status.code === 'closed') {
       if (a.checkOut !== b.checkOut) return a.checkOut < b.checkOut ? 1 : -1;
     } else if (a.pickupDate !== b.pickupDate) {
       return a.pickupDate < b.pickupDate ? -1 : 1;

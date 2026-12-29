@@ -1,0 +1,22 @@
+{
+  "id": "JY27TAB3S9830001",
+  "pauses": [
+    {
+      "seq": 1,
+      "startsOn": "2027-07-01",
+      "returnsOn": "2027-07-14",
+      "days": 14,
+      "state": "upcoming",
+      "registeredOn": "2027-06-25",
+      "registeredByName": "核验前台",
+      "modifiedOn": null,
+      "modifiedByName": null,
+      "revokedOn": null,
+      "revokedByName": null,
+      "editDeniedReason": null
+    }
+  ],
+  "pauseCounts": {
+    "2027": 1
+  }
+}

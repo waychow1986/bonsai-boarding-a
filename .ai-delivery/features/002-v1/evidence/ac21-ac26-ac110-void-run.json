@@ -1,0 +1,316 @@
+{
+  "V": "TW936QRF",
+  "vB": "JY27TW936QRF0001",
+  "vA": "JY27TW936QRF0002",
+  "vC": "JY27TW936QRF0003",
+  "vP": "JY27TW936QRF0004",
+  "vE": "JY27TW936QRF0005",
+  "vClosed": "JY27TW936QRF0006",
+  "vRen": "JY27TW936QRF0007",
+  "vFront": "JY27TW936QRF0008",
+  "tP": 200,
+  "pauseB": 201,
+  "coClosed": 201,
+  "renNew": "JY27TW936QRF0009",
+  "voidE": {
+    "status": 200,
+    "body": {
+      "order": {
+        "id": "JY27TW936QRF0005",
+        "status": {
+          "code": "voided",
+          "label": "已作废",
+          "voidedOn": "2027-01-20",
+          "voidedByName": "核验主管"
+        },
+        "voidInfo": {
+          "on": "2027-01-20",
+          "byName": "核验主管",
+          "reason": "核验：早期作废"
+        }
+      }
+    }
+  },
+  "countsBefore": {
+    "all": 9,
+    "boarding": 3,
+    "awaiting_pickup": 1,
+    "custody": 1,
+    "pending_disposal": 1,
+    "closed": 2,
+    "voided": 1
+  },
+  "ac24": {
+    "btn": true,
+    "link": 0,
+    "voidPageForm": 0,
+    "api": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden",
+          "message": "只有主管可以作废单子。"
+        }
+      }
+    },
+    "after": "boarding"
+  },
+  "ac22": {
+    "emptyErr": "没有作废：\n请填写作废原因。",
+    "afterEmpty": "boarding",
+    "err201": "没有作废：\n作废原因最多 200 字，现在 201 字。",
+    "after201": "boarding",
+    "apiEmpty": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "填写的内容不合要求。",
+          "fields": [
+            {
+              "name": "reason",
+              "code": "required",
+              "message": "请填写作废原因。"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ac21": {
+    "B": {
+      "status": {
+        "code": "voided",
+        "label": "已作废",
+        "voidedOn": "2027-07-02",
+        "voidedByName": "核验主管"
+      },
+      "voidInfo": {
+        "on": "2027-07-02",
+        "byName": "核验主管",
+        "reasonLen": 200
+      }
+    },
+    "P": {
+      "code": "voided",
+      "label": "已作废",
+      "voidedOn": "2027-07-02",
+      "voidedByName": "核验主管"
+    },
+    "A": 200,
+    "Astatus0702": "voided",
+    "C": 200
+  },
+  "countsAfter": {
+    "all": 9,
+    "boarding": 2,
+    "awaiting_pickup": 0,
+    "custody": 0,
+    "pending_disposal": 0,
+    "closed": 2,
+    "voided": 5
+  },
+  "listOrder": [
+    [
+      "JY27TW936QRF0008",
+      "boarding",
+      ""
+    ],
+    [
+      "JY27TW936QRF0009",
+      "boarding",
+      ""
+    ],
+    [
+      "JY27TW936QRF0006",
+      "closed",
+      "2027-07-01"
+    ],
+    [
+      "JY27TW936QRF0007",
+      "closed",
+      "2027-07-01"
+    ],
+    [
+      "JY27TW936QRF0001",
+      "voided",
+      "2027-07-02"
+    ],
+    [
+      "JY27TW936QRF0002",
+      "voided",
+      "2027-07-02"
+    ],
+    [
+      "JY27TW936QRF0003",
+      "voided",
+      "2027-07-02"
+    ],
+    [
+      "JY27TW936QRF0004",
+      "voided",
+      "2027-07-02"
+    ],
+    [
+      "JY27TW936QRF0005",
+      "voided",
+      "2027-01-20"
+    ]
+  ],
+  "voidedTab": [
+    "JY27TW936QRF0001",
+    "JY27TW936QRF0002",
+    "JY27TW936QRF0003",
+    "JY27TW936QRF0004",
+    "JY27TW936QRF0005"
+  ],
+  "searchVoided": [
+    [
+      "JY27TW936QRF0001",
+      "voided"
+    ]
+  ],
+  "ac26": {
+    "buttons": [
+      "退出|false|BUTTON",
+      "登记出园|true|BUTTON",
+      "办理续寄|true|BUTTON",
+      "转苗圃|true|BUTTON",
+      "修改回园日|true|BUTTON",
+      "撤销|true|BUTTON",
+      "登记参展暂停|true|BUTTON"
+    ],
+    "api": {
+      "notice": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "pause": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "editPause": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "revokePause": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "checkout": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "renewal": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "transfer": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "move": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "void": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "coPreview": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ]
+    },
+    "after": {
+      "status": "voided",
+      "pauses": [
+        [
+          "2027-07-10",
+          "2027-07-12",
+          "upcoming"
+        ]
+      ],
+      "notices": 0,
+      "checkOut": null
+    },
+    "page_checkout": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 登记出园 登记出园 · JY27TW936QRF0001 已作废 进园 2027-01-05 · 约定取回 2027-09-01 · 1 盆，整单一次出园 这张单子已作废，不能登记出园。 返回单子详情",
+    "page_renew": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 办理续寄 办理续寄 · JY27TW936QRF0001 已作废 客户电话说再寄放一段时间：原单在续寄当天结算并结束，盆栽不动，开一张新单从续寄当天起单独计费。 已作废的单子不能办理续寄。 返回单子详情",
+    "page_transfer": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 转为待处置 JY27TW936QRF0001 不能转为待处置 [object Object] 当前状态 已作废。单子已作废，不能转待处置。 返回单子详情",
+    "page_move": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 转苗圃 转苗圃 · JY27TW936QRF0001 已作废 苗圃 TW936QRF · 进园 2027-01-05 · 约定取回 2027-09-01 单子已作废，不能转苗圃。 返回单子详情",
+    "page_pauses/new": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 登记参展暂停 登记参展暂停 · JY27TW936QRF0001 已作废 苗圃 TW936QRF · 进园 2027-01-05 · 约定取回 2027-09-01 单子已作废，不能再登记或修改参展暂停。 返回单子详情",
+    "page_pauses/1/edit": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 修改回园日 修改回园日 · JY27TW936QRF0001 已作废 苗圃 TW936QRF · 进园 2027-01-05 · 约定取回 2027-09-01 7 月 10 日至 7 月 12 日的暂停：单子已作废，不能修改或撤销。 返回单子详情",
+    "page_pauses/1/revoke": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 撤销参展暂停 撤销参展暂停 · JY27TW936QRF0001 已作废 苗圃 TW936QRF · 进园 2027-01-05 · 约定取回 2027-09-01 7 月 10 日至 7 月 12 日的暂停：单子已作废，不能修改或撤销。 返回单子详情",
+    "page_void": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0001 › 作废寄养单 作废寄养单 · JY27TW936QRF0001 已作废 苗圃 TW936QRF · 进园 2027-01-05 · 约定取回 2027-09-01 单子已作废，作废不可恢复。 返回单子详情"
+  },
+  "ac23_closed": {
+    "form": 0,
+    "confirm": 0,
+    "perm": {
+      "canCheckout": false,
+      "canRenew": false,
+      "canNote": false,
+      "canTransfer": false,
+      "transferDeniedReason": "status",
+      "canPause": false,
+      "pauseDeniedReason": "status",
+      "canVoid": false,
+      "voidDeniedReason": "closed",
+      "canMove": false,
+      "moveDeniedReason": "status",
+      "actionsDeniedReason": "closed"
+    },
+    "api": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "void_not_allowed",
+          "message": "已出园结算的单子不能作废。",
+          "reason": "closed"
+        }
+      }
+    },
+    "after": "closed"
+  },
+  "ac23_renewed": {
+    "form": 0,
+    "confirm": 0,
+    "perm": {
+      "canCheckout": false,
+      "canRenew": false,
+      "canNote": false,
+      "canTransfer": false,
+      "transferDeniedReason": "status",
+      "canPause": false,
+      "pauseDeniedReason": "status",
+      "canVoid": false,
+      "voidDeniedReason": "renewed",
+      "voidRenewedTo": "JY27TW936QRF0009",
+      "canMove": false,
+      "moveDeniedReason": "status",
+      "actionsDeniedReason": "closed"
+    },
+    "api": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "void_not_allowed",
+          "message": "这张单已续成新单 JY27TW936QRF0009，不能作废。",
+          "reason": "renewed",
+          "renewedTo": "JY27TW936QRF0009"
+        }
+      }
+    },
+    "after": "closed"
+  }
+}

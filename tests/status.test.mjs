@@ -58,3 +58,41 @@ test('待处置的单子：代管经过、待处置为当前', () => {
     ['passed', '2027-05-20'], ['passed', '2027-06-01'], ['passed', '2027-06-09'], ['current', '2027-07-09'], ['future', null],
   ]);
 });
+
+const paused = { ...ac4, pauses: [{ startsOn: '2027-06-03', returnsOn: '2027-06-05' }] };
+
+test('AC-05：暂停不改变状态，约定取回日 6/1 当天为待取', () => {
+  const o = { ...ac4, pauses: [{ startsOn: '2027-05-30', returnsOn: '2027-06-04' }] };
+  assert.equal(orderStatus(o, '2027-06-01').code, 'awaiting_pickup');
+});
+
+test('AC-06：没有暂停 6/9 代管；暂停 6/3–6/5 后 6/11 仍待取，6/12 代管第 1 个养护日', () => {
+  assert.equal(orderStatus(ac4, '2027-06-09').code, 'custody');
+  assert.deepEqual(orderStatus(paused, '2027-06-11'), { code: 'awaiting_pickup', label: '待取', overdueDays: 10, postponedDays: 3 });
+  assert.deepEqual(orderStatus(paused, '2027-06-12'), { code: 'custody', label: '代管', custodyDay: 1 });
+});
+
+test('A-2：今天是暂停日时代管第 n 个养护日不增加', () => {
+  const o = { ...ac4, pauses: [{ startsOn: '2027-06-12', returnsOn: '2027-06-13' }] };
+  assert.equal(orderStatus(o, '2027-06-11').custodyDay, 3);
+  assert.equal(orderStatus(o, '2027-06-12').custodyDay, 3);
+  assert.equal(orderStatus(o, '2027-06-13').custodyDay, 3);
+  assert.equal(orderStatus(o, '2027-06-14').custodyDay, 4);
+});
+
+test('进度条：代管开始日按暂停顺延并写明顺延天数；作废时五项都不高亮', () => {
+  const t = timeline(paused, '2027-06-12');
+  assert.deepEqual(t[2], { status: 'custody', state: 'current', since: '2027-06-12', postponedDays: 3 });
+  const voided = { ...ac4, voidedOn: '2027-06-05', voidedByName: '李建国' };
+  assert.deepEqual(orderStatus(voided, '2027-06-20'), { code: 'voided', label: '已作废', voidedOn: '2027-06-05', voidedByName: '李建国' });
+  assert.deepEqual(timeline(voided, '2027-06-20').map((s) => s.state), ['inactive', 'inactive', 'inactive', 'inactive', 'inactive']);
+});
+
+test('AC-06 进度条：在养、待取时代管项带预计开始日 expectedOn，被暂停顺延时另带 postponedDays', () => {
+  assert.deepEqual(timeline(ac4, '2027-05-25')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-09' });
+  assert.deepEqual(timeline(ac4, '2027-06-03')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-09' });
+  assert.deepEqual(timeline(paused, '2027-05-25')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-12', postponedDays: 3 });
+  assert.deepEqual(timeline(paused, '2027-06-11')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-12', postponedDays: 3 });
+  // 代管之后的未来项不带预计日期
+  assert.deepEqual(timeline(paused, '2027-06-11')[3], { status: 'pending_disposal', state: 'future', since: null });
+});

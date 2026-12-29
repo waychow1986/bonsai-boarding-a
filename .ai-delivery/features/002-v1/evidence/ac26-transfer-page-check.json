@@ -1,0 +1,8 @@
+{
+  "closed": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0006 › 转为待处置 JY27TW936QRF0006 不能转为待处置 [object Object] 当前状态 已结束。只有代管的单子可以转待处置。 返回单子详情",
+  "boarding": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0008 › 转为待处置 JY27TW936QRF0008 不能转为待处置 [object Object] 当前状态 在养。只有代管的单子可以转待处置。 返回单子详情",
+  "boarding-front": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 寄养单 › JY27TW936QRF0008 › 转为待处置 JY27TW936QRF0008 不能转为待处置 [object Object] 当前状态 在养。只有代管的单子可以转待处置。 返回单子详情",
+  "voided2": "苗圃寄养 寄养单 主管核验主管（test-verify-zhuguan）退出 寄养单 › JY27TW936QRF0002 › 转为待处置 JY27TW936QRF0002 不能转为待处置 [object Object] 当前状态 已作废。单子已作废，不能转待处置。 返回单子详情",
+  "repeat": true,
+  "transferBtnOnVoidedDetail": 0
+}

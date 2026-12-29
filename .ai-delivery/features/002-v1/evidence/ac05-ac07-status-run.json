@@ -1,0 +1,468 @@
+{
+  "ac05": {
+    "id": "JY27TELKHVOK0001",
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TELKHVOK0001",
+      "err": null
+    },
+    "s0601": {
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 0,
+        "postponedDays": 3
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "future",
+        "since": null
+      },
+      "transfer": null
+    }
+  },
+  "ac06": {
+    "A": "JY27TELKHVOK0002",
+    "B": "JY27TELKHVOK0003",
+    "regB": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TELKHVOK0003",
+      "err": null
+    },
+    "A0609": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 1,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-09"
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 1,
+            "earliestOn": "2027-07-09"
+          },
+          {
+            "key": "notice_count",
+            "result": "unmet",
+            "validCount": 0,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "undetermined",
+            "validCount": 0
+          }
+        ]
+      }
+    },
+    "A0608": {
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 7
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "future",
+        "since": null
+      },
+      "transfer": null
+    },
+    "B0611": {
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 10,
+        "postponedDays": 3
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "future",
+        "since": null
+      },
+      "transfer": null
+    },
+    "B0612": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 1,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-12",
+        "postponedDays": 3
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 1,
+            "earliestOn": "2027-07-12"
+          },
+          {
+            "key": "notice_count",
+            "result": "unmet",
+            "validCount": 0,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "undetermined",
+            "validCount": 0
+          }
+        ]
+      }
+    },
+    "B0613": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 2,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-12",
+        "postponedDays": 3
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 2,
+            "earliestOn": "2027-07-12"
+          },
+          {
+            "key": "notice_count",
+            "result": "unmet",
+            "validCount": 0,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "undetermined",
+            "validCount": 0
+          }
+        ]
+      }
+    }
+  },
+  "nJY27TELKHVOK00022027-06-01": 201,
+  "nJY27TELKHVOK00022027-06-10": 201,
+  "nJY27TELKHVOK00032027-06-01": 201,
+  "nJY27TELKHVOK00032027-06-10": 201,
+  "ac07": {
+    "btnVisible": true,
+    "api0711": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "transfer_conditions_unmet",
+          "message": "没有转为待处置，单子保持“代管”。还差条件未满足。",
+          "transfer": {
+            "allMet": false,
+            "items": [
+              {
+                "key": "custody_days",
+                "result": "unmet",
+                "custodyDay": 30,
+                "earliestOn": "2027-07-12"
+              },
+              {
+                "key": "notice_count",
+                "result": "met",
+                "validCount": 2,
+                "ignoredDates": []
+              },
+              {
+                "key": "notice_span",
+                "result": "met",
+                "first": "2027-06-01",
+                "last": "2027-06-10",
+                "spanDays": 9
+              }
+            ]
+          }
+        }
+      }
+    },
+    "B0711": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 30,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-12",
+        "postponedDays": 3
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 30,
+            "earliestOn": "2027-07-12"
+          },
+          {
+            "key": "notice_count",
+            "result": "met",
+            "validCount": 2,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "met",
+            "first": "2027-06-01",
+            "last": "2027-06-10",
+            "spanDays": 9
+          }
+        ]
+      }
+    },
+    "A0708": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 30,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-09"
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 30,
+            "earliestOn": "2027-07-09"
+          },
+          {
+            "key": "notice_count",
+            "result": "met",
+            "validCount": 2,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "met",
+            "first": "2027-06-01",
+            "last": "2027-06-10",
+            "spanDays": 9
+          }
+        ]
+      }
+    },
+    "B0712": {
+      "status": {
+        "code": "pending_disposal",
+        "label": "待处置",
+        "transferredOn": "2027-07-12",
+        "transferredByName": "核验主管"
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "passed",
+        "since": "2027-06-12",
+        "postponedDays": 3
+      },
+      "transfer": null
+    }
+  },
+  "ac01custody": {
+    "id": "JY27TELKHVOK0004",
+    "before": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 12,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-09"
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 12,
+            "earliestOn": "2027-07-09"
+          },
+          {
+            "key": "notice_count",
+            "result": "unmet",
+            "validCount": 0,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "undetermined",
+            "validCount": 0
+          }
+        ]
+      }
+    },
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TELKHVOK0004",
+      "err": null
+    },
+    "after": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 12,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-09"
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 12,
+            "earliestOn": "2027-07-12"
+          },
+          {
+            "key": "notice_count",
+            "result": "unmet",
+            "validCount": 0,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "undetermined",
+            "validCount": 0
+          }
+        ]
+      }
+    }
+  },
+  "regress": {
+    "id": "JY27TELKHVOK0005",
+    "before": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 2,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-09"
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 2,
+            "earliestOn": "2027-07-09"
+          },
+          {
+            "key": "notice_count",
+            "result": "unmet",
+            "validCount": 0,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "undetermined",
+            "validCount": 0
+          }
+        ]
+      }
+    },
+    "reg": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TELKHVOK0005/pauses/new",
+      "err": "不受理，没有保存：\n按这次暂停，代管开始日将顺延到 6 月 12 日，晚于今天，单子会从“代管”退回“待取”。状态不能退回，不受理。"
+    },
+    "pauses": 0,
+    "reg0612": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TELKHVOK0005",
+      "err": null
+    },
+    "after0612": {
+      "status": {
+        "code": "custody",
+        "label": "代管",
+        "custodyDay": 1,
+        "transferable": false
+      },
+      "pickupDate": "2027-06-01",
+      "timeline": {
+        "status": "custody",
+        "state": "current",
+        "since": "2027-06-12",
+        "postponedDays": 3
+      },
+      "transfer": {
+        "allMet": false,
+        "items": [
+          {
+            "key": "custody_days",
+            "result": "unmet",
+            "custodyDay": 1,
+            "earliestOn": "2027-07-12"
+          },
+          {
+            "key": "notice_count",
+            "result": "unmet",
+            "validCount": 0,
+            "ignoredDates": []
+          },
+          {
+            "key": "notice_span",
+            "result": "undetermined",
+            "validCount": 0
+          }
+        ]
+      }
+    }
+  }
+}
