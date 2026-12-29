@@ -33,6 +33,8 @@ let exportButton;
 let exportHelp;
 let exporter;
 let card;
+/** 最近一次成功取到的苗圃清单：条件不合要求时接口不返回苗圃清单，查询条件一行仍用它画苗圃框。 */
+let knownNurseries = [];
 
 /** 改条件：值为空或等于缺省值时从地址中去掉；改了状态、苗圃、单号、电话、每页条数、排序中的任一项时回到第 1 页（FR-034）。 */
 function hrefWith(changes) {
@@ -93,10 +95,12 @@ function unsubmittedInputs() {
 
 function toolbar(nurseries, problems = [], carry = {}) {
   const selected = current.get('nursery') ?? '';
+  // 地址上的苗圃始终在框里并选中（即使不在清单里），改正其他条件再查时不会把苗圃条件悄悄去掉
+  const options = selected && !nurseries.includes(selected) ? [...nurseries, selected] : nurseries;
   const phoneBad = problems.some((p) => p.name === 'phone');
   const select = h('select', { name: 'nursery', 'aria-label': '苗圃', title: '苗圃' },
     h('option', { value: '' }, '全部苗圃'),
-    nurseries.map((n) => h('option', { value: n, selected: n === selected }, n)));
+    options.map((n) => h('option', { value: n, selected: n === selected }, n)));
   const input = h('input', {
     type: 'text', name: 'id', 'aria-label': '寄养单号', placeholder: '按完整寄养单号查找（原单号也能查到）', value: carry.id ?? current.get('id') ?? '',
     'data-initial': current.get('id') ?? '',
@@ -316,14 +320,15 @@ async function load() {
     updateExportControls();
     const params = res.status === 400 && res.data?.error?.code === 'invalid_query' ? res.data.error.params ?? [] : null;
     if (params) {
-      card.append(toolbar([], params, carry), problemsBlock(params));
+      card.append(toolbar(knownNurseries, params, carry), problemsBlock(params));
     } else {
-      card.append(toolbar([], [], carry), h('div', { class: 'alert err', role: 'alert' }, res.data?.error?.message ?? '系统出错了，请稍后再试。'),
+      card.append(toolbar(knownNurseries, [], carry), h('div', { class: 'alert err', role: 'alert' }, res.data?.error?.message ?? '系统出错了，请稍后再试。'),
         h('p', {}, h('a', { class: 'btn', href: '/orders' }, '查看全部寄养单')));
     }
     return;
   }
   const data = res.data;
+  knownNurseries = data.nurseries;
   listState = { ok: true, total: data.total };
   updateExportControls();
   rememberListSearch(location.search);

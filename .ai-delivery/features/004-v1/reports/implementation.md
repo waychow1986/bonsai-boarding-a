@@ -9,6 +9,7 @@
   - 第 2 步：`src/db/repo.mjs`（客户列读写、续寄沿用、电话条件、补录事务、批量造数）、`scripts/orders.mjs`（登记必填客户资料、`backfill-customers` 子命令）、列表接口新参数、导出接口 `GET /api/v1/exports/orders`、三个造数入口、`docs/api.md`；集成测试。
   - 第 3 步：列表页（页内切换、电话框、两列与命中标记、排序与每页条数、条件不合要求的提示、导出按钮与状态块）、`xlsx.mjs`、`export-run.mjs`、`list-text.mjs`、`list-memory.mjs`、直接请求导出页 `/exports/orders`、详情页“客户”、续寄页“客户（沿用原单）”、退出与登录清除记住的列表条件、样式。
   - 第 4 步：`e2e/support.mjs` 扩展，新用例 `customers.spec.mjs`、`list-query.spec.mjs`、`export.spec.mjs`；已有 `list.spec.mjs`、`void.spec.mjs` 按计划 8.4 修改；README；截图。
+  - 修复评审意见（ai-review，条件不合要求时苗圃条件被悄悄去掉）：`src/web/js/orders.mjs` 苗圃框保留并选中地址上的苗圃；新增端到端断言。见“修复说明”。
 - 正在做：无。
 - 剩余：无（测试环境部署、独立核验与 Excel 实机打开见下文“没有在本环境证明的”）。
 - 关键决定：见“偏离计划的说明”与结果信封中的自定事项。
@@ -95,8 +96,15 @@ LF-012（Excel 打开的样子）无法截图，见上文。
 
 ## 改了哪个用例与理由
 
+- `e2e/list-query.spec.mjs`（评审意见修复）：新增用例“AC7（改正再查）：条件不合要求时苗圃框仍选中地址上的苗圃，改正电话再查后苗圃条件不丢”；已有用例未改。
 - `tests/listing.test.mjs`、`tests-integration/api.test.mjs`、`tests-integration/void-move.test.mjs`、`tests-integration/orders-script.test.mjs`、`e2e/list.spec.mjs`、`e2e/void.spec.mjs`：按计划 8.4（默认排序改为进园日从新到旧、页码超出带 `totalPages`、登记必填客户资料、列表显示客户两列）；`orders-script.test.mjs` 多改一处，见上。
 
 ## 修复说明
 
-本次为首次实现，没有修复核验或评审意见。
+### 评审意见（ai-review）：条件不合要求、改正后再查时苗圃条件丢失
+
+- 现象：地址为 `/orders?nursery=TX01&phone=123` 时页面提示“列表条件不合要求”，但“苗圃”框只剩“全部苗圃”、没有选中 TX01；把电话改成 `5678` 再点“查找”，新地址变为 `/orders?phone=5678`，苗圃条件被悄悄去掉，查出所有苗圃里后四位为 5678 的单子。
+- 根因：条件不合要求时接口返回 400、不带苗圃清单，列表页用空清单 `toolbar([], …)` 重画查询条件一行，苗圃框里没有地址上的苗圃这一项；提交时取的是框里的值（空值）。接口出错（非 400）时的重画路径同一根因，一并修。
+- 修改：`src/web/js/orders.mjs` 记住最近一次成功取到的苗圃清单，条件不合要求或出错时用它画苗圃框；地址上的苗圃不在清单里时（例如直接打开不合要求的地址）也加进框里并选中。只改了列表页查询条件一行，接口与其他行为不变。
+- 测试：先写端到端用例 `e2e/list-query.spec.mjs`“AC7（改正再查）…”（直接打开 `?nursery=N&phone=123`，断言苗圃框为 N；改为后四位再查，断言地址仍带 `nursery=N`、只列出本苗圃那张单、另一苗圃后四位相同的单不出现）。修改前运行：失败（苗圃框值为 `""`，期望为测试苗圃代码）；修改后运行：通过，`list-query.spec.mjs` 与 `list.spec.mjs` 共 14 条全部通过。
+- 可能影响的验收标准：AC7、AC9、AC17、AC19（查询条件一行的条件保持）；外观上只有带苗圃条件且条件不合要求时苗圃框显示所选苗圃，LF-002（`?phone=123`，不带苗圃）画面不变，未重截。

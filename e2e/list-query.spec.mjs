@@ -88,6 +88,29 @@ test('AC7、AC7（细化）：电话不是 11 位也不是 4 位时提示、输�
   await context.close();
 });
 
+test('AC7（改正再查）：条件不合要求时苗圃框仍选中地址上的苗圃，改正电话再查后苗圃条件不丢', async ({ browser, nursery }) => {
+  const N = nursery();
+  const other = nursery();
+  const phone = randomPhone('137');
+  const mine = await createOrder(N, `${N}-K`, { checkIn: '2027-06-01', pickupDate: '2027-07-01', customer: { name: '甲', phone } });
+  // 另一个苗圃里后四位相同的单子：苗圃条件丢了就会被查出来
+  const elsewhere = await createOrder(other, `${other}-K`, { checkIn: '2027-06-01', pickupDate: '2027-07-01', customer: { name: '乙', phone: `139${phone.slice(3, 7) === '0000' ? '0001' : '0000'}${phone.slice(-4)}` } });
+  const context = await loggedIn(browser, front, TODAY);
+  const page = await context.newPage();
+  await page.goto(`/orders?nursery=${N}&phone=123`);
+  await expect(page.getByRole('alert')).toContainText('列表条件不合要求');
+  const select = page.getByRole('combobox', { name: '苗圃' });
+  await expect(select).toHaveValue(N);
+  await page.getByRole('textbox', { name: '客户电话' }).fill(phone.slice(-4));
+  await page.getByRole('button', { name: '查找' }).click();
+  await expect(page).toHaveURL(new RegExp(`nursery=${N}`));
+  await expect(page).toHaveURL(new RegExp(`phone=${phone.slice(-4)}`));
+  await expect.poll(() => listed(page).allTextContents()).toEqual([mine]);
+  await expect(rowOf(page, elsewhere)).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: '苗圃' })).toHaveValue(N);
+  await context.close();
+});
+
 test('AC8：120 张单，打开为每页 20；选 50 第 1 页 50 行共 3 页；选 100 第 1 页 100 行共 2 页', async ({ browser, nursery }) => {
   const N = nursery();
   await createOrderBatch(N, 120, { checkIn: '2027-06-01', pickupDate: '2027-07-01' });
