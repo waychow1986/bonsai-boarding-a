@@ -1,0 +1,17 @@
+[list]
+  div[状态筛选] :: div.tabs overflowX=auto sw=594 cw=336
+  table[寄养单列表] :: div.table-wrap overflowX=auto sw=811 cw=336
+[checkout]
+  table[逐盆明细] :: div.table-wrap overflowX=auto sw=901 cw=336
+  table[养护日、加价日与参展暂停] :: fits
+  table[每日明细] :: fits
+[settlement]
+  table[逐盆明细] :: div.table-wrap overflowX=auto sw=844 cw=336
+  table[养护日、加价日与参展暂停] :: fits
+  table[每日明细] :: fits
+[renew]
+  table[逐盆明细] :: fits
+  table[养护日、加价日与参展暂停] :: fits
+  table[每日明细] :: fits
+[detail]
+  table[] :: fits
