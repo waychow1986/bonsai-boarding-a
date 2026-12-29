@@ -1,13 +1,15 @@
-// 寄养单列表（FR-020～FR-026；LF-003、LF-004、LF-014）。地址栏的查询串原样交给列表接口。
+// 寄养单列表（FR-020～FR-026、FR-047、FR-061；LF-001～LF-005）。地址栏的查询串原样交给列表接口。
 
 import { h, clear, enc } from './dom.mjs';
 import { get } from './api.mjs';
 import { loadTopbar } from './topbar.mjs';
 import { badge, progressNodes } from './progress.mjs';
-import { dash } from './format.mjs';
+import { dash, monthDay } from './format.mjs';
+import { activePauseLabel } from './pause-text.mjs';
 
 const TABS = [
   ['all', '全部'], ['boarding', '在养'], ['awaiting_pickup', '待取'], ['custody', '代管'], ['pending_disposal', '待处置'], ['closed', '已结束'],
+  ['voided', '已作废'],
 ];
 const HOT = new Set(['custody', 'pending_disposal']);
 const main = document.getElementById('main');
@@ -39,7 +41,7 @@ function toolbar(nurseries) {
   const select = h('select', { name: 'nursery', 'aria-label': '苗圃', title: '苗圃' },
     h('option', { value: '' }, '全部苗圃'),
     nurseries.map((n) => h('option', { value: n, selected: n === selected }, n)));
-  const input = h('input', { type: 'text', name: 'id', 'aria-label': '寄养单号', placeholder: '按寄养单号查找，如 JY27QS0008', value: current.get('id') ?? '' });
+  const input = h('input', { type: 'text', name: 'id', 'aria-label': '寄养单号', placeholder: '按完整寄养单号查找（原单号也能查到）', value: current.get('id') ?? '' });
   const form = h('form', {
     class: 'toolbar', role: 'search',
     onsubmit(event) {
@@ -48,7 +50,7 @@ function toolbar(nurseries) {
     },
   }, select, input, h('button', { class: 'btn', type: 'submit' }, '查找'),
   current.get('id') || current.get('nursery') ? h('a', { class: 'small', href: hrefWith({ id: null, nursery: null, page: null }) }, '清除条件') : null,
-  h('span', { class: 'muted small ml-auto sort-note' }, '排序：待处置 → 代管 → 待取 → 在养 → 已结束，同一状态按约定取回日从早到晚（已结束按出园日从近到远）'));
+  h('span', { class: 'muted small ml-auto sort-note' }, '排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废，同一状态按约定取回日从早到晚（已结束按出园日、已作废按作废日期从近到远）'));
   select.addEventListener('change', () => form.requestSubmit());
   return form;
 }
@@ -62,8 +64,8 @@ function table(items) {
   return h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '寄养单列表' },
     h('thead', {}, h('tr', {}, ['寄养单号', '苗圃', '进园日', '约定取回日', '出园日', '盆数', '状态', '进度', '最近通知'].map((t) => h('th', {}, t)),
       h('th', {}, h('span', { class: 'sr-only' }, '操作')))),
-    h('tbody', {}, items.map((row) => h('tr', {},
-      h('td', {}, h('a', { href: `/orders/${enc(row.id)}` }, row.id), row.renewedFrom ? h('span', { class: 'tag' }, `续自 ${row.renewedFrom}`) : null),
+    h('tbody', {}, items.map((row) => h('tr', { class: row.status.code === 'voided' ? 'void' : null },
+      h('td', {}, h('a', { class: 'ono', href: `/orders/${enc(row.id)}` }, row.id), idNotes(row)),
       h('td', {}, row.nursery),
       h('td', {}, row.checkIn),
       h('td', {}, row.pickupDate),
@@ -73,6 +75,19 @@ function table(items) {
       h('td', { class: 'small' }, progressNodes(row.status)),
       h('td', { class: 'small' }, lastNotice(row)),
       h('td', {}, h('a', { href: `/orders/${enc(row.id)}`, 'aria-label': `查看 ${row.id}` }, '查看')))))));
+}
+
+/** 单号下方：旧单号、续自、参展中、按原单号找到（LF-003～LF-005）。 */
+function idNotes(row) {
+  const notes = [];
+  if (row.foundBy) {
+    notes.push(h('div', { class: 'small found-by' }, h('span', { class: 'renamed' },
+      `按原单号找到：${row.foundBy.formerId} 已于 ${monthDay(row.foundBy.movedOn)}转苗圃改为 ${row.foundBy.currentId}`)));
+  }
+  if (row.idSource === 'legacy') notes.push(h('div', { class: 'muted small' }, '旧单号'));
+  if (row.renewedFrom) notes.push(h('div', { class: 'muted small' }, `续自 ${row.renewedFrom}`));
+  if (row.activePause) notes.push(h('div', {}, h('span', { class: 'tag pause' }, activePauseLabel(row.activePause))));
+  return notes;
 }
 
 function pager(data) {
@@ -111,7 +126,7 @@ async function render() {
   card.append(tabs(data.counts), toolbar(data.nurseries));
   if (data.items.length === 0) card.append(emptyState());
   else card.append(table(data.items));
-  card.append(pager(data), h('p', { class: 'muted small' }, '“全部”包含已结束的单子。新寄养单按现有登记做法登记，网页中新单只通过续寄产生。'));
+  card.append(pager(data), h('p', { class: 'muted small' }, '“全部”包含已结束和已作废的单子；已作废的单子不计入其他状态的数量。新寄养单由运维登记，网页中新单只通过续寄产生，单号由系统给出。'));
 }
 
 render();

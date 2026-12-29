@@ -1,13 +1,17 @@
-// 寄养单、盆栽、通知、结算、账号、会话的读写，以及出园、续寄、转待处置、记通知这几个事务。
-// 改动单子的事务都先 SELECT … FOR UPDATE 锁住原单再判断（计划 RISK-8）。
+// 寄养单、盆栽、通知、结算、暂停、转苗圃、流水、账号、会话的读写，以及出园、续寄、转待处置、记通知、
+// 参展暂停、作废、转苗圃这几个事务。改动单子的事务都先 SELECT … FOR UPDATE 锁住单子再判断（计划 RISK-3、ER-4）。
 
-import { validateOrderInput } from '../orders.mjs';
+import { validateOrderInput, validateOrderFields } from '../orders.mjs';
 import { isCalendarDate } from '../domain/dates.mjs';
 import { parseDecimal } from '../domain/decimal.mjs';
 import { orderStatus } from '../domain/status.mjs';
 import { settle } from '../domain/billing.mjs';
 import { transferConditions } from '../domain/transfer.mjs';
-import { validateNotice, validateCheckOut, validateRenewal } from '../domain/rules.mjs';
+import {
+  validateNotice, validateCheckOut, validateRenewal, validateVoidReason, validateMoveTarget, voidDenied,
+} from '../domain/rules.mjs';
+import { validatePause, validateReturnChange, pauseAddDenied, pauseEditDenied } from '../domain/pauses.mjs';
+import { formatOrderId, orderYear, MAX_SERIAL } from '../domain/numbering.mjs';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -26,31 +30,74 @@ export async function withTransaction(pool, fn) {
   }
 }
 
-// ---------- 登记（与现有 createOrder 相同的规则与消息；计划 D-7、T-8） ----------
+// ---------- 给号（计划 4.4） ----------
+
+export class SerialExhaustedError extends Error {
+  constructor(serial) {
+    super(`苗圃 ${serial.nursery} ${serial.year} 年的流水已编到 ${serial.lastId}，不能再给号。请联系运维处理。`);
+    this.serial = serial;
+  }
+}
+
+/**
+ * 在调用方的事务内给号：锁住“苗圃 + 年份”的流水行，从已用的最大号之后找第一个没有被占用（当前单号或停用单号）的号。
+ * 编到 9999 仍没有可用的号时返回 { error: 'serial_exhausted', serial }，不改任何数据。
+ */
+export async function allocateOrderId(client, nursery, date) {
+  const year = orderYear(date);
+  await client.query('INSERT INTO order_serials (nursery, year, last_serial) VALUES ($1, $2, 0) ON CONFLICT DO NOTHING', [nursery, year]);
+  const { rows } = await client.query('SELECT last_serial FROM order_serials WHERE nursery = $1 AND year = $2 FOR UPDATE', [nursery, year]);
+  const prefix = formatOrderId(nursery, year, 0).slice(0, -4);
+  const taken = await client.query(
+    `SELECT id FROM orders WHERE left(id, $2) = $1 UNION SELECT former_id FROM order_moves WHERE left(former_id, $2) = $1`,
+    [prefix, prefix.length],
+  );
+  const used = new Set(taken.rows.map((r) => r.id));
+  for (let serial = rows[0].last_serial + 1; serial <= MAX_SERIAL; serial += 1) {
+    const id = formatOrderId(nursery, year, serial);
+    if (used.has(id)) continue;
+    await client.query('UPDATE order_serials SET last_serial = $3 WHERE nursery = $1 AND year = $2', [nursery, year, serial]);
+    return { id };
+  }
+  return { error: 'serial_exhausted', serial: { nursery, year, lastId: formatOrderId(nursery, year, MAX_SERIAL) } };
+}
+
+/** 只供测试造数：把某个苗圃某一年已用到的流水设为 last（计划 7.2）。 */
+export async function setSerial(pool, nursery, year, last) {
+  await pool.query(
+    `INSERT INTO order_serials (nursery, year, last_serial) VALUES ($1, $2, $3)
+     ON CONFLICT (nursery, year) DO UPDATE SET last_serial = EXCLUDED.last_serial`,
+    [nursery, year, last],
+  );
+}
+
+// ---------- 登记 ----------
 
 export class OrderInputError extends Error {}
 
-function checkPersistedInput(input) {
+function checkFields(input, withId) {
   try {
-    validateOrderInput(input);
+    if (withId) validateOrderInput(input);
+    else validateOrderFields(input);
   } catch (err) {
     throw new OrderInputError(err.message);
   }
   for (const field of ['orderedOn', 'checkIn', 'pickupDate']) {
     if (!isCalendarDate(input[field])) throw new OrderInputError(`${field} 不是 YYYY-MM-DD 格式`);
   }
-  for (const field of ['id', 'nursery']) {
+  for (const field of withId ? ['id', 'nursery'] : ['nursery']) {
     if (typeof input[field] !== 'string') throw new OrderInputError(`缺少 ${field}`);
   }
   for (const pot of input.pots) {
     if (!parseDecimal(pot.diameterCm) || !parseDecimal(pot.dailyPrice)) throw new OrderInputError('每盆要有大于 0 的盆径和日单价');
   }
+  return input.pots.map((pot) => ({ diameterCm: decText(parseDecimal(pot.diameterCm)), dailyPrice: decText(parseDecimal(pot.dailyPrice)) }));
 }
 
 async function insertOrder(client, order) {
   await client.query(
-    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, renewed_from) VALUES ($1, $2, $3, $4, $5, $6)`,
-    [order.id, order.nursery, order.orderedOn, order.checkIn, order.pickupDate, order.renewedFrom ?? null],
+    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, renewed_from, id_source) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [order.id, order.nursery, order.orderedOn, order.checkIn, order.pickupDate, order.renewedFrom ?? null, order.idSource],
   );
   let seq = 0;
   for (const pot of order.pots) {
@@ -61,16 +108,28 @@ async function insertOrder(client, order) {
   }
 }
 
-/** 登记新寄养单。不合要求时抛 OrderInputError，消息为现有登记的原消息。 */
+export const ID_NOT_ALLOWED = '单号由系统给出，不能传入单号（请去掉 id）。';
+
+/**
+ * 登记新寄养单（运维脚本与测试造数共用）：系统给号，年份取下单日期（FR-031、FR-033）。
+ * 输入带 id 键时抛 OrderInputError（R12）；不合要求时抛 OrderInputError（现有消息）；流水编满时抛 SerialExhaustedError。
+ */
 export async function createOrder(pool, input) {
-  checkPersistedInput(input);
-  const pots = input.pots.map((pot) => {
-    const d = parseDecimal(pot.diameterCm);
-    const p = parseDecimal(pot.dailyPrice);
-    return { diameterCm: decText(d), dailyPrice: decText(p) };
+  if (Object.hasOwn(input, 'id')) throw new OrderInputError(ID_NOT_ALLOWED);
+  const pots = checkFields(input, false);
+  return withTransaction(pool, async (client) => {
+    const given = await allocateOrderId(client, input.nursery, input.orderedOn);
+    if (given.error) throw new SerialExhaustedError(given.serial);
+    await insertOrder(client, { ...input, id: given.id, pots, idSource: 'system' });
+    return { id: given.id };
   });
+}
+
+/** 只供测试造数：按上线前的规则用给定单号建“上线前已有的单子”（id_source = legacy，计划 7.2）。 */
+export async function createLegacyOrder(pool, input) {
+  const pots = checkFields(input, true);
   try {
-    await withTransaction(pool, (client) => insertOrder(client, { ...input, pots }));
+    await withTransaction(pool, (client) => insertOrder(client, { ...input, pots, idSource: 'legacy' }));
   } catch (err) {
     if (err.code === UNIQUE_VIOLATION) throw new OrderInputError(`寄养单 ${input.id} 已存在`);
     throw err;
@@ -86,7 +145,7 @@ function decText({ units, scale }) {
 // ---------- 读取 ----------
 
 const ORDER_COLUMNS = `o.id, o.nursery, o.ordered_on, o.check_in, o.pickup_date, o.check_out, o.renewed_from,
-  o.transferred_on, o.transferred_by_name,
+  o.transferred_on, o.transferred_by_name, o.id_source, o.voided_on, o.voided_by_name, o.void_reason,
   (SELECT r.id FROM orders r WHERE r.renewed_from = o.id) AS renewed_to`;
 
 function toOrder(row) {
@@ -101,9 +160,28 @@ function toOrder(row) {
     renewedTo: row.renewed_to ?? null,
     transferredOn: row.transferred_on,
     transferredByName: row.transferred_by_name,
+    idSource: row.id_source,
+    voidedOn: row.voided_on,
+    voidedByName: row.voided_by_name,
+    voidReason: row.void_reason,
   };
 }
 
+function toPause(r) {
+  return {
+    seq: r.seq,
+    startsOn: r.starts_on,
+    returnsOn: r.returns_on,
+    registeredOn: r.registered_on,
+    registeredByName: r.registered_by_name,
+    modifiedOn: r.modified_on,
+    modifiedByName: r.modified_by_name,
+    revokedOn: r.revoked_on,
+    revokedByName: r.revoked_by_name,
+  };
+}
+
+/** 读出单子；pauseRecords 含已撤销，pauses 只含有效暂停 { startsOn, returnsOn }。 */
 async function loadOrder(q, id, lock = false) {
   const { rows } = await q.query(`SELECT ${ORDER_COLUMNS} FROM orders o WHERE o.id = $1${lock ? ' FOR UPDATE OF o' : ''}`, [id]);
   if (!rows.length) return null;
@@ -115,6 +193,16 @@ async function loadOrder(q, id, lock = false) {
     [id],
   );
   order.notices = notices.rows.map((n) => ({ date: n.notice_date, recordedByName: n.recorded_by_name }));
+  const pauses = await q.query('SELECT * FROM order_pauses WHERE order_id = $1 ORDER BY starts_on, seq', [id]);
+  order.pauseRecords = pauses.rows.map(toPause);
+  order.pauses = order.pauseRecords.filter((p) => !p.revokedOn).map((p) => ({ startsOn: p.startsOn, returnsOn: p.returnsOn }));
+  const moves = await q.query(
+    'SELECT seq, moved_on, moved_by_name, from_nursery, to_nursery, former_id, new_id FROM order_moves WHERE order_id = $1 ORDER BY seq',
+    [id],
+  );
+  order.moves = moves.rows.map((m) => ({
+    seq: m.seq, on: m.moved_on, byName: m.moved_by_name, fromNursery: m.from_nursery, toNursery: m.to_nursery, formerId: m.former_id, newId: m.new_id,
+  }));
   return order;
 }
 
@@ -127,21 +215,31 @@ export async function orderExists(q, id) {
   return rowCount > 0;
 }
 
-export async function listNurseries(pool) {
-  const { rows } = await pool.query('SELECT DISTINCT nursery FROM orders ORDER BY nursery');
+/** 已停用的单号（转苗圃换号前的号）：返回 { currentId, movedOn }，不是时 null。 */
+export async function resolveRetiredId(q, id) {
+  const { rows } = await q.query('SELECT order_id, moved_on FROM order_moves WHERE former_id = $1', [id]);
+  return rows.length ? { currentId: rows[0].order_id, movedOn: rows[0].moved_on } : null;
+}
+
+export async function listNurseries(q) {
+  const { rows } = await q.query('SELECT DISTINCT nursery FROM orders ORDER BY nursery');
   return rows.map((r) => r.nursery);
 }
 
-/** 列表用：按苗圃、单号条件取出寄养单（含盆数、通知数、最近通知日期）。 */
+/** 列表用：按苗圃、单号条件取出寄养单（含盆数、通知、有效暂停）；单号与当前单号或任一曾用单号相同即匹配（FR-061）。 */
 export async function listOrderRows(pool, { nursery = null, id = null } = {}) {
   const { rows } = await pool.query(
     `SELECT o.id, o.nursery, o.check_in, o.pickup_date, o.check_out, o.renewed_from, o.transferred_on, o.transferred_by_name,
+       o.id_source, o.voided_on, o.voided_by_name, fm.former_id AS found_former_id, fm.moved_on AS found_moved_on,
        (SELECT count(*)::int FROM order_pots p WHERE p.order_id = o.id) AS pot_count,
        (SELECT count(*)::int FROM pickup_notices n WHERE n.order_id = o.id) AS notice_count,
        (SELECT max(n.notice_date) FROM pickup_notices n WHERE n.order_id = o.id) AS last_notice_date,
-       (SELECT coalesce(array_agg(n.notice_date::text ORDER BY n.notice_date), '{}') FROM pickup_notices n WHERE n.order_id = o.id) AS notice_dates
+       (SELECT coalesce(array_agg(n.notice_date::text ORDER BY n.notice_date), '{}') FROM pickup_notices n WHERE n.order_id = o.id) AS notice_dates,
+       (SELECT coalesce(json_agg(json_build_object('startsOn', pa.starts_on::text, 'returnsOn', pa.returns_on::text) ORDER BY pa.starts_on), '[]')
+          FROM order_pauses pa WHERE pa.order_id = o.id AND pa.revoked_on IS NULL) AS pauses
      FROM orders o
-     WHERE ($1::text IS NULL OR o.nursery = $1) AND ($2::text IS NULL OR o.id = $2)`,
+     LEFT JOIN order_moves fm ON $2::text IS NOT NULL AND fm.order_id = o.id AND fm.former_id = $2
+     WHERE ($1::text IS NULL OR o.nursery = $1) AND ($2::text IS NULL OR o.id = $2 OR fm.former_id IS NOT NULL)`,
     [nursery, id],
   );
   return rows.map((r) => ({
@@ -153,6 +251,11 @@ export async function listOrderRows(pool, { nursery = null, id = null } = {}) {
     renewedFrom: r.renewed_from,
     transferredOn: r.transferred_on,
     transferredByName: r.transferred_by_name,
+    idSource: r.id_source,
+    voidedOn: r.voided_on,
+    voidedByName: r.voided_by_name,
+    pauses: r.pauses,
+    foundBy: r.found_former_id ? { formerId: r.found_former_id, movedOn: r.found_moved_on, currentId: r.id } : null,
     potCount: r.pot_count,
     noticeCount: r.notice_count,
     lastNoticeDate: r.last_notice_date,
@@ -165,25 +268,42 @@ export async function getSettlement(pool, id) {
   return rows.length ? rows[0].detail : null;
 }
 
+/** 结算摘要；只在有暂停日时多一项 pauseDays（计划 5.4）。 */
 export async function getSettlementSummary(pool, id) {
   const { rows } = await pool.query(
-    'SELECT care_days, minimum_fill_days, surcharge_days, total::text AS total FROM settlements WHERE order_id = $1',
+    `SELECT care_days, minimum_fill_days, surcharge_days, total::text AS total, (detail->>'pauseDays')::int AS pause_days
+     FROM settlements WHERE order_id = $1`,
     [id],
   );
   if (!rows.length) return null;
   const r = rows[0];
-  return { careDays: r.care_days, minimumFillDays: r.minimum_fill_days, surchargeDays: r.surcharge_days, total: r.total };
+  const summary = { careDays: r.care_days, minimumFillDays: r.minimum_fill_days, surchargeDays: r.surcharge_days, total: r.total };
+  if (r.pause_days > 0) summary.pauseDays = r.pause_days;
+  return summary;
 }
 
 // ---------- 改动（事务） ----------
-// 返回 { ok: true, … } 或 { error: 'not_found' | 'order_closed' | 'validation_failed' | 'not_in_custody' | 'transfer_conditions_unmet', … }
+// 返回 { ok: true, … } 或 { error: 'not_found' | 'number_retired' | 'order_voided' | 'order_closed' | 'validation_failed' | …, … }
+
+/** 锁住单子；单号已停用时返回 number_retired（带 currentId），都不是时 not_found（计划 5.3 判断顺序）。 */
+async function lockOrder(client, id) {
+  const order = await loadOrder(client, id, true);
+  if (order) return { order };
+  const retired = await resolveRetiredId(client, id);
+  if (retired) return { error: { error: 'number_retired', formerId: id, currentId: retired.currentId, movedOn: retired.movedOn } };
+  return { error: { error: 'not_found' } };
+}
+
+const VOIDED = { error: 'order_voided' };
+const CLOSED = { error: 'order_closed' };
 
 /** ctx = { today, now, actor: { login, name } } */
 export function addNotice(pool, id, date, ctx) {
   return withTransaction(pool, async (client) => {
-    const order = await loadOrder(client, id, true);
-    if (!order) return { error: 'not_found' };
-    if (order.checkOut) return { error: 'order_closed' };
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    if (order.voidedOn) return VOIDED;
+    if (order.checkOut) return CLOSED;
     const fields = validateNotice({ date, checkIn: order.checkIn, today: ctx.today, existingDates: order.notices.map((n) => n.date) });
     if (fields.length) return { error: 'validation_failed', fields };
     await client.query(
@@ -207,10 +327,11 @@ async function saveSettlement(client, order, settlement, ctx) {
 
 export function checkoutOrder(pool, id, checkOut, ctx) {
   return withTransaction(pool, async (client) => {
-    const order = await loadOrder(client, id, true);
-    if (!order) return { error: 'not_found' };
-    if (order.checkOut) return { error: 'order_closed' };
-    const fields = validateCheckOut({ checkOut, checkIn: order.checkIn, today: ctx.today });
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    if (order.voidedOn) return VOIDED;
+    if (order.checkOut) return CLOSED;
+    const fields = validateCheckOut({ checkOut, checkIn: order.checkIn, today: ctx.today, pauses: order.pauses });
     if (fields.length) return { error: 'validation_failed', fields };
     const settlement = settle(order, checkOut, 'checkout');
     await saveSettlement(client, order, settlement, ctx);
@@ -218,48 +339,42 @@ export function checkoutOrder(pool, id, checkOut, ctx) {
   });
 }
 
-export async function renewOrder(pool, id, input, ctx) {
-  try {
-    return await withTransaction(pool, async (client) => {
-      const order = await loadOrder(client, id, true);
-      if (!order) return { error: 'not_found' };
-      if (order.checkOut) return { error: 'order_closed' };
-      const newOrderId = typeof input.newOrderId === 'string' ? input.newOrderId : '';
-      const exists = newOrderId.trim() !== '' && await orderExists(client, newOrderId);
-      const fields = validateRenewal({
-        renewOn: input.renewOn, checkIn: order.checkIn, today: ctx.today,
-        newOrderId, newOrderIdExists: exists, newPickupDate: input.newPickupDate,
-      });
-      if (fields.length) return { error: 'validation_failed', fields };
-      const settlement = settle(order, input.renewOn, 'renewal');
-      await saveSettlement(client, order, settlement, ctx);
-      await insertOrder(client, {
-        id: newOrderId,
-        nursery: order.nursery,
-        orderedOn: input.renewOn,
-        checkIn: input.renewOn,
-        pickupDate: input.newPickupDate,
-        renewedFrom: order.id,
-        pots: order.pots,
-      });
-      return { ok: true, settlement, newOrder: { id: newOrderId } };
+/** 续寄：原单按续寄日结算并结束，新单系统给号（苗圃沿用原单，年份取续寄日），任一步失败整体不生效（ER-3）。 */
+export function renewOrder(pool, id, input, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    if (order.voidedOn) return VOIDED;
+    if (order.checkOut) return CLOSED;
+    const fields = validateRenewal({
+      renewOn: input.renewOn, checkIn: order.checkIn, today: ctx.today, pauses: order.pauses,
+      newOrderIdGiven: !!input.newOrderIdGiven, newPickupDate: input.newPickupDate,
     });
-  } catch (err) {
-    if (err.code === UNIQUE_VIOLATION && err.constraint === 'orders_pkey') {
-      return {
-        error: 'validation_failed',
-        fields: [{ field: 'newOrderId', code: 'exists', message: `寄养单 ${input.newOrderId} 已存在，请换一个单号。` }],
-      };
-    }
-    throw err;
-  }
+    if (fields.length) return { error: 'validation_failed', fields };
+    const given = await allocateOrderId(client, order.nursery, input.renewOn);
+    if (given.error) return { error: 'serial_exhausted', serial: given.serial, action: 'renewal' };
+    const settlement = settle(order, input.renewOn, 'renewal');
+    await saveSettlement(client, order, settlement, ctx);
+    await insertOrder(client, {
+      id: given.id,
+      nursery: order.nursery,
+      orderedOn: input.renewOn,
+      checkIn: input.renewOn,
+      pickupDate: input.newPickupDate,
+      renewedFrom: order.id,
+      pots: order.pots,
+      idSource: 'system',
+    });
+    return { ok: true, settlement, newOrder: { id: given.id } };
+  });
 }
 
 /** 调用方已确认当前账号是主管。 */
 export function transferOrder(pool, id, ctx) {
   return withTransaction(pool, async (client) => {
-    const order = await loadOrder(client, id, true);
-    if (!order) return { error: 'not_found' };
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    if (order.voidedOn) return VOIDED;
     if (orderStatus(order, ctx.today).code !== 'custody') return { error: 'not_in_custody' };
     const transfer = transferConditions(order, order.notices, ctx.today);
     if (!transfer.allMet) return { error: 'transfer_conditions_unmet', transfer: { allMet: false, items: transfer.items } };
@@ -272,6 +387,129 @@ export function transferOrder(pool, id, ctx) {
       ok: true,
       order: { id, status: orderStatus(updated, ctx.today), transferInfo: { on: ctx.today, byName: ctx.actor.name } },
     };
+  });
+}
+
+// ---------- 参展暂停（计划 4.1、5.3） ----------
+
+async function reloadPause(client, id, seq) {
+  const { rows } = await client.query('SELECT * FROM order_pauses WHERE order_id = $1 AND seq = $2', [id, seq]);
+  return toPause(rows[0]);
+}
+
+export function addPause(pool, id, input, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    const status = orderStatus(order, ctx.today);
+    const denied = pauseAddDenied(status.code);
+    if (denied === 'voided') return VOIDED;
+    if (denied) return { error: 'pause_not_allowed', status: status.code, statusLabel: status.label };
+    const fields = validatePause({
+      startsOn: input.startsOn, returnsOn: input.returnsOn, checkIn: order.checkIn, others: order.pauses, order, today: ctx.today,
+    });
+    if (fields.length) return { error: 'validation_failed', fields };
+    const { rows } = await client.query('SELECT coalesce(max(seq), 0) + 1 AS seq FROM order_pauses WHERE order_id = $1', [id]);
+    const seq = rows[0].seq;
+    await client.query(
+      `INSERT INTO order_pauses (order_id, seq, starts_on, returns_on, registered_on, registered_at, registered_by_login, registered_by_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [id, seq, input.startsOn, input.returnsOn, ctx.today, ctx.now, ctx.actor.login, ctx.actor.name],
+    );
+    return { ok: true, pause: await reloadPause(client, id, seq), order };
+  });
+}
+
+/** 修改回园日或撤销前的共同判断：404 pause_not_found → 作废 → 已结束 → 已撤销 → 回园日当天及以后。 */
+async function lockPause(client, id, seq, today) {
+  const { order, error } = await lockOrder(client, id);
+  if (error) return { error };
+  const pause = Number.isSafeInteger(seq) && seq > 0 ? order.pauseRecords.find((p) => p.seq === seq) : null;
+  if (!pause) return { error: { error: 'pause_not_found' } };
+  const denied = pauseEditDenied(pause, orderStatus(order, today).code, today);
+  const map = { voided: VOIDED, closed: CLOSED, revoked: { error: 'pause_revoked' }, returned: { error: 'pause_locked' } };
+  if (denied) return { error: map[denied] };
+  return { order, pause };
+}
+
+export function changePauseReturn(pool, id, seq, returnsOn, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, pause, error } = await lockPause(client, id, seq, ctx.today);
+    if (error) return error;
+    const others = order.pauseRecords.filter((p) => !p.revokedOn && p.seq !== seq);
+    const fields = validateReturnChange({ pause, newReturnsOn: returnsOn, others, order, today: ctx.today });
+    if (fields.length) return { error: 'validation_failed', fields };
+    await client.query(
+      `UPDATE order_pauses SET returns_on = $3, modified_on = $4, modified_by_login = $5, modified_by_name = $6 WHERE order_id = $1 AND seq = $2`,
+      [id, seq, returnsOn, ctx.today, ctx.actor.login, ctx.actor.name],
+    );
+    return { ok: true, pause: await reloadPause(client, id, seq), order };
+  });
+}
+
+export function revokePause(pool, id, seq, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, error } = await lockPause(client, id, seq, ctx.today);
+    if (error) return error;
+    await client.query(
+      `UPDATE order_pauses SET revoked_on = $3, revoked_by_login = $4, revoked_by_name = $5 WHERE order_id = $1 AND seq = $2`,
+      [id, seq, ctx.today, ctx.actor.login, ctx.actor.name],
+    );
+    return { ok: true, pause: await reloadPause(client, id, seq), order };
+  });
+}
+
+// ---------- 作废（计划 5.3、D-16） ----------
+
+/** account = { login, name, role }。判断顺序：已作废 → 已续成新单 → 已结束 → 不是主管 → 原因。 */
+export function voidOrder(pool, id, reason, account, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    const denied = voidDenied(order, account.role);
+    if (denied?.reason === 'voided') return VOIDED;
+    if (denied?.reason === 'renewed' || denied?.reason === 'closed') return { error: 'void_not_allowed', ...denied };
+    if (denied?.reason === 'role') return { error: 'forbidden' };
+    const { errors, value } = validateVoidReason(reason);
+    if (errors.length) return { error: 'validation_failed', fields: errors };
+    await client.query(
+      'UPDATE orders SET voided_on = $2, voided_by_login = $3, voided_by_name = $4, void_reason = $5 WHERE id = $1',
+      [id, ctx.today, ctx.actor.login, ctx.actor.name, value],
+    );
+    const updated = { ...order, voidedOn: ctx.today, voidedByName: ctx.actor.name };
+    return { ok: true, order: { id, status: orderStatus(updated, ctx.today), voidInfo: { on: ctx.today, byName: ctx.actor.name, reason: value } } };
+  });
+}
+
+// ---------- 转苗圃（计划 5.3） ----------
+
+export function moveOrder(pool, id, toNursery, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    if (order.voidedOn) return VOIDED;
+    const status = orderStatus(order, ctx.today);
+    if (status.code === 'pending_disposal' || status.code === 'closed') {
+      return { error: 'move_not_allowed', status: status.code, statusLabel: status.label };
+    }
+    const fields = validateMoveTarget(toNursery, order.nursery, await listNurseries(client));
+    if (fields.length) return { error: 'validation_failed', fields };
+    let newId = order.id;
+    let formerId = null;
+    if (order.idSource === 'system') {
+      const given = await allocateOrderId(client, toNursery, order.orderedOn);
+      if (given.error) return { error: 'serial_exhausted', serial: given.serial, action: 'move' };
+      newId = given.id;
+      formerId = order.id;
+    }
+    await client.query('UPDATE orders SET id = $2, nursery = $3 WHERE id = $1', [order.id, newId, toNursery]);
+    const { rows } = await client.query('SELECT coalesce(max(seq), 0) + 1 AS seq FROM order_moves WHERE order_id = $1', [newId]);
+    await client.query(
+      `INSERT INTO order_moves (order_id, seq, moved_on, moved_at, moved_by_login, moved_by_name, from_nursery, to_nursery, former_id, new_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [newId, rows[0].seq, ctx.today, ctx.now, ctx.actor.login, ctx.actor.name, order.nursery, toNursery, formerId, formerId ? newId : null],
+    );
+    return { ok: true, order: { id: newId, nursery: toNursery, formerId } };
   });
 }
 
@@ -341,9 +579,26 @@ export async function deleteSession(pool, tokenHash) {
   await pool.query('DELETE FROM sessions WHERE token_hash = $1', [tokenHash]);
 }
 
-// ---------- 测试苗圃清理（只供测试入口） ----------
+// ---------- 测试苗圃清理（只供测试入口，计划 7.2） ----------
 
-export async function deleteNurseryOrders(pool, code) {
-  const { rowCount } = await pool.query('DELETE FROM orders WHERE nursery = $1', [code]);
-  return rowCount;
+/**
+ * 删一个测试苗圃的全部单子，连同沿续寄关系续出去的单子（可能已转到别的测试苗圃）；集合中有非测试苗圃的单子时整个不删。
+ * 返回 { deleted } 或 { blockedCount }。
+ */
+export async function deleteNurseryOrders(pool, code, isTestNursery) {
+  return withTransaction(pool, async (client) => {
+    const { rows } = await client.query(
+      `WITH RECURSIVE doomed AS (
+         SELECT id, nursery FROM orders WHERE nursery = $1
+         UNION
+         SELECT o.id, o.nursery FROM orders o JOIN doomed d ON o.renewed_from = d.id
+       ) SELECT id, nursery FROM doomed`,
+      [code],
+    );
+    const blockedCount = rows.filter((r) => !isTestNursery(r.nursery)).length;
+    if (blockedCount) return { blockedCount };
+    const { rowCount } = await client.query('DELETE FROM orders WHERE id = ANY($1)', [rows.map((r) => r.id)]);
+    await client.query('DELETE FROM order_serials WHERE nursery = $1', [code]);
+    return { deleted: rowCount };
+  });
 }

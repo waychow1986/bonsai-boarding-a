@@ -42,10 +42,17 @@
 | --- | --- | --- |
 | 400 | `invalid_query` / `invalid_body` / `invalid_test_clock` | 查询参数、请求体、测试时钟头不合要求 |
 | 401 | `unauthenticated` / `invalid_credentials` | 未登录 / 登录失败 |
-| 403 | `forbidden` | 没有权限（前台转待处置） |
+| 403 | `forbidden` | 没有权限（前台转待处置、前台作废） |
 | 404 | `not_found` | 单号不存在、路径不存在 |
 | 405 | `method_not_allowed` | 方法不支持（含修改、删除通知） |
 | 409 | `order_closed` / `not_in_custody` / `transfer_conditions_unmet` | 单子已结束 / 不是代管 / 转待处置条件不满足 |
+| 409 | `order_voided` | 单子已作废：记通知、出园与续寄（含两个预览）、转待处置、登记/修改/撤销暂停、作废、转苗圃一律如此，消息“这张单子已作废，不能再办理任何业务。” |
+| 409 | `number_retired` | 对已停用的单号（转苗圃换号前的号）办理写操作；错误体带 `currentId`；消息“单号 {原号} 已于 {日期} 转苗圃改为 {当前单号}，请按新单号办理。” |
+| 409 | `pause_not_allowed` / `pause_revoked` / `pause_locked` | 待处置、已结束的单子登记暂停（带 `status`）/ 修改或撤销已撤销的暂停 / 回园日当天及以后修改或撤销 |
+| 404 | `pause_not_found` | 本单没有这一序号的暂停 |
+| 409 | `void_not_allowed` | 已续成新单（`reason: "renewed"`，带 `renewedTo`）或已出园结算（`reason: "closed"`）的单子作废 |
+| 409 | `move_not_allowed` | 待处置、已结束的单子转苗圃（带 `status`） |
+| 409 | `serial_exhausted` | 续寄、转苗圃给号时该苗圃该年流水已编到 9999；带 `serial: { nursery, year, lastId }` |
 | 413 | `payload_too_large` | 请求体超过 64 KB |
 | 415 | `unsupported_media_type` | 写操作不是 `application/json` |
 | 422 | `validation_failed` | 请求体字段不合要求，`fields` 全部列出 |
@@ -71,9 +78,9 @@
 
 | 参数 | 允许的取值 | 缺省 | 不合要求时 `params[].reason` |
 | --- | --- | --- | --- |
-| `status` | `all`、`boarding`、`awaiting_pickup`、`custody`、`pending_disposal`、`closed` | `all` | `not_allowed`、`empty`、`duplicated` |
+| `status` | `all`、`boarding`、`awaiting_pickup`、`custody`、`pending_disposal`、`closed`、`voided` | `all` | `not_allowed`、`empty`、`duplicated` |
 | `nursery` | 现有寄养单中出现过的苗圃代码之一（区分大小写） | 全部苗圃 | `not_found`、`empty`、`duplicated` |
-| `id` | 非空文字，按完整单号精确匹配，前后空白不去掉 | 不按单号查找 | `empty`、`duplicated` |
+| `id` | 非空文字，按完整单号精确匹配，前后空白不去掉；与当前单号或任一曾用单号（转苗圃前的单号）相同即匹配 | 不按单号查找 | `empty`、`duplicated` |
 | `page` | 十进制正整数，1 到总页数（没有结果时只有第 1 页） | `1` | `not_integer`、`out_of_range`、`empty`、`duplicated` |
 
 多个参数同时不合要求时 `params` 全部列出。`message` 写“列表条件不合要求：{参数中文名}{原因}”，参数中文名为 状态 / 苗圃 / 寄养单号 / 页码。
@@ -83,21 +90,25 @@
 ```json
 {
   "today": "2027-07-09",
-  "counts": { "all": 27, "boarding": 9, "awaiting_pickup": 3, "custody": 5, "pending_disposal": 2, "closed": 8 },
+  "counts": { "all": 27, "boarding": 9, "awaiting_pickup": 3, "custody": 5, "pending_disposal": 2, "closed": 6, "voided": 2 },
   "nurseries": ["LS", "QS"],
   "page": 1, "pageSize": 20, "total": 27, "totalPages": 2, "from": 1, "to": 20,
   "items": [ OrderRow ]
 }
 ```
 
-- 排序：待处置 → 代管 → 待取 → 在养 → 已结束；同一状态内未结束的按约定取回日升序，已结束的按出园日降序；再按单号升序。
-- `counts` 按苗圃、单号条件计算，不受状态条件影响。
+- 排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废；同一状态内未结束的按约定取回日升序，已结束的按出园日降序，已作废的按作废日期降序；再按单号升序。
+- `counts` 按苗圃、单号条件计算，不受状态条件影响；已作废的单子只计入 `voided` 与 `all`。
 
-`OrderRow = { "id", "nursery", "checkIn", "pickupDate", "checkOut": string|null, "potCount": number, "renewedFrom": string|null, "status": StatusView, "lastNoticeDate": string|null, "noticeCount": number }`
+`OrderRow = { "id", "nursery", "checkIn", "pickupDate", "checkOut": string|null, "potCount": number, "renewedFrom": string|null, "status": StatusView, "lastNoticeDate": string|null, "noticeCount": number, "idSource": "system"|"legacy", "activePause": { "startsOn", "returnsOn" }|null, "foundBy": { "formerId", "movedOn", "currentId" }|null }`
 
-`StatusView = { "code", "label": "在养"|"待取"|"代管"|"待处置"|"已结束", "daysToPickup"?, "overdueDays"?, "custodyDay"?, "transferable"?, "transferredOn"?, "transferredByName"?, "checkOut"? }`——只带当前状态用到的字段；`transferable` 只在代管时出现，为转待处置三条条件是否全部满足。
+- `idSource`：`system` 为系统给号，`legacy` 为本次上线前已有的单子（旧单号）。
+- `activePause`：今天落在某次有效暂停（开始日到回园日，首尾都算）中时给出；已结束、已作废的单子为 `null`。
+- `foundBy`：按曾用单号找到时给出，否则 `null`。
 
-状态规则（k = 今天 − 约定取回日）：已出园 → `closed`；已转待处置 → `pending_disposal`；k ≥ 8 → `custody`（`custodyDay = k − 7`）；0 ≤ k ≤ 7 → `awaiting_pickup`（`overdueDays = k`）；其余 → `boarding`（`daysToPickup = −k`）。
+`StatusView = { "code", "label": "在养"|"待取"|"代管"|"待处置"|"已结束"|"已作废", "daysToPickup"?, "overdueDays"?, "postponedDays"?, "custodyDay"?, "transferable"?, "transferredOn"?, "transferredByName"?, "checkOut"?, "voidedOn"?, "voidedByName"? }`——只带当前状态用到的字段；`transferable` 只在代管时出现，为转待处置三条条件是否全部满足；`postponedDays` 只在待取且代管开始日被参展暂停顺延时出现，为顺延的天数。
+
+状态规则：已作废 → `voided`（优先于其他状态）；已出园 → `closed`；已转待处置 → `pending_disposal`；从约定取回日次日起数、跳过有效暂停的日子，第 8 个日子（代管开始日）及以后 → `custody`（`custodyDay` = 代管开始日到今天不是暂停日的天数，今天是暂停日时不增加）；今天 ≥ 约定取回日 → `awaiting_pickup`（`overdueDays` = 今天 − 约定取回日，按日历天）；其余 → `boarding`（`daysToPickup`）。没有暂停时代管开始日 = 约定取回日 + 8。
 
 ### 3.2 `GET /api/v1/orders/{id}` 详情
 
@@ -115,11 +126,33 @@
     "notices": [ { "date": "2027-06-20", "counted": true, "recordedByName": "刘芳" } ],
     "transfer": null | { "allMet": false, "items": [ TransferItem ] },
     "transferInfo": null | { "on": "2027-07-09", "byName": "李建国" },
-    "settlementSummary": null | { "careDays": 21, "minimumFillDays": 0, "surchargeDays": 2, "total": "92.0" }
+    "settlementSummary": null | { "careDays": 21, "minimumFillDays": 0, "surchargeDays": 2, "total": "92.0", "pauseDays"?: 3 },
+    "idSource": "system" | "legacy",
+    "formerIds": [ { "id": "JY27LS0005", "movedOn": "2027-07-05" } ],
+    "moves": [ { "seq": 1, "on": "2027-07-05", "byName": "王敏", "fromNursery": "LS", "toNursery": "QS", "formerId": "JY27LS0005"|null, "newId": "JY27QS0013"|null } ],
+    "pauses": [ Pause ],
+    "pauseCounts": { "2027": 1 },
+    "activePause": null | { "startsOn", "returnsOn" },
+    "voidInfo": null | { "on": "2027-07-02", "byName": "李建国", "reason": "…" },
+    "moveTargets": [ "HQ", "QS" ]
   },
-  "permissions": { "canCheckout": true, "canRenew": true, "canNote": true, "canTransfer": false, "transferDeniedReason": "role" | "status" | null }
+  "permissions": {
+    "canCheckout": true, "canRenew": true, "canNote": true, "canTransfer": false, "transferDeniedReason": "role" | "status" | null,
+    "canPause": true, "pauseDeniedReason": null | "status" | "voided",
+    "canVoid": false, "voidDeniedReason": null | "voided" | "renewed" | "closed" | "role", "voidRenewedTo"?: "JY27HQ0004",
+    "canMove": true, "moveDeniedReason": null | "voided" | "status" | "no_target",
+    "actionsDeniedReason": null | "voided" | "closed"
+  }
 }
 ```
+
+`Pause = { "seq", "startsOn", "returnsOn", "days", "state": "upcoming"|"active"|"returned"|"revoked", "registeredOn", "registeredByName", "modifiedOn", "modifiedByName", "revokedOn", "revokedByName", "editDeniedReason": null|"voided"|"closed"|"revoked"|"returned" }`——`pauses` 按开始日、序号排序，含已撤销的；`editDeniedReason` 为 `null` 时可修改回园日、可撤销。
+
+- 单号不存在但是曾用单号时：404 `not_found`，错误体另带 `currentId`、`movedOn`；都不是时照旧 404。
+- `pauseCounts`：有效暂停按开始日所在年份计数（不含已撤销）。
+- `moveTargets`：现有寄养单中出现过的苗圃代码，去掉当前苗圃，升序。
+- `timeline` 各项可带 `postponedDays`（代管项被暂停顺延的天数，只在大于 0 时出现）；作废的单子五项都为 `{ "state": "inactive", "since": null }`。
+- `canCheckout`、`canRenew`、`canNote`：未结束且未作废。`voidDeniedReason` 按 已作废 → 已续成新单 → 已结束 → 不是主管 的顺序取第一个。
 
 - `notices` 按日期升序，`counted = date ≥ pickupDate`。
 - `transfer` 只在代管时有值；`TransferItem = { "key": "custody_days"|"notice_count"|"notice_span", "result": "met"|"unmet"|"undetermined", "custodyDay"?, "earliestOn"?, "validCount"?, "ignoredDates"?, "first"?, "last"?, "spanDays"? }`。有效通知不足 2 次时 `notice_span` 为 `undetermined`，不算未满足。
@@ -127,24 +160,25 @@
 
 ### 3.3 `POST /api/v1/orders/{id}/notices` 记录取回通知
 
-请求 `{ "date": "YYYY-MM-DD" }`。201 `{ "notice": { "date", "counted", "recordedByName" } }`。记录人取当前会话的账号，请求体中其他字段一律忽略。失败：422 `validation_failed`（`date`：`invalid_date`、`after_today`、`before_check_in`、`duplicate_date`）；409 `order_closed`；404。
+请求 `{ "date": "YYYY-MM-DD" }`。201 `{ "notice": { "date", "counted", "recordedByName" } }`。记录人取当前会话的账号，请求体中其他字段一律忽略。失败：422 `validation_failed`（`date`：`invalid_date`、`after_today`、`before_check_in`、`duplicate_date`）；409 `order_closed`、`order_voided`、`number_retired`；404。
 
 不提供修改、删除通知的接口：对 `…/notices` 或 `…/notices/{date}` 的 PUT、PATCH、DELETE 返回 405 `method_not_allowed`。
 
 ### 3.4 `GET /api/v1/orders/{id}/checkout-preview?checkOut=YYYY-MM-DD` 出园预览
 
-`checkOut` 可省略，缺省为今天。只读，不写库。单子已结束 409 `order_closed`。不合要求时 400 `invalid_query`：
+`checkOut` 可省略，缺省为今天。只读，不写库。判断顺序：404（曾用单号时带 `currentId`）→ 409 `order_voided` → 409 `order_closed` → 查询参数。不合要求时 400 `invalid_query`：
 
-- `params: [{ "name": "checkOut", "reason": "invalid_date"|"before_check_in"|"after_today"|"empty"|"duplicated" }]`，或出现其他参数名时 `{ "name": 该参数名, "reason": "unknown" }`；
-- `context: { "checkIn", "today" }`；
+- `params: [{ "name": "checkOut", "reason": "invalid_date"|"before_check_in"|"after_today"|"in_pause"|"empty"|"duplicated" }]`，或出现其他参数名时 `{ "name": 该参数名, "reason": "unknown" }`；`in_pause`：出园日晚于某次有效暂停的开始日且早于其回园日（盆栽不在园；开始日、回园日当天可以）；
+- `context: { "checkIn", "today", "pause"? }`，`in_pause` 时 `pause = { "startsOn", "returnsOn" }`；
 - `message` 不带参数原值：`出园日不是有效的日期。` / `出园日早于进园日 {checkIn}，请重新选择。` / `出园日晚于今天 {today}，请重新选择。` / `出园预览条件不合要求：{参数名}{为空|重复|不认识}。`
 - 页面用自己出园日框里的值与 `context` 拼出提示，例如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`
+- `in_pause` 的消息：`盆栽还在参展暂停中（{开始日} 外出，{回园日} 回园），{开始日+1} 至 {回园日−1} 不能作为出园日。请在 {回园日} 回园当天或以后登记出园。`
 
 200 `{ "settlement": Settlement }`（`kind: "preview"`）。
 
 ### 3.5 `POST /api/v1/orders/{id}/checkout` 确认出园
 
-请求 `{ "checkOut": "YYYY-MM-DD" }`。事务内锁住原单后重新校验、重新计算，写出园日与结算。201 `{ "settlement": Settlement }`（`kind: "checkout"`）。失败：422（`checkOut`：`invalid_date`、`before_check_in`、`after_today`，消息如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`）；409 `order_closed`（含同一单重复确认，已有结算不变）。
+请求 `{ "checkOut": "YYYY-MM-DD" }`。事务内锁住原单后重新校验、重新计算，写出园日与结算。201 `{ "settlement": Settlement }`（`kind: "checkout"`）。判断顺序：404 → 409 `number_retired` → 409 `order_voided` → 409 `order_closed` → 422。失败：422（`checkOut`：`invalid_date`、`before_check_in`、`after_today`、`in_pause`（另带 `args: { startsOn, returnsOn }`），消息如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`）；409 `order_closed`（含同一单重复确认，已有结算不变）。
 
 ### 3.6 `GET /api/v1/orders/{id}/settlement` 结算明细
 
@@ -154,19 +188,58 @@
 
 `renewOn` 可省略，缺省为今天；参数错误的写法同出园预览（参数名 `renewOn`，消息为 `续寄日不是有效的日期。` / `续寄日早于原单进园日 {checkIn}，请重新选择。` / `续寄日晚于今天 {today}，请重新选择。` / `续寄预览条件不合要求：{参数名}{为空|重复|不认识}。`）。
 
-200 `{ "settlement": Settlement, "newOrderDefaults": { "nursery", "orderedOn", "checkIn", "pots": [...] } }`。
+判断顺序与 `in_pause` 同出园预览（消息把“出园日”换成“续寄日”、“登记出园”换成“办理续寄”）。
+
+200 `{ "settlement": Settlement, "newOrderDefaults": { "nursery", "orderedOn", "checkIn", "pots": [...], "numberRule": { "nursery", "year" } } }`。`numberRule` 为新单号的给号规则（苗圃、年份取续寄日），确认前不给出具体单号。
 
 ### 3.8 `POST /api/v1/orders/{id}/renewal` 确认续寄
 
-请求 `{ "renewOn", "newOrderId", "newPickupDate" }`。一个事务内：锁住原单 → 校验全部字段（全部列出）→ 原单按 `renewOn` 结算（`kind: "renewal"`）并写出园日 → 插入新单（下单日期、进园日 = `renewOn`，苗圃、盆同原单，续自原单）。任一步失败整体回滚。201 `{ "settlement": Settlement, "newOrder": { "id" } }`。
+请求 `{ "renewOn", "newPickupDate" }`；新单号由系统给出，请求体带了 `newOrderId` 键（不论取值）即 422 `not_allowed`。一个事务内：锁住原单 → 校验全部字段（全部列出）→ 给号（`JY` + 续寄日年份两位 + 原单苗圃代码 + 该苗圃该年下一个流水，跳过已占用与已停用的号）→ 原单按 `renewOn` 结算（`kind: "renewal"`）并写出园日 → 插入新单（下单日期、进园日 = `renewOn`，苗圃、盆同原单，续自原单，`idSource: "system"`）。任一步失败整体回滚。201 `{ "settlement": Settlement, "newOrder": { "id" } }`。
 
-失败：422，`fields` 中：`renewOn`（`invalid_date`、`before_check_in`、`after_today`）、`newOrderId`（`required` `请填写新寄养单号。`、`exists` `寄养单 {newOrderId} 已存在，请换一个单号。`；并发插入撞号时同样返回 `exists`）、`newPickupDate`（`invalid_date`、`not_after_renew_on` `新约定取回日必须晚于续寄日 {renewOn}。`）；409 `order_closed`。
+判断顺序：404 → 409 `number_retired` → 409 `order_voided` → 409 `order_closed` → 422（全部列出）→ 409 `serial_exhausted`（原单不结算、不结束）。422 的 `fields` 中：`renewOn`（`invalid_date`、`before_check_in`、`after_today`、`in_pause`）、`newOrderId`（`not_allowed` `新寄养单号由系统给出，不能填写。`）、`newPickupDate`（`invalid_date`、`not_after_renew_on` `新约定取回日必须晚于续寄日 {renewOn}。`）。
 
 ### 3.9 `POST /api/v1/orders/{id}/transfer` 转待处置
 
-请求体内容忽略（仍须 `application/json`）。判断顺序：未登录 401 → 单号不存在 404 → 当前账号不是主管 403 `forbidden`（“只有主管可以转待处置。”）→ 单子不是代管 409 `not_in_custody`（“只有代管的单子可以转待处置。”）→ 事务内锁住原单按当天重新计算条件 → 不满足 409 `transfer_conditions_unmet`，错误体另带 `"transfer": { "allMet": false, "items": [TransferItem] }`，单子保持代管 → 满足时记下转入日期（今天）与操作人，200 `{ "order": { "id", "status": StatusView, "transferInfo": { "on", "byName" } } }`。
+请求体内容忽略（仍须 `application/json`）。判断顺序：未登录 401 → 415 → 单号不存在（也不是曾用单号）404 → 当前账号不是主管 403 `forbidden`（“只有主管可以转待处置。”）→ 409 `number_retired` → 409 `order_voided` → 单子不是代管 409 `not_in_custody`（“只有代管的单子可以转待处置。”）→ 事务内锁住原单按当天重新计算条件 → 不满足 409 `transfer_conditions_unmet`，错误体另带 `"transfer": { "allMet": false, "items": [TransferItem] }`，单子保持代管 → 满足时记下转入日期（今天）与操作人，200 `{ "order": { "id", "status": StatusView, "transferInfo": { "on", "byName" } } }`。
 
-条件（按今天判断，三条都满足才可转）：今天 − 约定取回日 ≥ 38（第 31 个代管养护日起）；约定取回日当天及以后的通知 ≥ 2 次；最早与最晚一次有效通知相差 ≥ 5 天。
+条件（按今天判断，三条都满足才可转）：今天不早于最早可转日期（从约定取回日次日起数、跳过有效暂停的日子，第 38 个日子，即第 31 个代管养护日；没有暂停时为约定取回日 + 38）；约定取回日当天及以后的通知 ≥ 2 次；最早与最晚一次有效通知相差 ≥ 5 天（按日期相减，不受暂停影响）。
+
+### 3.10 参展暂停
+
+都要求登录、`Content-Type: application/json`，没有查询参数（带任何查询参数即 400 `invalid_query`）；登记人、修改人、撤销人取当前账号；“今天”取业务时钟；事务内先锁单子再判断。
+
+| 方法与路径 | 请求体 | 判断顺序 | 成功 |
+| --- | --- | --- | --- |
+| `POST /api/v1/orders/{id}/pauses` | `{ "startsOn", "returnsOn" }` | 404 → `number_retired` → `order_voided` → 409 `pause_not_allowed`（待处置、已结束，带 `status`）→ 422 | 201 `{ "pause": Pause }` |
+| `PATCH /api/v1/orders/{id}/pauses/{seq}` | `{ "returnsOn" }`（其他字段忽略，开始日不能改） | 404 → `number_retired` → 404 `pause_not_found`（`seq` 不是正整数也如此）→ `order_voided` → `order_closed` → 409 `pause_revoked` → 409 `pause_locked` → 422 | 200 `{ "pause": Pause }`，记修改人与修改日期 |
+| `POST /api/v1/orders/{id}/pauses/{seq}/revoke` | 忽略 | 同上（没有 422） | 200 `{ "pause": Pause }`（`state: "revoked"`） |
+
+登记的 422 `fields`（几项同时不合要求时全部列出，按此顺序；字段错误另带 `args`，`message` 中日期为 `YYYY-MM-DD`）：
+
+| `name` | `code` | 条件 | `args` |
+| --- | --- | --- | --- |
+| `startsOn` | `invalid_date` | 开始日不是有效日期 | — |
+| `returnsOn` | `invalid_date` | 回园日不是有效日期 | — |
+| `startsOn` | `before_check_in` | 开始日早于进园日 | `{ checkIn }` |
+| `returnsOn` | `before_start` | 回园日早于开始日 | — |
+| `returnsOn` | `too_long` | 首尾共超过 14 天 | `{ days }` |
+| `startsOn` | `overlap` | 与某次有效暂停有任一天重叠（每次重叠各一条） | `{ startsOn, returnsOn }`（已登记的那次） |
+| `startsOn` | `year_limit` | 本单开始日同一年份的有效暂停已有 2 次 | `{ year }` |
+| `startsOn` | `status_regress` | 只在前 6 项都没有问题时才查：加上这次暂停后，代管中的单子会退回待取（状态不能退回） | `{ from: "custody", to: "awaiting_pickup", custodyStart }`；或 `{ from: "pending_disposal", to: "custody", earliestOn, transferredOn }` |
+
+修改回园日的 422（`name` 都是 `returnsOn`）：`invalid_date`、`before_start`、`too_long`、`overlap`，前几项都没有问题时再查 `status_regress`。
+
+`PUT`、`DELETE` `…/pauses/{seq}` 返回 405。
+
+### 3.11 `POST /api/v1/orders/{id}/void` 作废（只有主管）
+
+请求 `{ "reason" }`。判断顺序：415 → 404 → 409 `number_retired` → 409 `order_voided` → 409 `void_not_allowed`（先 `renewed` 后 `closed`）→ 403 `forbidden`（“只有主管可以作废单子。”）→ 422（`reason`：`required` “请填写作废原因。”、`too_long` “作废原因最多 200 字，现在 {n} 字。”；去掉首尾空白后按字符计）。成功 200 `{ "order": { "id", "status": StatusView, "voidInfo": { "on", "byName", "reason" } } }`。作废原因不写进日志。作废不可恢复，没有恢复的接口。
+
+### 3.12 `POST /api/v1/orders/{id}/move` 转苗圃
+
+请求 `{ "toNursery" }`。判断顺序：404 → 409 `number_retired` → 409 `order_voided` → 409 `move_not_allowed`（待处置、已结束，带 `status`）→ 422（`toNursery`：`required` “请选择转入苗圃。”、`same_nursery` “转入苗圃不能是当前苗圃。”、`not_allowed` “只能选择系统中已有的苗圃。”）→ 409 `serial_exhausted`（单子不变）。成功 200 `{ "order": { "id", "nursery", "formerId" } }`：系统给号的单子在转入苗圃换号（年份取这张单的下单日期，接着转入苗圃该年的流水），`formerId` 为原单号（停用、不再使用）；上线前的旧单不换号，`formerId: null`。进园日、约定取回日、盆栽、通知、暂停、计费都延续。
+
+没有修改单号的接口：`PATCH`、`PUT`、`DELETE /api/v1/orders/{id}` 返回 405。
 
 ## 4. `Settlement` 结算对象
 
@@ -190,7 +263,9 @@
 ```
 
 - 养护日：进园日次日到出园日（含）；同日进出为 0 个。不足 3 个时补足到 3 个（`minimum_fill`，不带日期，不加价）。
-- `type`：`normal`、`custody_surcharge`（约定取回日后第 8 天起，×2）、`disposal_surcharge`（转入待处置当天起，×2）、`minimum_fill`。盆径 ≥ 40 厘米倍率 1.5。
+- `type`：`normal`、`custody_surcharge`（代管开始日起，×2）、`disposal_surcharge`（转入待处置当天起，×2）、`minimum_fill`、`pause`（有效暂停的日子，金额 0，不计养护日、不加价）。盆径 ≥ 40 厘米倍率 1.5。
+- 可选字段，只在进园日（不含）到出园日（含）之间有暂停日时出现：顶层 `pauseDays`（暂停日数）、`pots[].pause = { "days" }`、`ranges[]` 中 `type: "pause"` 的段、`daily[]` 中 `type: "pause"` 的行（各盆金额 `"0.00"`）。没有暂停日时不带这些字段，读的一方按 0 处理；上线前保存的结算同样没有这些字段。
+- `careDays` 为扣除暂停日后的养护日；保底按扣除后的养护日判断。
 - 逐盆金额按精确值（至少两位小数）不取整；`total` 为逐盆相加后四舍五入到角（0.05 元进一角），一位小数。
 
 ## 5. 页面路由（全部 GET，返回不含数据的 HTML 骨架）
@@ -200,6 +275,7 @@
 | `/login` | 登录；`?reason=required` 显示“请先登录。登录后才能查看寄养单。”；登录成功后跳到 `safeNext(next)` | 正常显示。已登录时 302 到 `safeNext(next)`（只接受第 1 个字符为 `/`、第 2 个字符不是 `/` 或 `\`、不含控制字符的站内地址，其余去 `/orders`） |
 | `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
 | `/orders`、`/orders/{id}`、`/orders/{id}/checkout`、`/orders/{id}/settlement`、`/orders/{id}/renew`、`/orders/{id}/transfer` | 列表、详情、登记出园、结算、续寄、转待处置确认 | 302 到 `/login?reason=required&next=…` |
+| `/orders/{id}/pauses/new`、`/orders/{id}/pauses/{seq}/edit`、`/orders/{id}/pauses/{seq}/revoke`、`/orders/{id}/void`、`/orders/{id}/move` | 登记参展暂停、修改回园日、撤销确认、作废、转苗圃 | 同上 |
 | `/assets/*` | CSS、JS、图标（不含数据，不要求登录） | — |
 | `/healthz` | 200 `{"status":"ok"}`（能执行 `SELECT 1`），否则 503 `{"status":"unavailable"}` | — |
 
@@ -211,7 +287,8 @@
 | --- | --- | --- |
 | `POST /api/test/accounts` | `{ "login", "name", "role", "password" }` | 新建 201 / 更新 200 `{ "account": Account }`；`login` 必须以 `test-` 开头，否则 422；不改连续输错次数与锁定 |
 | `DELETE /api/test/accounts/{login}` | — | 204；只删 `test-e2e-` 开头的账号，其他 422 |
-| `POST /api/test/orders` | 与现有登记相同的字段 | 201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$` |
-| `DELETE /api/test/nurseries/{code}` | — | 200 `{ "deletedOrders": n }`；`code` 必须是测试苗圃 |
+| `POST /api/test/orders` | 与运维登记相同的字段；可带 `id` | 不带 `id`：与运维登记同一个给号规则，系统给号（`idSource: "system"`），流水编满 409 `serial_exhausted`；带 `id`：按给定单号建“本次上线前已有的单子”（`idSource: "legacy"`）。201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$` |
+| `PUT /api/test/serials/{nursery}/{year}` | `{ "last" }` | 把该测试苗圃该年已用到的流水设为 `last`（0～9999 的整数）；`year` 为 1～9999 的整数、`nursery` 须是测试苗圃，否则 422。200 `{ "nursery", "year", "last" }` |
+| `DELETE /api/test/nurseries/{code}` | — | 一个事务内删该测试苗圃的单子及沿续寄关系续出去的单子（可能已转到别的测试苗圃），并清该苗圃的流水；200 `{ "deletedOrders": n }`。要删的单子中有非测试苗圃的单子时整个不删，409 `cleanup_blocked`（带 `blockedCount`）。`code` 必须是测试苗圃 |
 
 测试时钟：`X-Test-Now`（业务时钟：“今天”与业务记录时刻；可只写 `YYYY-MM-DD`）与 `X-Test-Auth-Now`（登录时钟：锁定与会话空闲；带时区的 ISO 8601 时刻），互不影响，不跨请求保存；取值不合格式时 400 `invalid_test_clock`，不回显取值。

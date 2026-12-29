@@ -1,6 +1,6 @@
 {
   "name": "plant-boarding",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "苗圃盆栽寄养：寄养单、出园结算、逾期代管与续寄的网页服务",

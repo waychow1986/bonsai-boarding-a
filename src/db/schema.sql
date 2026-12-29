@@ -63,3 +63,80 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at timestamptz NOT NULL,
   last_seen_at timestamptz NOT NULL
 );
+
+-- ---------- 参展暂停、正式寄养单号、作废与转苗圃（002 编码计划第 3 节）。只加不删，可重复执行。 ----------
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS id_source text NOT NULL DEFAULT 'legacy';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS voided_on date NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS voided_by_login text NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS voided_by_name text NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS void_reason text NULL;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_id_source_check') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_id_source_check CHECK (id_source IN ('legacy', 'system'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_void_reason_check') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_void_reason_check CHECK (void_reason IS NULL OR char_length(void_reason) BETWEEN 1 AND 200);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_void_complete') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_void_complete CHECK ((voided_on IS NULL) = (void_reason IS NULL));
+  END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS order_pauses (
+  order_id text NOT NULL REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  seq integer NOT NULL,
+  starts_on date NOT NULL,
+  returns_on date NOT NULL CHECK (returns_on >= starts_on AND returns_on - starts_on <= 13),
+  registered_on date NOT NULL,
+  registered_at timestamptz NOT NULL,
+  registered_by_login text NOT NULL,
+  registered_by_name text NOT NULL,
+  modified_on date NULL,
+  modified_by_login text NULL,
+  modified_by_name text NULL,
+  revoked_on date NULL,
+  revoked_by_login text NULL,
+  revoked_by_name text NULL,
+  PRIMARY KEY (order_id, seq)
+);
+
+CREATE TABLE IF NOT EXISTS order_moves (
+  order_id text NOT NULL REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  seq integer NOT NULL,
+  moved_on date NOT NULL,
+  moved_at timestamptz NOT NULL,
+  moved_by_login text NOT NULL,
+  moved_by_name text NOT NULL,
+  from_nursery text NOT NULL,
+  to_nursery text NOT NULL CHECK (from_nursery <> to_nursery),
+  former_id text NULL UNIQUE,
+  new_id text NULL CHECK ((former_id IS NULL) = (new_id IS NULL)),
+  PRIMARY KEY (order_id, seq)
+);
+
+CREATE TABLE IF NOT EXISTS order_serials (
+  nursery text NOT NULL,
+  year integer NOT NULL CHECK (year BETWEEN 1 AND 9999),
+  last_serial integer NOT NULL CHECK (last_serial BETWEEN 0 AND 9999),
+  PRIMARY KEY (nursery, year)
+);
+
+-- 转苗圃换号时直接改 orders.id：四个指向 orders(id) 的外键改为 ON UPDATE CASCADE（按表与列找，不依赖约束名；已改过的不再动）。
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN
+    SELECT c.conname, c.conrelid::regclass AS tbl, a.attname AS col, c.confdeltype
+    FROM pg_constraint c
+    JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+    WHERE c.contype = 'f' AND c.confrelid = 'orders'::regclass AND c.confupdtype <> 'c'
+      AND c.conrelid IN ('order_pots'::regclass, 'pickup_notices'::regclass, 'settlements'::regclass, 'orders'::regclass)
+  LOOP
+    EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', r.tbl, r.conname);
+    EXECUTE format('ALTER TABLE %s ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES orders(id) ON UPDATE CASCADE%s',
+      r.tbl, r.conname, r.col, CASE WHEN r.confdeltype = 'c' THEN ' ON DELETE CASCADE' ELSE '' END);
+  END LOOP;
+END $$;

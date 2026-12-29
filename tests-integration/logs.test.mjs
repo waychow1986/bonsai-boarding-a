@@ -28,3 +28,20 @@ test('AC-115：登录成功、失败、锁定后日志中没有密码、Cookie�
   assert.ok(srv.logs.some((l) => JSON.parse(l).event === 'auth.login'));
   assert.ok(srv.logs.some((l) => JSON.parse(l).route === '/api/v1/orders'));
 });
+
+test('AC-115：作废后日志中不出现作废原因、单号', async () => {
+  await hook(srv, 'POST', '/api/test/accounts', { login: 'test-it-logboss', name: '日志主管', role: 'supervisor', password: PASSWORD });
+  const r = await hook(srv, 'POST', '/api/test/orders', { nursery: 'TLOG1', orderedOn: '2027-05-01', checkIn: '2027-05-02', pickupDate: '2027-06-01', pots: [{ diameterCm: 25, dailyPrice: '4.00' }] });
+  const id = r.body.order.id;
+  const c = client(srv);
+  await c.login('test-it-logboss', PASSWORD);
+  const reason = '客户隐私原因-ZFYY7731';
+  c.today = '2027-05-20';
+  assert.equal((await c.post(`/api/v1/orders/${id}/void`, { reason: '' })).status, 422);
+  assert.equal((await c.post(`/api/v1/orders/${id}/void`, { reason })).status, 200);
+  assert.equal((await c.post(`/api/v1/orders/${id}/void`, { reason })).status, 409);
+  const all = srv.logs.join('');
+  assert.ok(!all.includes('ZFYY7731'), '日志中出现了作废原因');
+  assert.ok(!all.includes(id), '日志中出现了单号');
+  assert.ok(srv.logs.some((l) => JSON.parse(l).route === '/api/v1/orders/:id/void'));
+});

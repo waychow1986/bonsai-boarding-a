@@ -68,3 +68,18 @@ test('AC-110：27 条分两页', () => {
   const empty = paginate([], 1);
   assert.deepEqual([empty.totalPages, empty.from, empty.to, empty.total], [1, 0, 0, 0]);
 });
+
+test('AC-110：作废的排在已结束之后，作废之间按作废日期从近到远', () => {
+  const rows = [
+    { id: 'V1', pickupDate: '2027-02-19', status: { code: 'voided', voidedOn: '2027-01-20' } },
+    { id: 'C1', pickupDate: '2027-03-10', checkOut: '2027-03-10', status: { code: 'closed' } },
+    { id: 'V2', pickupDate: '2027-07-31', status: { code: 'voided', voidedOn: '2027-07-02' } },
+    { id: 'B1', pickupDate: '2027-07-20', status: { code: 'boarding' } },
+  ];
+  assert.deepEqual(sortOrders(rows).map((r) => r.id), ['B1', 'C1', 'V2', 'V1']);
+});
+
+test('AC-114：status=voided 合法；其他取值 400 not_allowed', () => {
+  assert.equal(parseListQuery(q('status=voided'), []).value.status, 'voided');
+  assert.deepEqual(parseListQuery(q('status=void'), []).params, [{ name: 'status', reason: 'not_allowed' }]);
+});

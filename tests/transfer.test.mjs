@@ -58,3 +58,11 @@ test('不是代管的单子不计算条件', () => {
   assert.equal(transferConditions({ ...order, transferredOn: '2027-07-09' }, [], '2027-07-10'), null);
   assert.equal(transferConditions({ ...order, checkOut: '2027-07-01' }, [], '2027-07-10'), null);
 });
+
+test('AC-07：暂停 6/3–6/5 后 7/11 不满足、最早 7/12；7/12 满足；没有暂停仍为 7/9', () => {
+  const paused = { ...order, pauses: [{ startsOn: '2027-06-03', returnsOn: '2027-06-05' }] };
+  const r = transferConditions(paused, ['2027-06-01', '2027-06-06'], '2027-07-11');
+  assert.deepEqual(byKey(r).custody_days, { key: 'custody_days', result: 'unmet', custodyDay: 30, earliestOn: '2027-07-12' });
+  assert.equal(transferConditions(paused, ['2027-06-01', '2027-06-06'], '2027-07-12').allMet, true);
+  assert.equal(byKey(transferConditions(order, ['2027-06-01', '2027-06-06'], '2027-07-08')).custody_days.earliestOn, '2027-07-09');
+});

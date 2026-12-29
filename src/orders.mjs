@@ -7,7 +7,15 @@ export function createStore() {
 }
 
 function check(input) {
-  for (const field of ['id', 'nursery', 'orderedOn', 'checkIn', 'pickupDate']) {
+  if (!input.id) {
+    throw new Error('缺少 id');
+  }
+  validateOrderFields(input);
+}
+
+/** 除单号外的字段校验（系统给号的登记用；消息与原登记相同）。 */
+export function validateOrderFields(input) {
+  for (const field of ['nursery', 'orderedOn', 'checkIn', 'pickupDate']) {
     if (!input[field]) {
       throw new Error(`缺少 ${field}`);
     }

@@ -15,7 +15,8 @@ test.beforeAll(async () => {
 test.afterAll(async () => { await cleanup([N], [front, boss]); });
 
 const potRow = (page, n) => page.getByRole('table', { name: '逐盆明细' }).locator('tbody tr').nth(n - 1);
-const rangeRows = (page) => page.getByRole('table', { name: '养护日与加价日' }).locator('tbody tr');
+// 002 LF-012：分段表名改为“养护日、加价日与参展暂停”（只改定位，断言不变）
+const rangeRows = (page) => page.getByRole('table', { name: '养护日、加价日与参展暂停' }).locator('tbody tr');
 
 test('AC1：出园预览、确认后结算页显示逐盆不取整金额与只取整一次的合计', async ({ browser }) => {
   const id = await createOrder(N, nextId(), { checkIn: '2027-03-03', pickupDate: '2027-03-10', pots: [['40', '6.35'], ['25', '3.15']] });

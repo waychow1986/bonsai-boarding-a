@@ -119,3 +119,46 @@ test('单价小数超过两位时也按精确值计算', () => {
   assert.equal(s.pots[0].amount, '3.015');
   assert.equal(s.total, '3.0');
 });
+
+const ab = [['40', '6.35'], ['25', '3.15']];
+const withPause = (o, startsOn, returnsOn) => ({ ...o, pauses: [{ startsOn, returnsOn }] });
+
+test('AC-08、AC-11：暂停的天不计养护日，合计 50.7；分段与每日明细标出暂停', () => {
+  const s = settle(withPause(order('2027-03-03', '2027-03-10', ab), '2027-03-05', '2027-03-07'), '2027-03-10');
+  assert.equal(s.careDays, 4);
+  assert.equal(s.pauseDays, 3);
+  assert.equal(s.pots[0].amount, '38.10');
+  assert.equal(s.pots[1].amount, '12.60');
+  assert.deepEqual(s.pots[0].pause, { days: 3 });
+  assert.equal(s.total, '50.7');
+  assert.deepEqual(s.ranges.map((r) => [r.from, r.to, r.type]), [
+    ['2027-03-04', '2027-03-04', 'normal'], ['2027-03-05', '2027-03-07', 'pause'], ['2027-03-08', '2027-03-10', 'normal'],
+  ]);
+  assert.deepEqual(s.daily.filter((d) => d.type === 'pause').map((d) => [d.date, d.amounts]), [
+    ['2027-03-05', ['0.00', '0.00']], ['2027-03-06', ['0.00', '0.00']], ['2027-03-07', ['0.00', '0.00']],
+  ]);
+});
+
+test('AC-09：扣除暂停后 2 个养护日，保底补 1 个，38.025 记 38.0', () => {
+  const s = settle(withPause(order('2027-03-03', '2027-03-08', ab), '2027-03-04', '2027-03-06'), '2027-03-08');
+  assert.deepEqual([s.careDays, s.minimumFillDays, s.pauseDays], [2, 1, 3]);
+  assert.equal(s.potsSum, '38.025');
+  assert.equal(s.total, '38.0');
+});
+
+test('AC-10：代管加价按顺延后的代管开始日，暂停既不计费也不加价，132.3', () => {
+  const s = settle(withPause(order('2027-05-01', '2027-06-01', [['25', '3.15']]), '2027-06-03', '2027-06-05'), '2027-06-13');
+  assert.deepEqual([s.careDays, s.surchargeDays, s.pauseDays], [40, 2, 3]);
+  assert.deepEqual(s.pots[0].normal.days, 38);
+  assert.deepEqual(s.pots[0].custodySurcharge, { days: 2, unitPrice: '6.30' });
+  assert.equal(s.total, '132.3');
+});
+
+test('D-17：暂停全部落在 (进园日, 出园日] 之外时不带暂停字段，与没有暂停逐字相同', () => {
+  const base = order('2027-03-03', '2027-03-10', ab);
+  const plain = settle(base, '2027-03-10');
+  assert.deepEqual(settle(withPause(base, '2027-03-11', '2027-03-12'), '2027-03-10'), plain);
+  assert.deepEqual(settle(withPause(base, '2027-03-01', '2027-03-03'), '2027-03-10'), plain);
+  assert.equal('pauseDays' in plain, false);
+  assert.equal('pause' in plain.pots[0], false);
+});

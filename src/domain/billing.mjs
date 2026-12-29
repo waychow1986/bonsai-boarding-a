@@ -1,13 +1,17 @@
-// 计费（规格 FR-064、FR-065；计划 4.2、5.4）。预览与确认共用这一个函数。
+// 计费（规格 FR-064、FR-065、FR-014～FR-017、FR-019；计划 4.3、5.4）。预览与确认共用这一个函数。
+// 有效暂停（order.pauses）的日子不计养护日、不计费、不加价；保底按扣除后的养护日判断。
+// 只在 (checkIn, checkOut] 内有暂停日时才带暂停字段，没有暂停日时输出与上线前逐字相同（D-17）。
 
 import { addDays, diffDays } from './dates.mjs';
 import { parseDecimal, rescale, formatAmount, roundToJiao, formatDecimal, decimalAtLeast } from './decimal.mjs';
-import { CUSTODY_START_OFFSET } from './status.mjs';
+import { custodyStart as custodyStartOf } from './status.mjs';
+import { isPauseDay } from './pause-days.mjs';
 
 export const MINIMUM_CARE_DAYS = 3;
 export const LARGE_POT_CM = 40;
 
-function dayType(order, date, custodyStart) {
+function dayType(order, date, custodyStart, pauses) {
+  if (isPauseDay(date, pauses)) return 'pause';
   if (order.transferredOn && date >= order.transferredOn) return 'disposal_surcharge';
   if (date >= custodyStart) return 'custody_surcharge';
   return 'normal';
@@ -18,8 +22,16 @@ function dayType(order, date, custodyStart) {
  * 金额以“半个 10^−S 元”为整数单位累加，全程不取整；只有合计四舍五入到角。
  */
 export function settle(order, checkOut, kind = 'preview') {
-  const careDays = Math.max(0, diffDays(checkOut, order.checkIn));
-  const custodyStart = addDays(order.pickupDate, CUSTODY_START_OFFSET);
+  const pauses = order.pauses ?? [];
+  const spanDays = Math.max(0, diffDays(checkOut, order.checkIn));
+  const custodyStart = custodyStartOf(order, pauses);
+  const types = [];
+  for (let i = 1; i <= spanDays; i += 1) {
+    const date = addDays(order.checkIn, i);
+    types.push([date, dayType(order, date, custodyStart, pauses)]);
+  }
+  const pauseDays = types.filter(([, t]) => t === 'pause').length;
+  const careDays = spanDays - pauseDays;
   const minimumFillDays = Math.max(0, MINIMUM_CARE_DAYS - careDays);
 
   const prices = order.pots.map((pot) => parseDecimal(pot.dailyPrice));
@@ -28,7 +40,7 @@ export function settle(order, checkOut, kind = 'preview') {
     const isLarge = decimalAtLeast(pot.diameterCm, LARGE_POT_CM);
     const p = rescale(prices[i], scale);
     const dayHalf = p * (isLarge ? 3n : 2n); // 当天单价（半单位）
-    return { pot, isLarge, dayHalf, surHalf: dayHalf * 2n, total: 0n, counts: { normal: 0, custody_surcharge: 0, disposal_surcharge: 0, minimum_fill: 0 } };
+    return { pot, isLarge, dayHalf, surHalf: dayHalf * 2n, total: 0n, counts: { normal: 0, custody_surcharge: 0, disposal_surcharge: 0, minimum_fill: 0, pause: 0 } };
   });
 
   const daily = [];
@@ -38,7 +50,7 @@ export function settle(order, checkOut, kind = 'preview') {
     const surcharge = type === 'custody_surcharge' || type === 'disposal_surcharge';
     if (surcharge) surchargeDays += 1;
     const amounts = pots.map((p) => {
-      const half = surcharge ? p.surHalf : p.dayHalf;
+      const half = type === 'pause' ? 0n : surcharge ? p.surHalf : p.dayHalf;
       p.total += half;
       p.counts[type] += 1;
       return formatAmount(half, scale);
@@ -53,15 +65,12 @@ export function settle(order, checkOut, kind = 'preview') {
     }
   };
 
-  for (let i = 1; i <= careDays; i += 1) {
-    const date = addDays(order.checkIn, i);
-    push(date, null, dayType(order, date, custodyStart));
-  }
+  for (const [date, type] of types) push(date, null, type);
   for (let i = 1; i <= minimumFillDays; i += 1) push(null, i, 'minimum_fill');
   if (minimumFillDays > 0) ranges.push({ from: null, to: null, days: minimumFillDays, type: 'minimum_fill' });
 
   const sum = pots.reduce((acc, p) => acc + p.total, 0n);
-  return {
+  const settlement = {
     orderId: order.id,
     kind,
     checkIn: order.checkIn,
@@ -81,10 +90,13 @@ export function settle(order, checkOut, kind = 'preview') {
       disposalSurcharge: { days: p.counts.disposal_surcharge, unitPrice: formatAmount(p.surHalf, scale) },
       minimumFill: { days: p.counts.minimum_fill, unitPrice: formatAmount(p.dayHalf, scale) },
       amount: formatAmount(p.total, scale),
+      ...(pauseDays > 0 ? { pause: { days: p.counts.pause } } : {}),
     })),
     potsSum: formatAmount(sum, scale),
     total: roundToJiao(sum, scale),
     ranges,
     daily,
   };
+  if (pauseDays > 0) settlement.pauseDays = pauseDays;
+  return settlement;
 }

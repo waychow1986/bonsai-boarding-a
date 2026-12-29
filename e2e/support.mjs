@@ -44,6 +44,23 @@ export async function createOrder(nursery, id, { orderedOn, checkIn, pickupDate,
   return id;
 }
 
+/** 在测试苗圃中建一张系统给号的单（不带 id，与运维登记同一给号规则），返回系统给出的单号（002 计划 7.2）。 */
+export async function createSystemOrder(nursery, { orderedOn, checkIn, pickupDate, pots = [['25', '4.00']] }) {
+  const r = await hook('POST', '/api/test/orders', {
+    nursery, orderedOn: orderedOn ?? checkIn, checkIn, pickupDate,
+    pots: pots.map(([diameterCm, dailyPrice]) => ({ diameterCm, dailyPrice })),
+  });
+  expect(r.status, `建系统给号的测试寄养单：${JSON.stringify(r.body)}`).toBe(201);
+  return r.body.order.id;
+}
+
+/** 把测试苗圃某一年已用到的流水设为 last（造“流水已编到 n”）。 */
+export async function setSerial(nursery, year, last) {
+  const r = await hook('PUT', `/api/test/serials/${nursery}/${year}`, { last });
+  expect(r.status, '设流水').toBe(200);
+}
+
+/** 清理：按给定顺序清苗圃（转过苗圃时先清原苗圃，再清转入苗圃），再删账号。 */
 export async function cleanup(nurseries, accounts) {
   for (const n of nurseries) await hook('DELETE', `/api/test/nurseries/${n}`);
   for (const a of accounts) await hook('DELETE', `/api/test/accounts/${encodeURIComponent(a.login)}`);

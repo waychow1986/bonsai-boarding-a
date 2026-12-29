@@ -25,7 +25,9 @@ async function render(notice = null) {
   if (order.status.code !== 'custody') {
     card.append(h('h1', {}, `${order.id} 不能转为待处置`),
       ...(notice ? [h('div', { class: 'alert err', role: 'alert' }, notice)] : []),
-      h('p', {}, '当前状态 ', badge(order.status), '。只有代管的单子可以转待处置。'),
+      order.status.code === 'voided'
+        ? h('p', {}, '当前状态 ', badge(order.status), '。单子已作废，不能转待处置。')
+        : h('p', {}, '当前状态 ', badge(order.status), '。只有代管的单子可以转待处置。'),
       h('div', { class: 'actions' }, h('a', { class: 'btn', href: base }, '返回单子详情')));
     return;
   }

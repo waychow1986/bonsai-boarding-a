@@ -4,8 +4,8 @@ import { h } from './dom.mjs';
 import { monthDay } from './format.mjs';
 import { get } from './api.mjs';
 
-const BADGE = { boarding: 'st-zy', awaiting_pickup: 'st-dq', custody: 'st-dg', pending_disposal: 'st-dc', closed: 'st-js' };
-export const STATUS_NAMES = { boarding: '在养', awaiting_pickup: '待取', custody: '代管', pending_disposal: '待处置', closed: '已结束' };
+const BADGE = { boarding: 'st-zy', awaiting_pickup: 'st-dq', custody: 'st-dg', pending_disposal: 'st-dc', closed: 'st-js', voided: 'st-zf' };
+export const STATUS_NAMES = { boarding: '在养', awaiting_pickup: '待取', custody: '代管', pending_disposal: '待处置', closed: '已结束', voided: '已作废' };
 
 export function badge(status) {
   return h('span', { class: `st ${BADGE[status.code]}` }, status.label ?? STATUS_NAMES[status.code]);
@@ -36,10 +36,12 @@ export function progressText(status) {
     case 'boarding':
       return `还有 ${status.daysToPickup} 天到约定取回日`;
     case 'awaiting_pickup': {
+      // 代管开始日被参展暂停顺延时，postponedDays 为顺延的天数（计划 4.2）
       const k = status.overdueDays;
+      const left = 8 - k + (status.postponedDays ?? 0);
       if (k === 0) return '今天是约定取回日';
-      if (k === 7) return '过约定取回日第 7 天，明天转代管';
-      return `过约定取回日第 ${k} 天，${8 - k} 天后转代管`;
+      if (left === 1) return `过约定取回日第 ${k} 天，明天转代管`;
+      return `过约定取回日第 ${k} 天，${left} 天后转代管`;
     }
     case 'custody':
       return `代管第 ${status.custodyDay} 个养护日`;
@@ -47,6 +49,8 @@ export function progressText(status) {
       return `${monthDay(status.transferredOn)} 转入待处置`;
     case 'closed':
       return `${monthDay(status.checkOut)} 出园结算`;
+    case 'voided':
+      return `${monthDay(status.voidedOn)} 作废`;
     default:
       return '';
   }
@@ -58,12 +62,13 @@ export function progressNodes(status) {
   return [text];
 }
 
-const STATE_CLASS = { passed: 'done', current: 'cur', future: '', skipped: 'skip' };
+const STATE_CLASS = { passed: 'done', current: 'cur', future: '', skipped: 'skip', inactive: '' };
 
 export function timelineList(timeline) {
   return h('ol', { class: 'flow', 'aria-label': '状态进度' },
     timeline.map((step) => h('li', { class: `stp ${STATE_CLASS[step.state]}`, 'aria-current': step.state === 'current' ? 'step' : null },
       STATUS_NAMES[step.status],
       step.since ? [h('br'), h('span', { class: 'small' }, step.since)] : null,
+      step.postponedDays ? h('span', { class: 'small postponed' }, `（因参展暂停顺延 ${step.postponedDays} 天）`) : null,
       step.state === 'skipped' ? [h('br'), h('span', { class: 'small' }, '未经过')] : null)));
 }
