@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码更新了系统现状：技术层补上客户姓名与电话两列及约束、列表的电话／每页条数／排序参数、主管导出接口与 ExportRow、脱敏公用函数、补录脚本、两个新增测试造数入口与相关页面控件，产品层补上导出权限、列表与详情的客户显示、列表与导出规则、客户资料规则；被改动文件的行号出处已按分支重新对齐，未改其他文件。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
