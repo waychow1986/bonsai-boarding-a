@@ -56,18 +56,17 @@
     U.main(html); bind(); return;
   }
 
-  html += '<div class="card"><div class="legend"><span><i style="background:#c4ccc8"></i>断号行（不计入合计）</span><span><i style="background:#b42323"></i>作废的号（醒目显示）</span><span>一起结账：同一标识的几张单是一起结的，点标识可以把这一组标亮</span>' +
+  html += '<div class="card"><div class="legend"><span><i style="background:#c4ccc8"></i>断号行（不计入合计）</span><span><i style="background:#b42323"></i>作废的号（醒目显示）</span><span>一起结账：同一标识的几张单是一起结的，点标识可以把这一组标亮</span><span>对账单按单号对账，不显示客户姓名与电话（R4 已定）</span>' +
     '<span>一页列出全部单子，不分页，表头随滚动固定' + tbd('R3', '对账单不分页') + '</span><span class="grow"></span><span>每行应收 = 五项相加；拆开的金额不取整，按实际位数显示' + tbd('R5', '拆分金额至少两位小数，按实际位数显示') + '</span></div>';
-  html += '<div class="table-wrap"><table class="stmt"><thead><tr><th rowspan="2">单号</th><th rowspan="2">结算' + tbd('R9', '列出结算种类：出园 / 续寄') + '</th><th rowspan="2">客户' + tbd('R4', '只显示姓名，不显示电话') + '</th>' +
+  html += '<div class="table-wrap"><table class="stmt"><thead><tr><th rowspan="2">单号</th><th rowspan="2">结算' + tbd('R9', '列出结算种类：出园 / 续寄') + '</th>' +
     '<th class="grp" colspan="5">应收拆开（五项相加 = 应收）</th><th rowspan="2" class="num">参展暂停<br>扣掉</th><th rowspan="2" class="num">应收（元）</th><th rowspan="2">一起结账' + tbd('R6', '标识写法') + '</th><th rowspan="2"></th></tr>' +
     '<tr><th class="num">普通养护费</th><th class="num">大盆多出来的</th><th class="num">代管和待处置加价</th><th class="num">保底补足</th><th class="num">取整差</th></tr></thead><tbody>';
   s.out.forEach(function (x) {
-    if (x.t === 'seg') { html += '<tr class="seg"><td colspan="12">' + esc(x.label) + (x.legacy ? '' : ' · 本月最小 ' + x.lo + '，最大 ' + x.hi + '；两者之间不在本对账单里的号逐个列为断号') + '</td></tr>'; return; }
+    if (x.t === 'seg') { html += '<tr class="seg"><td colspan="11">' + esc(x.label) + (x.legacy ? '' : ' · 本月最小 ' + x.lo + '，最大 ' + x.hi + '；两者之间不在本对账单里的号逐个列为断号') + '</td></tr>'; return; }
     if (x.t === 'gap') { html += gapRow(x); return; }
     var o = x.o, rr = o.r, g = o.group ? s.gidx[o.group] : null;
     html += '<tr data-g="' + (o.group || '') + '"><td><a href="' + U.link('settlement.html', { id: o.id }) + '">' + esc(o.id) + '</a>' + (o.src === 'legacy' ? '<span class="tag">旧单号</span>' : '') + (o.oldIds ? '<div class="small muted">原单号 ' + o.oldIds.join('、') + '（转苗圃改号）</div>' : '') + '</td>' +
       '<td>' + (o.kind === 'renew' ? '续寄 · ' + P.fmtDate(o.date) + '<div class="small muted">续成 ' + esc(o.renewTo) + '</div>' : '出园 · ' + P.fmtDate(o.date)) + (o.confirmed !== o.date ? '<div class="small" style="color:#a35a00">' + P.fmtDate(o.confirmed) + '补登</div>' : '') + '</td>' +
-      '<td>' + U.custText(o.cust) + '</td>' +
       '<td class="num">' + P.money(rr.normal) + '</td><td class="num' + (rr.big ? '' : ' zero') + '">' + P.money(rr.big) + '</td><td class="num' + (rr.sur ? '' : ' zero') + '">' + P.money(rr.sur) + '</td>' +
       '<td class="num' + (rr.fill ? '' : ' zero') + '">' + (rr.fd ? rr.fd + ' 天 · ' : '') + P.money(rr.fill) + '</td><td class="num' + (rr.diff ? '' : ' zero') + '">' + P.money(rr.diff) + '</td>' +
       '<td class="num' + (rr.pd ? '' : ' zero') + '">' + rr.pd + ' 天</td><td class="num amt">' + P.money1(rr.total) + '</td>' +
@@ -75,11 +74,11 @@
       '<td><a class="small" href="' + U.link('settlement.html', { id: o.id }) + '">结算明细</a></td></tr>';
   });
   var t = s.tot;
-  html += '</tbody><tfoot><tr><td colspan="3">合计（' + s.count + ' 张；断号行不计入）</td><td class="num">' + P.money(t.normal) + '</td><td class="num">' + P.money(t.big) + '</td><td class="num">' + P.money(t.sur) + '</td><td class="num">' + t.fd + ' 天 · ' + P.money(t.fill) + '</td><td class="num">' + P.money(t.diff) + '</td><td class="num">' + t.pd + ' 天</td><td class="num amt" style="font-size:16px">' + P.money1(t.total) + '</td><td colspan="2"></td></tr></tfoot></table></div></div>';
+  html += '</tbody><tfoot><tr><td colspan="2">合计（' + s.count + ' 张；断号行不计入）</td><td class="num">' + P.money(t.normal) + '</td><td class="num">' + P.money(t.big) + '</td><td class="num">' + P.money(t.sur) + '</td><td class="num">' + t.fd + ' 天 · ' + P.money(t.fill) + '</td><td class="num">' + P.money(t.diff) + '</td><td class="num">' + t.pd + ' 天</td><td class="num amt" style="font-size:16px">' + P.money1(t.total) + '</td><td colspan="2"></td></tr></tfoot></table></div></div>';
 
   if (s.groups.length) {
-    html += '<div class="card"><h2>本月一起结账（' + s.groups.length + ' 组）' + tbd('R7', '一组的总额在这里逐组列出，表格每行另写组总额') + '</h2><table><thead><tr><th>一起结账标识</th><th>出园日</th><th>客户</th><th>一起结的单子</th><th class="num">这一组的总额（元）</th></tr></thead><tbody>' +
-      s.groups.map(function (g) { return '<tr data-g="' + g.id + '"><td><a href="javascript:void 0" class="gtag g' + g.idx + '" data-hl="' + g.id + '">' + g.id + '</a></td><td>' + P.fmtDate(g.date) + '</td><td>' + U.custText(g.cust) + '</td><td>' + g.members.map(function (o) { return esc(o.id) + ' <span class="muted">' + P.money1(o.r.total) + '</span>'; }).join('；') + '</td><td class="num amt">' + g.members.map(function (o) { return P.money1(o.r.total); }).join(' + ') + ' = <b>' + P.money1(g.total) + '</b></td></tr>'; }).join('') +
+    html += '<div class="card"><h2>本月一起结账（' + s.groups.length + ' 组）' + tbd('R7', '一组的总额在这里逐组列出，表格每行另写组总额') + '</h2><table><thead><tr><th>一起结账标识</th><th>出园日</th><th>一起结的单子</th><th class="num">这一组的总额（元）</th></tr></thead><tbody>' +
+      s.groups.map(function (g) { return '<tr data-g="' + g.id + '"><td><a href="javascript:void 0" class="gtag g' + g.idx + '" data-hl="' + g.id + '">' + g.id + '</a></td><td>' + P.fmtDate(g.date) + '</td><td>' + g.members.map(function (o) { return esc(o.id) + ' <span class="muted">' + P.money1(o.r.total) + '</span>'; }).join('；') + '</td><td class="num amt">' + g.members.map(function (o) { return P.money1(o.r.total); }).join(' + ') + ' = <b>' + P.money1(g.total) + '</b></td></tr>'; }).join('') +
       '</tbody></table></div>';
   }
   html += '<p class="muted small">查看或导出对账单不改变任何单子的结算；点单号或“结算明细”可以打开这张单确认时保存的结算，金额与这里的应收相同。</p>';
@@ -92,7 +91,7 @@
     else if (x.why === 'open') d = '当前状态：' + esc(i.status) + tbd('R8', '尚未结算的断号行附上当前状态');
     else if (x.why === 'moved') d = '已于 ' + P.fmtDate(i.date) + '转苗圃，改为 <b>' + esc(i.to) + '</b>';
     else d = '这个号没有给任何单子';
-    return '<tr class="gap' + (x.why === 'void' ? ' void' : '') + '"><td>' + (x.why === 'void' ? '⚠ ' : '') + '<s>' + esc(x.id) + '</s></td><td colspan="11"><span class="why">断号 · ' + P.whyText(x) + '</span> · ' + d + '</td></tr>';
+    return '<tr class="gap' + (x.why === 'void' ? ' void' : '') + '"><td>' + (x.why === 'void' ? '⚠ ' : '') + '<s>' + esc(x.id) + '</s></td><td colspan="10"><span class="why">断号 · ' + P.whyText(x) + '</span> · ' + d + '</td></tr>';
   }
   function bind() {
     function go() { location.hash = U.qs({ r: r, n: document.getElementById('selN').value, m: document.getElementById('selM').value }); }
