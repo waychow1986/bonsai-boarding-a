@@ -6,6 +6,7 @@ import { loadTopbar, pageError } from './topbar.mjs';
 import { liveBadge } from './progress.mjs';
 import { settlementCards } from './settlement-view.mjs';
 import { previewErrorMessages } from './messages.mjs';
+import { CHECKOUT_BOUNDARY } from './rules-text.mjs';
 
 const main = document.getElementById('main');
 const id = orderIdFromPath();
@@ -54,7 +55,7 @@ async function render() {
     clear(preview);
     if (r.ok) {
       previewed = value;
-      preview.append(...settlementCards(r.data.settlement, { preview: true }));
+      preview.append(...settlementCards(r.data.settlement, { preview: true }).filter(Boolean));
       confirm.disabled = false;
       return;
     }
@@ -109,6 +110,7 @@ async function render() {
       h('form', { class: 'inline-form', novalidate: true, onsubmit: (e) => { e.preventDefault(); recalc(); } },
         h('label', { for: 'checkout-date' }, '出园日 '), input, h('button', { class: 'btn', type: 'submit' }, '重新计算')),
       err,
+      h('p', { class: 'small boundary', id: 'checkout-boundary' }, CHECKOUT_BOUNDARY),
       h('p', { class: 'muted small', id: 'checkout-help' },
         '出园日默认今天，不能早于进园日，不能晚于今天，也不能落在参展暂停的开始日之后、回园日之前。下面是按这个出园日算出的结算预览，点“确认出园并结算”后才生效，生效后单子变为“已结束”，不能撤销。')),
     preview,

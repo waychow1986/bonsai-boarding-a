@@ -7,7 +7,8 @@ import {
 
 const P = (startsOn, returnsOn, extra = {}) => ({ startsOn, returnsOn, ...extra });
 const codes = (errors) => errors.map((e) => `${e.field}:${e.code}`);
-const order = { checkIn: '2027-05-02', pickupDate: '2027-06-01', checkOut: null, transferredOn: null };
+const order2027 = { checkIn: '2027-05-02', pickupDate: '2027-06-01', checkOut: null, transferredOn: null };
+const order = order2027;
 
 test('暂停日首尾都算；跳过暂停数天', () => {
   const ps = [P('2027-06-03', '2027-06-05')];
@@ -101,15 +102,16 @@ test('AC-12、AC-103：修改回园日 14 天可以、15 天不行、早于开�
 });
 
 test('状态不能退回：给代管单补登过去日期的暂停（6/9–6/11 被拒，6/8、6/12 受理）', () => {
-  const add = (today) => validatePause({ startsOn: '2027-06-03', returnsOn: '2027-06-05', checkIn: order.checkIn, others: [], order, today });
-  assert.deepEqual(add('2027-06-08'), []);
-  for (const today of ['2027-06-09', '2027-06-10', '2027-06-11']) {
+  const order = { ...order2027, checkIn: '2026-05-02', pickupDate: '2026-06-01' }; // 挪到 2026 年，继续证明老口径（003 计划 8.4）
+  const add = (today) => validatePause({ startsOn: '2026-06-03', returnsOn: '2026-06-05', checkIn: order.checkIn, others: [], order, today });
+  assert.deepEqual(add('2026-06-08'), []);
+  for (const today of ['2026-06-09', '2026-06-10', '2026-06-11']) {
     const r = add(today);
     assert.deepEqual(codes(r), ['startsOn:status_regress'], today);
-    assert.deepEqual(r[0].args, { from: 'custody', to: 'awaiting_pickup', custodyStart: '2027-06-12' });
+    assert.deepEqual(r[0].args, { from: 'custody', to: 'awaiting_pickup', custodyStart: '2026-06-12' });
     assert.match(r[0].message, /单子会从“代管”退回“待取”/);
   }
-  assert.deepEqual(add('2027-06-12'), []);
+  assert.deepEqual(add('2026-06-12'), []);
 });
 
 test('状态不能退回只在前几项都没问题时才查', () => {
@@ -129,9 +131,10 @@ test('状态不能退回：代管单推后回园日、仍是代管但 n 变小�
 });
 
 test('状态不能退回：待处置一支（直接构造 before/after，只证明函数判断）', () => {
-  const pending = { ...order, transferredOn: '2027-07-09' };
-  const r = statusRegression({ order: pending, before: [], after: [P('2027-06-03', '2027-06-05')], today: '2027-07-20' });
-  assert.deepEqual(r, { code: 'status_regress', args: { from: 'pending_disposal', to: 'custody', earliestOn: '2027-07-12', transferredOn: '2027-07-09' } });
-  assert.equal(statusRegression({ order: pending, before: [], after: [P('2027-07-15', '2027-07-16')], today: '2027-07-20' }), null);
-  assert.equal(statusRegression({ order: { ...order, transferredOn: '2027-07-15' }, before: [], after: [P('2027-06-03', '2027-06-05')], today: '2027-07-20' }), null);
+  const order = { ...order2027, checkIn: '2026-05-02', pickupDate: '2026-06-01' }; // 挪到 2026 年，继续证明老口径（003 计划 8.4）
+  const pending = { ...order, transferredOn: '2026-07-09' };
+  const r = statusRegression({ order: pending, before: [], after: [P('2026-06-03', '2026-06-05')], today: '2026-07-20' });
+  assert.deepEqual(r, { code: 'status_regress', args: { from: 'pending_disposal', to: 'custody', earliestOn: '2026-07-12', transferredOn: '2026-07-09' } });
+  assert.equal(statusRegression({ order: pending, before: [], after: [P('2026-07-15', '2026-07-16')], today: '2026-07-20' }), null);
+  assert.equal(statusRegression({ order: { ...order, transferredOn: '2026-07-15' }, before: [], after: [P('2026-06-03', '2026-06-05')], today: '2026-07-20' }), null);
 });

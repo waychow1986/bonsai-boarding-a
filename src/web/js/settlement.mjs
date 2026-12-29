@@ -35,7 +35,7 @@ async function render() {
     s.kind === 'renewal' && order.renewedTo
       ? h('div', { class: 'alert info' }, `本单在 ${s.checkOut} 办理续寄，按续寄日结算并结束；续成新单 `, h('a', { href: `/orders/${enc(order.renewedTo)}` }, order.renewedTo), '。')
       : null,
-    ...settlementCards(s, { preview: false }),
+    ...settlementCards(s, { preview: false, basis: s.kind === 'renewal' ? 'renewOn' : 'checkOut' }),
     h('p', { class: 'muted small' }, '结算确认后不能撤销或修改。'),
   ]);
 }

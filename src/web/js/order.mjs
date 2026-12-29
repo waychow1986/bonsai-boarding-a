@@ -1,7 +1,8 @@
 // 单子详情（FR-030～FR-032、FR-040～FR-043、FR-051、FR-053、FR-055、FR-074；002：FR-001、FR-010、FR-045、FR-056；
 // LF-005～LF-010、LF-013；002 原型 LF-006～LF-010）。
 
-import { h, append, clear, enc, orderIdFromPath, takeFlash, setFlash, flashBar } from './dom.mjs';
+import { h, append, clear, enc, orderIdFromPath, takeFlash, setFlash, flashBar, parts } from './dom.mjs';
+import { statusRulesParts, closedRulesParts, custodyChangeParts, potsRulesParts, settlementSummaryParts, shortVer } from './rules-text.mjs';
 import { get, post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { badge, progressNodes, timelineList } from './progress.mjs';
@@ -107,7 +108,19 @@ function potsCard(order) {
       h('tbody', {}, order.pots.map((p) => h('tr', {},
         h('td', {}, `第 ${p.seq} 盆`),
         h('td', { class: 'num' }, `${p.diameterCm} 厘米`, p.isLarge ? [' ', h('span', { class: 'tag big' }, '大盆 ×1.5')] : null),
-        h('td', { class: 'num' }, `${p.dailyPrice} 元`)))))));
+        h('td', { class: 'num' }, `${p.dailyPrice} 元`)))))),
+    // 大盆界线跟随该单适用的口径（003 规格 FR-017、LF-006）
+    h('p', { class: 'rules-line', id: 'pots-rules' }, parts(potsRulesParts(order.rules, order.rules.basis === 'checkOut'))));
+}
+
+/** 状态进度下方：判断口径一行与代管起算对比一行（003 规格 FR-015、FR-016、LF-005）。作废的单子不写。 */
+function statusRulesLines(order) {
+  if (order.status.code === 'voided') return null;
+  return [
+    h('p', { class: 'rules-line', id: 'status-rules' },
+      parts(order.rules.basis === 'checkOut' ? closedRulesParts(order.rules) : statusRulesParts(order.rules))),
+    order.custodyStartChange ? h('p', { class: 'rules-line', id: 'custody-change' }, parts(custodyChangeParts(order.custodyStartChange))) : null,
+  ];
 }
 
 const PAUSE_STATE = { upcoming: ['tag pause', '未开始'], active: ['tag pause', '参展中'], returned: ['tag ok', '已回园'], revoked: ['tag', '已撤销'] };
@@ -170,7 +183,8 @@ function settlementCard(order) {
   return h('section', { class: 'card', 'aria-label': '结算' }, h('h2', {}, '结算'),
     h('div', { class: 'total' },
       h('span', { class: 'muted' }, `${s.careDays} 个养护日${fill}，加价 ${s.surchargeDays} 天${pause}`),
-      h('span', { class: 'amt-label' }, '合计 ', h('span', { class: 'amt' }, s.total), ' 元')),
+      h('span', { class: 'amt-label' }, '合计 ', h('span', { class: 'amt' }, s.total), ' 元 ', parts([shortVer(order.rules)]))),
+    h('p', { class: 'rules-line', id: 'settlement-rules' }, parts(settlementSummaryParts(order.rules))),
     h('p', { class: 'actions end' }, h('a', { href: `/orders/${enc(order.id)}/settlement` }, '查看结算明细 ›')));
 }
 
@@ -241,7 +255,7 @@ async function render() {
     flashBar(takeFlash()),
     pauseBanner(order),
     voidBanner(order),
-    h('div', { class: 'card', 'aria-label': '状态进度' }, timelineList(order.timeline)),
+    h('div', { class: 'card', 'aria-label': '状态进度' }, timelineList(order.timeline), statusRulesLines(order)),
     h('div', { class: 'grid2' }, infoCard(order), potsCard(order)),
     h('div', { class: 'spacer' }),
     order.status.code === 'pending_disposal' ? pendingCard(order) : null,

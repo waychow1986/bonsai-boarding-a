@@ -6,9 +6,9 @@ import { addDays, diffDays } from './dates.mjs';
 import { parseDecimal, rescale, formatAmount, roundToJiao, formatDecimal, decimalAtLeast } from './decimal.mjs';
 import { custodyStart as custodyStartOf } from './status.mjs';
 import { isPauseDay } from './pause-days.mjs';
+import { rulesOn, rulesView } from './rule-versions.mjs';
 
 export const MINIMUM_CARE_DAYS = 3;
-export const LARGE_POT_CM = 40;
 
 function dayType(order, date, custodyStart, pauses) {
   if (isPauseDay(date, pauses)) return 'pause';
@@ -24,7 +24,9 @@ function dayType(order, date, custodyStart, pauses) {
 export function settle(order, checkOut, kind = 'preview') {
   const pauses = order.pauses ?? [];
   const spanDays = Math.max(0, diffDays(checkOut, order.checkIn));
-  const custodyStart = custodyStartOf(order, pauses);
+  // 整张单按出园日（续寄时为续寄日）所在的版本计算（003 规格 BR-5、FR-001）
+  const rules = rulesOn(checkOut);
+  const custodyStart = custodyStartOf(order, rules, pauses);
   const types = [];
   for (let i = 1; i <= spanDays; i += 1) {
     const date = addDays(order.checkIn, i);
@@ -37,7 +39,7 @@ export function settle(order, checkOut, kind = 'preview') {
   const prices = order.pots.map((pot) => parseDecimal(pot.dailyPrice));
   const scale = Math.max(2, ...prices.map((p) => p.scale));
   const pots = order.pots.map((pot, i) => {
-    const isLarge = decimalAtLeast(pot.diameterCm, LARGE_POT_CM);
+    const isLarge = decimalAtLeast(pot.diameterCm, rules.largePotCm);
     const p = rescale(prices[i], scale);
     const dayHalf = p * (isLarge ? 3n : 2n); // 当天单价（半单位）
     return { pot, isLarge, dayHalf, surHalf: dayHalf * 2n, total: 0n, counts: { normal: 0, custody_surcharge: 0, disposal_surcharge: 0, minimum_fill: 0, pause: 0 } };
@@ -99,4 +101,13 @@ export function settle(order, checkOut, kind = 'preview') {
   };
   if (pauseDays > 0) settlement.pauseDays = pauseDays;
   return settlement;
+}
+
+/**
+ * 结算所用的版本（计划 5.1 SettlementRules）：按出园日选版本，另给本单在该版下的代管开始日（含暂停顺延）。
+ * 只出现在接口响应里，不写入 settlements.detail（计划 D-3）。
+ */
+export function settlementRules(order, checkOut) {
+  const rules = rulesOn(checkOut);
+  return { ...rulesView(rules), custodyStart: custodyStartOf(order, rules) };
 }

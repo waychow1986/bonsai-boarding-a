@@ -14,10 +14,14 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => { await cleanup([N], [front, boss]); });
 
-/** 约定取回日 6 月 1 日、未出园的单子，按给定日期记通知。 */
+/**
+ * 约定取回日 6 月 1 日、未出园的单子，按给定日期记通知。年份取第一个通知日期的年份
+ * （003 计划 8.4：按老口径写期望的用例挪到 2026 年）。
+ */
 async function custodyOrder(browser, noticeDates) {
-  const id = await createOrder(N, nextId(), { checkIn: '2027-05-20', pickupDate: '2027-06-01' });
-  const ctx = await loggedIn(browser, front, '2027-06-01');
+  const y = noticeDates[0].slice(0, 4);
+  const id = await createOrder(N, nextId(), { checkIn: `${y}-05-20`, pickupDate: `${y}-06-01` });
+  const ctx = await loggedIn(browser, front, `${y}-06-01`);
   for (const d of noticeDates) {
     await setToday(ctx, d);
     expect((await apiPost(ctx, `/api/v1/orders/${id}/notices`, { date: d })).status).toBe(201);
@@ -37,37 +41,37 @@ async function tryTransfer(page, id) {
 }
 
 test('AC10 与细化：主管 7/9 确认后转为待处置，记下日期与操作人', async ({ browser }) => {
-  const id = await custodyOrder(browser, ['2027-06-01', '2027-06-06']);
-  const context = await loggedIn(browser, boss, '2027-07-09');
+  const id = await custodyOrder(browser, ['2026-06-01', '2026-06-06']);
+  const context = await loggedIn(browser, boss, '2026-07-09');
   const page = await context.newPage();
   await page.goto(`/orders/${id}`);
   await expect(page.locator('.page-head')).toContainText('代管第 31 个养护日，可转待处置');
   const items = transferRegion(page).getByRole('listitem');
-  await expect(items.nth(0)).toContainText('今天是第 31 个代管养护日');
+  await expect(items.nth(0)).toContainText('现在代管第 31 个养护日');
   await expect(items.nth(1)).toContainText('有效通知 2 次');
   await expect(items.nth(2)).toContainText('6 月 1 日 至 6 月 6 日，相差 5 天');
   await tryTransfer(page, id);
-  await expect(page.getByRole('status')).toHaveText(`已转为待处置（2027-07-09，主管 ${boss.name}）。`);
+  await expect(page.getByRole('status')).toHaveText(`已转为待处置（2026-07-09，主管 ${boss.name}）。`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('待处置');
-  await expect(page.getByRole('region', { name: '待处置' })).toContainText(`2027-07-09 由主管 ${boss.name} 转入待处置`);
-  await expect(page.getByRole('list', { name: '状态进度' }).getByRole('listitem').nth(3)).toContainText('待处置2027-07-09');
+  await expect(page.getByRole('region', { name: '待处置' })).toContainText(`2026-07-09 由主管 ${boss.name} 转入待处置`);
+  await expect(page.getByRole('list', { name: '状态进度' }).getByRole('listitem').nth(3)).toContainText('待处置2026-07-09');
   await page.goto(`/orders?nursery=${N}`);
   await expect(rowOf(page, id)).toContainText('7 月 9 日 转入待处置');
   // 待处置不会因日期变回代管
-  await setToday(context, '2027-09-01');
+  await setToday(context, '2026-09-01');
   await page.goto(`/orders/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('待处置');
   await context.close();
 });
 
 test('AC11(a)：7/8 第 30 个代管养护日当天被卡住，保持代管', async ({ browser }) => {
-  const id = await custodyOrder(browser, ['2027-06-01', '2027-06-06']);
-  const context = await loggedIn(browser, boss, '2027-07-08');
+  const id = await custodyOrder(browser, ['2026-06-01', '2026-06-06']);
+  const context = await loggedIn(browser, boss, '2026-07-08');
   const page = await context.newPage();
   await tryTransfer(page, id);
   const alert = transferRegion(page).getByRole('alert');
   await expect(alert).toContainText('没有转为待处置，单子保持“代管”。还差以下条件：');
-  await expect(alert).toContainText('今天是第 30 个代管养护日，最早 7 月 9 日 可转');
+  await expect(alert).toContainText('现在代管第 30 个养护日 · 最早可转日期 2026-07-09'); // 003 计划 8.4（D-7）
   await expect(alert.getByRole('listitem')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('代管');
   await context.close();
@@ -101,8 +105,8 @@ test('AC11(b)(c)(d)：通知不足、相差不足 5 天、早于约定取回日�
 });
 
 test('AC11：几个条件同时不满足时全部列出', async ({ browser }) => {
-  const id = await custodyOrder(browser, ['2027-06-01', '2027-06-03']);
-  const context = await loggedIn(browser, boss, '2027-07-08');
+  const id = await custodyOrder(browser, ['2026-06-01', '2026-06-03']);
+  const context = await loggedIn(browser, boss, '2026-07-08');
   const page = await context.newPage();
   await tryTransfer(page, id);
   await expect(transferRegion(page).getByRole('alert').getByRole('listitem')).toHaveCount(2);

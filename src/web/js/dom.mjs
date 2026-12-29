@@ -53,3 +53,12 @@ export function orderIdFromPath() {
 }
 
 export const enc = encodeURIComponent;
+
+/** 渲染 rules-text.mjs 返回的片段：字符串、{ ver, text } 版本标签、{ b } 加粗（003 计划第 6 节）。 */
+export function parts(list) {
+  return list.map((p) => {
+    if (typeof p === 'string') return p;
+    if (p.ver) return h('span', { class: `ver v${p.ver}` }, p.text);
+    return h('b', {}, p.b);
+  });
+}

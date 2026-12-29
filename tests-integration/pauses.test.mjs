@@ -23,6 +23,9 @@ async function pause(c, id, startsOn, returnsOn, today) {
   return c.post(`/api/v1/orders/${id}/pauses`, { startsOn, returnsOn });
 }
 
+// 003 计划 8.4：按老口径写期望的场景挪到 2026 年，期望不变
+const Y2026 = { orderedOn: '2026-05-01', checkIn: '2026-05-02', pickupDate: '2026-06-01' };
+
 const detail = async (c, id, today) => { c.today = today; return (await c.get(`/api/v1/orders/${id}`)).body; };
 
 before(async () => {
@@ -116,43 +119,43 @@ test('AC-105、AC-106：倒置与重叠同时列出、没有保存；早于进�
 });
 
 test('AC-05～AC-07：6/1 待取；6/11 待取、6/12 代管第 1 个；7/11 转待处置 409 最早 7/12，7/12 成功', async () => {
-  const id = await makeOrder();
-  assert.equal((await pause(front, id, '2027-06-03', '2027-06-05', '2027-06-02')).status, 201);
-  for (const d of ['2027-06-01', '2027-06-06']) { boss.today = d; await boss.post(`/api/v1/orders/${id}/notices`, { date: d }); }
+  const id = await makeOrder(Y2026);
+  assert.equal((await pause(front, id, '2026-06-03', '2026-06-05', '2026-06-02')).status, 201);
+  for (const d of ['2026-06-01', '2026-06-06']) { boss.today = d; await boss.post(`/api/v1/orders/${id}/notices`, { date: d }); }
   const s = async (today) => (await detail(front, id, today)).order;
-  assert.equal((await s('2027-06-01')).status.code, 'awaiting_pickup');
-  assert.equal((await s('2027-06-01')).pickupDate, '2027-06-01');
-  const on11 = await s('2027-06-11');
+  assert.equal((await s('2026-06-01')).status.code, 'awaiting_pickup');
+  assert.equal((await s('2026-06-01')).pickupDate, '2026-06-01');
+  const on11 = await s('2026-06-11');
   assert.equal(on11.status.code, 'awaiting_pickup');
-  assert.deepEqual(on11.timeline[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-12', postponedDays: 3 });
-  const on12 = await s('2027-06-12');
+  assert.deepEqual(on11.timeline[2], { status: 'custody', state: 'future', since: null, expectedOn: '2026-06-12', postponedDays: 3 });
+  const on12 = await s('2026-06-12');
   assert.deepEqual([on12.status.code, on12.status.custodyDay], ['custody', 1]);
-  assert.deepEqual(on12.timeline[2], { status: 'custody', state: 'current', since: '2027-06-12', postponedDays: 3 });
-  boss.today = '2027-07-11';
+  assert.deepEqual(on12.timeline[2], { status: 'custody', state: 'current', since: '2026-06-12', postponedDays: 3 });
+  boss.today = '2026-07-11';
   const blocked = await boss.post(`/api/v1/orders/${id}/transfer`, {});
   assert.equal(blocked.status, 409);
-  assert.deepEqual(blocked.body.error.transfer.items[0], { key: 'custody_days', result: 'unmet', custodyDay: 30, earliestOn: '2027-07-12' });
-  assert.equal((await s('2027-07-11')).status.code, 'custody');
-  boss.today = '2027-07-12';
+  assert.deepEqual(blocked.body.error.transfer.items[0], { key: 'custody_days', result: 'unmet', custodyDay: 30, earliestOn: '2026-07-12' });
+  assert.equal((await s('2026-07-11')).status.code, 'custody');
+  boss.today = '2026-07-12';
   assert.equal((await boss.post(`/api/v1/orders/${id}/transfer`, {})).status, 200);
 });
 
 test('状态不能退回：6/10 登记 422 status_regress（custodyStart 6/12）、没有保存；6/12 登记受理；代管单推后回园日照常受理', async () => {
-  const id = await makeOrder();
-  const r = await pause(front, id, '2027-06-03', '2027-06-05', '2027-06-10');
+  const id = await makeOrder(Y2026);
+  const r = await pause(front, id, '2026-06-03', '2026-06-05', '2026-06-10');
   assert.equal(r.status, 422);
-  assert.deepEqual(r.body.error.fields.map((f) => [f.code, f.args]), [['status_regress', { from: 'custody', to: 'awaiting_pickup', custodyStart: '2027-06-12' }]]);
-  assert.equal((await detail(front, id, '2027-06-10')).order.pauses.length, 0);
-  assert.equal((await pause(front, id, '2027-06-03', '2027-06-05', '2027-06-12')).status, 201);
+  assert.deepEqual(r.body.error.fields.map((f) => [f.code, f.args]), [['status_regress', { from: 'custody', to: 'awaiting_pickup', custodyStart: '2026-06-12' }]]);
+  assert.equal((await detail(front, id, '2026-06-10')).order.pauses.length, 0);
+  assert.equal((await pause(front, id, '2026-06-03', '2026-06-05', '2026-06-12')).status, 201);
 
-  const other = await makeOrder();
-  assert.equal((await pause(front, other, '2027-06-20', '2027-06-25', '2027-06-02')).status, 201);
-  const before = (await detail(front, other, '2027-06-22')).order.status;
-  front.today = '2027-06-22';
-  const ch = await front.request('PATCH', `/api/v1/orders/${other}/pauses/1`, { body: { returnsOn: '2027-06-28' } });
+  const other = await makeOrder(Y2026);
+  assert.equal((await pause(front, other, '2026-06-20', '2026-06-25', '2026-06-02')).status, 201);
+  const before = (await detail(front, other, '2026-06-22')).order.status;
+  front.today = '2026-06-22';
+  const ch = await front.request('PATCH', `/api/v1/orders/${other}/pauses/1`, { body: { returnsOn: '2026-06-28' } });
   assert.equal(ch.status, 200);
-  assert.equal(ch.body.pause.returnsOn, '2027-06-28');
-  const after = (await detail(front, other, '2027-06-22')).order.status;
+  assert.equal(ch.body.pause.returnsOn, '2026-06-28');
+  const after = (await detail(front, other, '2026-06-22')).order.status;
   assert.deepEqual([before.code, after.code, after.custodyDay], ['custody', 'custody', before.custodyDay]);
 });
 
@@ -176,10 +179,11 @@ test('AC-08～AC-11：出园预览、确认结算带暂停字段；续寄预览�
   assert.equal((await pause(front, late, '2027-06-03', '2027-06-05', '2027-06-02')).status, 201);
   front.today = '2027-06-13';
   const rp = (await front.get(`/api/v1/orders/${late}/renewal-preview`)).body.settlement;
-  assert.deepEqual([rp.careDays, rp.surchargeDays, rp.pauseDays, rp.total], [40, 2, 3, '132.3']);
+  // 003 计划 8.4：新口径代管开始日顺延到 06-10，加价 4 天
+  assert.deepEqual([rp.careDays, rp.surchargeDays, rp.pauseDays, rp.total], [40, 4, 3, '138.6']);
   const rn = await front.post(`/api/v1/orders/${late}/renewal`, { renewOn: '2027-06-13', newPickupDate: '2027-07-13' });
   assert.equal(rn.status, 201);
-  assert.deepEqual([rn.body.settlement.pauseDays, rn.body.settlement.total], [3, '132.3']);
+  assert.deepEqual([rn.body.settlement.pauseDays, rn.body.settlement.total], [3, '138.6']);
   const saved = (await front.get(`/api/v1/orders/${late}/settlement`)).body.settlement;
   assert.deepEqual(saved, rn.body.settlement);
   // 新单的暂停次数单独计

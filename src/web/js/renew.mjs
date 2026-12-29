@@ -1,10 +1,11 @@
 // 办理续寄（FR-070～FR-075；LF-012）：原单结算预览 + 新单表单，确认后两件一起生效。
 
-import { h, clear, enc, orderIdFromPath, setFlash } from './dom.mjs';
+import { h, clear, enc, orderIdFromPath, setFlash, parts } from './dom.mjs';
 import { get, post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { liveBadge } from './progress.mjs';
-import { settlementCards } from './settlement-view.mjs';
+import { settlementCards, rulesNote } from './settlement-view.mjs';
+import { RENEW_BOUNDARY, NEW_ORDER_RULES, shortVer } from './rules-text.mjs';
 import { previewErrorMessages } from './messages.mjs';
 import { serialExhaustedText } from './pause-text.mjs';
 import { yearOf } from './format.mjs';
@@ -48,6 +49,8 @@ async function render() {
   const renewOn = h('input', { type: 'date', id: 'renew-on', name: 'renewOn', value: today, 'aria-describedby': 'renew-on-hint' });
   const newPickup = h('input', { type: 'date', id: 'new-pickup', name: 'newPickupDate' });
   const fRenew = field('续寄日', renewOn, { hint: '续寄日 = 原单出园日 = 新单进园日；不能早于原单进园日，不能晚于今天，也不能落在参展暂停的开始日之后、回园日之前。', errorId: 'renew-on-error' });
+  // 续寄日输入框下的分界说明（003 规格 FR-014、LF-003）
+  fRenew.node.append(h('p', { class: 'small boundary', id: 'renew-boundary' }, RENEW_BOUNDARY));
   const fPickup = field('新约定取回日', newPickup, { hint: '必须晚于续寄日。', errorId: 'new-pickup-error' });
   const fields = { renewOn: [renewOn, fRenew.err], newPickupDate: [newPickup, fPickup.err] };
   // 新寄养单号由系统给出，确认前只说明给号规则，不显示具体单号（FR-035、R8、LF-013）
@@ -111,7 +114,7 @@ async function render() {
     const s = r.data.settlement;
     previewed = value;
     confirm.disabled = false;
-    const detail = h('div', { id: 'renew-detail', hidden: true }, settlementCards(s, { preview: true }));
+    const detail = h('div', { id: 'renew-detail', hidden: true }, settlementCards(s, { preview: true, rulesNote: false }));
     const toggle = h('button', {
       type: 'button', class: 'btn', 'aria-expanded': 'false', 'aria-controls': 'renew-detail',
       onclick() {
@@ -125,8 +128,9 @@ async function render() {
     const pause = s.pauseDays ? `，参展暂停 ${s.pauseDays} 天不计` : '';
     previewCard.append(
       h('h2', {}, `原单 ${order.id} 按 ${s.checkOut} 出园结算（预览）`),
+      rulesNote(s, 'renewOn'),
       h('p', { class: 'summary-line' }, `${s.careDays} 个养护日${fill}${pause}，其中加价 ${s.surchargeDays} 天（之前的代管、待处置加价照算）；`,
-        h('b', {}, `合计 ${s.total} 元`), '。确认后原单变为“已结束”，不能撤销。'),
+        h('b', {}, `合计 ${s.total} 元`), ' ', parts([shortVer(s.rules)]), '。确认后原单变为“已结束”，不能撤销。'),
       h('p', {}, toggle), detail);
   }
 
@@ -178,7 +182,8 @@ async function render() {
             h('label', { class: 'f' }, h('span', {}, '下单日期'), orderedOn),
             h('label', { class: 'f' }, h('span', {}, '盆栽（沿用原单，不能修改）'),
               h('input', { type: 'text', readonly: true, class: 'wide-input', value: `${order.pots.length} 盆：${pots}` })))),
-        h('p', { class: 'muted small' }, '新单状态、保底、代管和待处置天数都按新单单独判断，不继承原单的状态；原单已登记的参展暂停只影响原单结算，新单的暂停次数单独计。'))),
+        h('p', { class: 'muted small' }, '新单状态、保底、代管和待处置天数都按新单单独判断，不继承原单的状态；原单已登记的参展暂停只影响原单结算，新单的暂停次数单独计。'),
+        h('p', { class: 'muted small', id: 'new-order-rules' }, NEW_ORDER_RULES))),
     h('div', { class: 'actions end' }, h('a', { class: 'btn', href: base }, '取消'), confirm),
   );
   await recalc();

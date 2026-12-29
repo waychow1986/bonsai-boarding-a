@@ -24,8 +24,8 @@ test('AC13、AC14、AC-17 与细化：6/10 续寄，原单结算结束；新单�
   await page.getByRole('link', { name: '办理续寄' }).click();
   const preview = page.getByRole('region', { name: '原单结算预览' });
   await expect(preview).toContainText('按 2027-06-10 出园结算（预览）');
-  await expect(preview).toContainText('21 个养护日，其中加价 2 天');
-  await expect(preview).toContainText('合计 92.0 元');
+  await expect(preview).toContainText('21 个养护日，其中加价 4 天'); // 003 计划 8.4：新口径 06-07 起代管加价
+  await expect(preview).toContainText('合计 100.0 元');
   await expect(preview).toContainText('不能撤销');
   await expect(page.getByLabel('续寄日')).toHaveValue('2027-06-10');
   await expect(page.getByLabel('苗圃')).toHaveValue(N);
@@ -53,9 +53,9 @@ test('AC13、AC14、AC-17 与细化：6/10 续寄，原单结算结束；新单�
   await expect(page.getByRole('link', { name: `续成 ${newId}` })).toBeVisible();
   await page.getByRole('link', { name: '查看结算明细' }).first().click();
   await expect(page.locator('.total')).toContainText('养护日 21 个');
-  await expect(page.locator('.total')).toContainText('合计 92.0 元');
-  await expect(rangeRows(page).nth(0)).toContainText('2027-05-21 至 2027-06-08');
-  await expect(rangeRows(page).nth(1)).toContainText('2027-06-09 至 2027-06-10');
+  await expect(page.locator('.total')).toContainText('合计 100.0 元');
+  await expect(rangeRows(page).nth(0)).toContainText('2027-05-21 至 2027-06-06');
+  await expect(rangeRows(page).nth(1)).toContainText('2027-06-07 至 2027-06-10');
   await expect(rangeRows(page).nth(1)).toContainText('代管加价 ×2');
 
   // 6/11：新单为在养；当天出园按保底 3 个养护日计，6/10 不在新单中计费
@@ -70,14 +70,14 @@ test('AC13、AC14、AC-17 与细化：6/10 续寄，原单结算结束；新单�
   await expect(rangeRows(page).nth(0)).toContainText('2027-06-11');
   await expect(page.getByText('2027-06-10 至')).toHaveCount(0);
 
-  // 7/9：29 个养护日，7/8、7/9 代管加价，合计 124.0
+  // 7/9：29 个养护日，新口径 7/6～7/9 代管加价，合计 132.0（003 计划 8.4）
   await setToday(context, '2027-07-09');
   await page.goto(`/orders/${newId}/checkout`);
   await expectSignedIn(page, front);
   await expect(page.locator('.total')).toContainText('养护日 29 个');
-  await expect(rangeRows(page).last()).toContainText('2027-07-08 至 2027-07-09');
+  await expect(rangeRows(page).last()).toContainText('2027-07-06 至 2027-07-09');
   await expect(rangeRows(page).last()).toContainText('代管加价 ×2');
-  await expect(page.locator('.total')).toContainText('预计合计 124.0 元');
+  await expect(page.locator('.total')).toContainText('预计合计 132.0 元');
   await context.close();
 });
 

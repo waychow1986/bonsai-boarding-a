@@ -7,6 +7,7 @@ import { isCalendarDate } from './dates.mjs';
 import { pauseDays } from './pause-days.mjs';
 import { custodyStart } from './status.mjs';
 import { earliestTransferOn } from './transfer.mjs';
+import { rulesOn } from './rule-versions.mjs';
 
 export { isPauseDay, nthCountedDayAfter, countCountedDays, pauseDays } from './pause-days.mjs';
 
@@ -71,16 +72,18 @@ const REGRESS_MESSAGES = {
  */
 export function statusRegression({ order, before, after, today }) {
   if (order.voidedOn || order.checkOut) return null;
+  // 按该单今天适用的版本判断，待处置的单子也一样（003 规格 FR-010；产品负责人决定 DC-HT-DLV-20261229-39A812193A87-0001）
+  const rules = rulesOn(today);
   if (order.transferredOn) {
-    const earliestBefore = earliestTransferOn(order, before);
-    const earliestOn = earliestTransferOn(order, after);
+    const earliestBefore = earliestTransferOn(order, rules, before);
+    const earliestOn = earliestTransferOn(order, rules, after);
     if (earliestBefore <= order.transferredOn && earliestOn > order.transferredOn) {
       return { code: 'status_regress', args: { from: 'pending_disposal', to: 'custody', earliestOn, transferredOn: order.transferredOn } };
     }
     return null;
   }
-  if (today < custodyStart(order, before)) return null;
-  const start = custodyStart(order, after);
+  if (today < custodyStart(order, rules, before)) return null;
+  const start = custodyStart(order, rules, after);
   if (start > today) return { code: 'status_regress', args: { from: 'custody', to: 'awaiting_pickup', custodyStart: start } };
   return null;
 }

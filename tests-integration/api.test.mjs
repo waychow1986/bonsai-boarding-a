@@ -62,10 +62,11 @@ test('AC4：同一会话依次切换业务日期，状态变化且不被退出�
     assert.equal(r.status, 200);
     seen.push(r.body.order.status.code);
   }
-  assert.deepEqual(seen, ['boarding', 'awaiting_pickup', 'awaiting_pickup', 'custody', 'custody']);
+  // 003 计划 8.4：新口径下第 6 个养护日（06-07）起代管，06-08 已是代管
+  assert.deepEqual(seen, ['boarding', 'awaiting_pickup', 'custody', 'custody', 'custody']);
   front.today = '2027-06-09';
   const r = await front.get(`/api/v1/orders/${id}`);
-  assert.deepEqual(r.body.order.timeline.slice(0, 3).map((t) => t.since), ['2027-05-20', '2027-06-01', '2027-06-09']);
+  assert.deepEqual(r.body.order.timeline.slice(0, 3).map((t) => t.since), ['2027-05-20', '2027-06-01', '2027-06-07']);
 });
 
 test('AC5、AC-110、AC-111：状态筛选只列且列全；计数；分页；苗圃与单号', async () => {
@@ -197,8 +198,9 @@ test('AC8：转待处置后出园，明细分代管加价与待处置加价', as
   assert.equal((await boss.post(`/api/v1/orders/${id}/transfer`, {})).status, 200);
   boss.today = '2027-07-10';
   const r = await boss.post(`/api/v1/orders/${id}/checkout`, { checkOut: '2027-07-10' });
-  assert.deepEqual(r.body.settlement.ranges.map((x) => [x.type, x.days]), [['normal', 19], ['custody_surcharge', 30], ['disposal_surcharge', 2]]);
-  assert.equal(r.body.settlement.total, '332.0');
+  // 003 计划 8.4：新口径 06-07 起代管加价
+  assert.deepEqual(r.body.settlement.ranges.map((x) => [x.type, x.days]), [['normal', 17], ['custody_surcharge', 32], ['disposal_surcharge', 2]]);
+  assert.equal(r.body.settlement.total, '340.0');
 });
 
 test('AC9、AC-105、AC-106：通知记录、记录人、错误、不能删改、已结束不能记', async () => {
@@ -241,26 +243,26 @@ test('AC10–AC12、AC-107：转待处置的权限、状态、条件', async () 
   assert.equal(fd.permissions.canTransfer, false);
   assert.equal(fd.permissions.transferDeniedReason, 'role');
   assert.equal(fd.order.status.transferable, true);
-  // 主管 7/8：条件一不满足
-  boss.today = '2027-07-08';
+  // 主管 7/6：条件一不满足（003 计划 8.4：新口径最早 7/7 可转）
+  boss.today = '2027-07-06';
   const blocked = await boss.post(`/api/v1/orders/${id}/transfer`, {});
   assert.equal(blocked.status, 409);
   assert.equal(blocked.body.error.code, 'transfer_conditions_unmet');
-  assert.deepEqual(blocked.body.error.transfer.items[0], { key: 'custody_days', result: 'unmet', custodyDay: 30, earliestOn: '2027-07-09' });
+  assert.deepEqual(blocked.body.error.transfer.items[0], { key: 'custody_days', result: 'unmet', custodyDay: 30, earliestOn: '2027-07-07' });
   assert.equal((await boss.get(`/api/v1/orders/${id}`)).body.order.status.code, 'custody');
   // 待取的单子：409，状态不变
   const awaiting = await makeOrder({ checkIn: '2027-06-20', pickupDate: '2027-07-05' });
-  boss.today = '2027-07-09';
+  boss.today = '2027-07-07';
   const nic = await boss.post(`/api/v1/orders/${awaiting}/transfer`, {});
   assert.equal(nic.status, 409);
   assert.equal(nic.body.error.code, 'not_in_custody');
-  // 主管 7/9：成功
+  // 主管 7/7：成功
   const ok = await boss.post(`/api/v1/orders/${id}/transfer`, {});
   assert.equal(ok.status, 200);
-  assert.deepEqual(ok.body.order.transferInfo, { on: '2027-07-09', byName: '李建国' });
+  assert.deepEqual(ok.body.order.transferInfo, { on: '2027-07-07', byName: '李建国' });
   const detail = (await boss.get(`/api/v1/orders/${id}`)).body.order;
   assert.equal(detail.status.code, 'pending_disposal');
-  assert.equal(detail.timeline[3].since, '2027-07-09');
+  assert.equal(detail.timeline[3].since, '2027-07-07');
   // 已是待处置，再转 409
   assert.equal((await boss.post(`/api/v1/orders/${id}/transfer`, {})).status, 409);
   // 单号不存在 404
@@ -271,7 +273,7 @@ test('AC13–AC15：续寄事务；四种状态都能续寄；已结束 409', as
   const id = await makeOrder();
   front.today = '2027-06-10';
   const pv = await front.get(`/api/v1/orders/${id}/renewal-preview`);
-  assert.equal(pv.body.settlement.total, '92.0');
+  assert.equal(pv.body.settlement.total, '100.0'); // 003 计划 8.4：新口径 06-07 起代管加价 4 天
   assert.deepEqual(pv.body.newOrderDefaults, {
     nursery: N, orderedOn: '2027-06-10', checkIn: '2027-06-10', pots: [{ seq: 1, diameterCm: '25', dailyPrice: '4.00', isLarge: false }],
     numberRule: { nursery: N, year: 2027 },
@@ -280,7 +282,7 @@ test('AC13–AC15：续寄事务；四种状态都能续寄；已结束 409', as
   const r = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-06-10', newPickupDate: '2027-06-30' });
   assert.equal(r.status, 201);
   assert.equal(r.body.settlement.kind, 'renewal');
-  assert.equal(r.body.settlement.total, '92.0');
+  assert.equal(r.body.settlement.total, '100.0');
   const newId = r.body.newOrder.id;
   assert.match(newId, new RegExp(`^JY27${N}\\d{4}$`));
   const orig = (await front.get(`/api/v1/orders/${id}`)).body.order;
@@ -290,7 +292,7 @@ test('AC13–AC15：续寄事务；四种状态都能续寄；已结束 409', as
   assert.deepEqual([neu.status.code, neu.renewedFrom, neu.orderedOn, neu.checkIn, neu.pickupDate], ['boarding', id, '2027-06-10', '2027-06-10', '2027-06-30']);
   assert.equal((await front.get(`/api/v1/orders/${newId}/checkout-preview?checkOut=2027-06-11`)).body.settlement.total, '12.0');
   front.today = '2027-07-09';
-  assert.equal((await front.get(`/api/v1/orders/${newId}/checkout-preview`)).body.settlement.total, '124.0');
+  assert.equal((await front.get(`/api/v1/orders/${newId}/checkout-preview`)).body.settlement.total, '132.0'); // 新单 07-06 起代管加价 4 天
   // 已结束不能续寄
   const closedAgain = await front.post(`/api/v1/orders/${id}/renewal`, { renewOn: '2027-07-09', newPickupDate: '2027-08-01' });
   assert.equal(closedAgain.status, 409);

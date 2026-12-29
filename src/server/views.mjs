@@ -1,9 +1,9 @@
 // 把库里的寄养单换成接口返回的形状（计划 5.3）。
 
-import { orderStatus, timeline } from '../domain/status.mjs';
+import { orderStatus, timeline, custodyStart, custodyStartChange } from '../domain/status.mjs';
 import { transferConditions } from '../domain/transfer.mjs';
 import { formatDecimal, decimalAtLeast } from '../domain/decimal.mjs';
-import { LARGE_POT_CM } from '../domain/billing.mjs';
+import { rulesOn, rulesForOrder, rulesView } from '../domain/rule-versions.mjs';
 import { activePause, pauseState, pauseDays, pauseAddDenied, pauseEditDenied, pauseCountsByYear } from '../domain/pauses.mjs';
 import { voidDenied } from '../domain/rules.mjs';
 
@@ -65,19 +65,32 @@ export function pauseView(pause, statusCode, today) {
   };
 }
 
-export function potView(pot) {
+/** rules：该单适用的口径版本（大盆界线随版本，003 规格 FR-017）。 */
+export function potView(pot, rules) {
   return {
     seq: pot.seq,
     diameterCm: formatDecimal(pot.diameterCm),
     dailyPrice: formatDecimal(pot.dailyPrice, 2),
-    isLarge: decimalAtLeast(pot.diameterCm, LARGE_POT_CM),
+    isLarge: decimalAtLeast(pot.diameterCm, rules.largePotCm),
   };
+}
+
+/** 列表顶层 rules：按今天选定的版本（003 规格 FR-015）。 */
+export function listRulesView(today) {
+  return rulesView(rulesOn(today));
+}
+
+/** 详情 order.rules：已结束的按出园日（basis checkOut），其余按今天（basis today）；另给本单在该版下的代管开始日。 */
+export function orderRulesView(order, today) {
+  const rules = rulesForOrder(order, today);
+  return { ...rulesView(rules), basis: order.checkOut ? 'checkOut' : 'today', custodyStart: custodyStart(order, rules) };
 }
 
 /** nurseries：系统中已有的苗圃代码（A-8）。 */
 export function orderDetailView(order, today, account, settlementSummary, nurseries = []) {
   const status = statusView(order, order.notices, today);
   const transfer = transferConditions(order, order.notices, today);
+  const rules = rulesForOrder(order, today);
   const voided = status.code === 'voided';
   const open = status.code !== 'closed' && !voided;
   const isSupervisor = account.role === 'supervisor';
@@ -104,7 +117,9 @@ export function orderDetailView(order, today, account, settlementSummary, nurser
       checkIn: order.checkIn,
       pickupDate: order.pickupDate,
       checkOut: order.checkOut,
-      pots: order.pots.map(potView),
+      pots: order.pots.map((pot) => potView(pot, rules)),
+      rules: orderRulesView(order, today),
+      custodyStartChange: custodyStartChange(order, today),
       renewedFrom: order.renewedFrom,
       renewedTo: order.renewedTo,
       status,

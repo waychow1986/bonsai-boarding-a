@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按已批准计划实现两版口径（2027-03-01 起大盆 35 厘米、第 6 个养护日起代管；结算按出园日/续寄日、未结束按今天选用）：领域函数、接口字段、六个页面的口径说明与端到端用例。实际运行：静态检查与构建检查通过；单元测试 node --test tests/ 132 通过 0 失败（约 1.6 秒）；集成测试 tests-integration/（dev 库）75 通过 0 失败（约 11 秒）；本次新写与改动的端到端用例（rules-version、status、checkout、list、transfer、pause、renew，对本机 localhost:8080）45 通过 0 失败（约 13 秒），冒烟用到的 void、move 用例另跑 8 通过。未运行：全量端到端（按规则交平台在测试环境执行），未在测试环境验证。",
+  "asks": [],
+  "outputs": [
+    "src/domain/rule-versions.mjs",
+    "src/domain/status.mjs",
+    "src/domain/transfer.mjs",
+    "src/domain/pauses.mjs",
+    "src/domain/billing.mjs",
+    "src/server/views.mjs",
+    "src/server/routes/orders.mjs",
+    "src/db/repo.mjs",
+    "docs/api.md",
+    "src/web/js/rules-text.mjs",
+    "src/web/js/dom.mjs",
+    "src/web/js/settlement-view.mjs",
+    "src/web/js/checkout.mjs",
+    "src/web/js/renew.mjs",
+    "src/web/js/settlement.mjs",
+    "src/web/js/orders.mjs",
+    "src/web/js/order.mjs",
+    "src/web/js/order-parts.mjs",
+    "src/web/js/progress.mjs",
+    "src/web/js/transfer.mjs",
+    "src/web/style.css",
+    "tests/rule-versions.test.mjs",
+    "tests/rules-text.test.mjs",
+    "tests/billing.test.mjs",
+    "tests/status.test.mjs",
+    "tests/transfer.test.mjs",
+    "tests/pauses.test.mjs",
+    "tests/pause-text.test.mjs",
+    "tests-integration/rules-version.test.mjs",
+    "tests-integration/api.test.mjs",
+    "tests-integration/pauses.test.mjs",
+    "tests-integration/repo.test.mjs",
+    "e2e/rules-version.spec.mjs",
+    "e2e/status.spec.mjs",
+    "e2e/checkout.spec.mjs",
+    "e2e/list.spec.mjs",
+    "e2e/transfer.spec.mjs",
+    "e2e/pause.spec.mjs",
+    "e2e/renew.spec.mjs",
+    "README.md",
+    ".ai-delivery/features/003-v1/reports/implementation.md",
+    ".ai-delivery/features/003-v1/reports/screenshots"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "口径版本标签配色：老口径（第 1 版）为米灰底、新口径（第 2 版）为浅蓝底，两种样式可区分；结算明细顶部说明条随版本同色",
+        "note": "规格 FR-022、LF-008；照已批准原型的样式，src/web/style.css"
+      },
+      {
+        "title": "列表与详情的判断口径一行中，版本名称以版本标签显示全称（与原型一致）",
+        "note": "src/web/js/rules-text.mjs、orders.mjs、order.mjs"
+      },
+      {
+        "title": "转待处置条件中的最早可转日期写完整日期 YYYY-MM-DD 并加粗；代管时写“现在代管第 n 个养护日”，待取时写“还没有进入代管”",
+        "note": "计划 D-7 与原型写法；src/web/js/rules-text.mjs、order-parts.mjs"
+      },
+      {
+        "title": "待取单子的“转待处置”区不显示“转为待处置”按钮（含主管），只显示条件与说明",
+        "note": "FR-008：转入仍只对代管的单子；src/web/js/order-parts.mjs"
+      },
+      {
+        "title": "已作废的单子不显示状态判断口径一行与代管起算对比；盆栽区大盆标记与说明按今天的版本",
+        "note": "计划 D-8、规格 A-2；src/web/js/order.mjs"
+      },
+      {
+        "title": "续寄页“新单默认值”中的大盆标记按今天的版本判断",
+        "note": "新单是未结束的单子，与详情同一做法；src/server/routes/orders.mjs"
+      },
+      {
+        "title": "窄屏（宽度 ≤ 600）下结算明细口径说明条改为上下排列",
+        "note": "src/web/style.css"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}
