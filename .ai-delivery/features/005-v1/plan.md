@@ -7,7 +7,7 @@
 - 系统现状 `.ai-delivery/system-current.md`（以下简称“现状”，后面跟条号或小节名）；
 - 仓库现状（提交 a88d4b2）。
 
-这是第 1 版计划，没有计划审查意见。
+这是第 2 版计划：按第 1 版的计划审查意见与产品负责人对一起结账序号超过 99 的回答（DC-HT-DLV-20261229-472CCB49A93A-0001）修订，逐条处理见第 15 节。
 
 本计划只写本次改什么。现状中的约定全部沿用，不在这里重写：模块划分、路由声明方式、错误体、查询参数的共同校验（`readQuery`）、日志写法、BigInt 定点金额、造数入口与测试时钟、测试分层与命令，都按现状“代码约定”“可测性约定”“只供测试的入口与开关”。
 
@@ -34,7 +34,7 @@
    - 直接打开导出地址 `/statements/export?…` 时，页面取同一个接口的数据，就地写文件并下载。
 5. **权限都在服务端判断**（SP-1）：
    - 对账单接口按角色与所属苗圃拒绝（第 4.6 节）；
-   - 所有写操作接口在最前面拒绝财务（第 4.9 节）；
+   - 所有写操作接口在处理函数开头、读请求体之前拒绝财务（第 4.9 节）；
    - 详情接口的 `permissions` 对财务全部为不可用，原因为 `finance`。
 6. **不新增外部依赖，不新增 npm 包，不新增造数入口**。只扩展现有的 `POST /api/test/accounts`，让它能建财务账号与带所属苗圃的主管账号（第 5.9 节）。核验所需的其他状态都能经公开接口加测试时钟造出（第 7.4 节）。
 
@@ -63,7 +63,7 @@
 | `src/server/routes/statements.mjs`（新） | `GET /api/v1/statements`（第 5.1 节） |
 | `src/server/routes/checkout-groups.mjs`（新） | `POST /api/v1/checkout-groups`、`GET /api/v1/checkout-groups/:groupId`（第 5.3、5.4 节） |
 | `src/server/routes/orders.mjs` | 新增 `GET /api/v1/orders/:id/checkout-companions`（第 5.2 节）；结算明细响应多一项 `group`（第 5.5 节）；详情把 `groupOfOrder` 的结果交给 `orderDetailView` |
-| `src/server/routes/actions.mjs` | 每个写操作路由的处理函数最前面加 `denyFinance`（第 4.9 节）；`ERRORS` 不变 |
+| `src/server/routes/actions.mjs` | 每个写操作路由的处理函数开头（路由的查询参数检查之后、读请求体之前）加 `denyFinance`（第 4.9 节）；`ERRORS` 不变 |
 | `src/server/routes/test-hooks.mjs` | `POST /api/test/accounts` 认 `role: "finance"` 与 `nursery`（第 5.9 节） |
 | `src/server/routes/pages.mjs` | 新增页面路由 `/statements`、`/statements/export`、`/checkout-groups/:groupId` |
 | `src/server/query.mjs` | `REASON_TEXT` 加三个月份原因（第 5.11 节） |
@@ -116,10 +116,13 @@ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS nursery text NULL;
 DO $$
 DECLARE r record;
 BEGIN
-  -- 角色约束放宽为三种：按定义找出只认 front/supervisor 的那条（不依赖约束名），删掉后以固定名重加
+  -- 角色约束放宽为三种：按定义找出只认 front/supervisor 的那条（不依赖约束名），删掉后以固定名重加。
+  -- 本次新加的三条按约束名排除：accounts_nursery_supervisor 的定义也含 role、不含 finance，
+  -- 不排除的话从第二次启动起每次都会被删掉再重建（计划审查意见，见第 15 节）。
   FOR r IN
     SELECT conname FROM pg_constraint
     WHERE conrelid = 'accounts'::regclass AND contype = 'c'
+      AND conname NOT IN ('accounts_role_allowed', 'accounts_nursery_supervisor', 'accounts_nursery_format')
       AND pg_get_constraintdef(oid) LIKE '%role%' AND pg_get_constraintdef(oid) NOT LIKE '%finance%'
   LOOP
     EXECUTE format('ALTER TABLE accounts DROP CONSTRAINT %I', r.conname);
@@ -328,6 +331,7 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
   - 月份：见第 4.2 节。
 - 不合要求的取值一律返回 400，不改按缺省显示（FR-015）。
 - 第 2、3 步在读查询参数之前判断，所以前台、没有所属苗圃的主管不论地址上写什么，都拿不到任何单子、金额或可选苗圃列表（FR-083）。
+- 为此路由声明 `query: null`（不让服务在进入处理函数前统一检查查询参数），由处理函数在第 2、3 步之后自己调用 `readQuery(url.searchParams, ['nursery', 'month'])`；与现有 `GET /api/v1/orders`、`GET /api/v1/exports/orders` 的写法相同。
 
 ### 4.7 一起结账：校验与事务（`checkout-group.mjs`、`repo.checkoutTogether`；FR-090、FR-093、FR-094、FR-098、FR-101、AC8、A-7）
 
@@ -360,6 +364,9 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
 | 7 | `invalid_date`／`before_check_in`／`after_today`／`in_pause` | 按这张单自己的进园日、暂停与今天，用现有 `validateCheckOut` 判断出园日（FR-094、现状第 16 条） | 与单张出园的 422 同一消息与 `args`（如 `in_pause` 带 `{ startsOn, returnsOn }`） |
 
 - 本单没有客户资料时，本单报 `no_customer`，其他单不再比电话（没有可比的电话），只报第 1～3、6、7 条。
+- 本单不存在或是停用单号（本单报 `not_found`／`number_retired`）时，没有可比的电话与苗圃：其他单只判断第 1～3 条与第 7 条（出园日），不判断第 4～6 条。`groupOrderProblems` 收到的本单为 `null`，不读取它的任何字段。
+- 本单已作废（本单报 `order_voided`）或已结束（`order_closed`）但能读到时，其他单仍按它的客户电话与苗圃比较第 4～6 条。
+- 不论哪种情况，只要有任一问题整次都不生效（上面第 3 步），所以这里只决定 409 中逐张列出哪些原因。
 - 重复提交（FR-101、AC-109）：第二次提交时每张单都已结束，都报 `order_closed`，整次不生效，不产生第二个标识，已保存的结算不变。
 - 计费不变（BR-6、EX-7）：每张单调用的是单张出园同一个 `settle`，参数相同，所以每张单的结算与它单独按同一出园日出园时逐字相同（AC7）。集成测试逐字比较两者的 `detail`（第 8.2 节）。
 - 结算人取当前账号，结算种类 `checkout`，结算日期为所填出园日，`settled_at` 为业务时钟（FR-098），与单张出园相同。
@@ -368,14 +375,18 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
 
 - 写法：`'HJ' + YYMMDD(出园日) + 苗圃代码 + 两位序号`，例如出园日 2027-06-20、苗圃 QS、当天该苗圃第 1 次一起结账为 `HJ270620QS01`。
 - 序号：在事务内先取 `pg_advisory_xact_lock(hashtext('checkout_group:' || nursery || ':' || check_out))`，再取 `coalesce(max(seq), 0) + 1`（同一苗圃、同一出园日）。同时提交的两次一起结账因此依次拿到 01、02，不会撞号；表上的唯一约束兜底。
-- 序号超过 99 时写成三位（`…QS100`），不拒绝办理，见 D-8。
+- 序号超过 99 时，第 100 次起写成三位（如 `HJ270620QS100`），照常办理，不拒绝。产品负责人已接受这一做法（DC-HT-DLV-20261229-472CCB49A93A-0001：“手册没有规定，按你的推荐”），见 D-8。
 - 苗圃取本单的苗圃（全组相同）。出园日取所填的出园日，不是确认那天（与归月口径一致）。
 - 只勾本单时走单张出园，不产生标识（FR-099）。
 
 ### 4.9 财务只读（`actions.mjs`、`views.mjs`；FR-110～FR-112、AC10、ER-6）
 
 - `denyFinance(account, res)`：角色为 `finance` 时返回 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”。
-- 它在每个写操作的处理函数最前面执行，早于读请求体、`Content-Type` 检查与查库，所以单子不发生任何变化。覆盖的接口：
+- 它在每个写操作的处理函数开头执行：在路由的查询参数检查之后、读请求体、`Content-Type` 检查与查库之前，所以单子不发生任何变化。
+  - 写操作路由都声明“不接受查询参数”（`query: []`），这项检查由服务在进入处理函数之前统一执行。所以财务对写操作地址带上多余的查询参数时，先得到现有的 400 `invalid_query`，不是 403；操作同样被拒绝、单子不变（AC10 不受影响）。
+  - 不带查询参数时，财务得到的一定是 403 `finance_read_only`。
+  - 新接口 `POST /api/v1/checkout-groups` 同样声明 `query: []`，判断顺序相同。
+- 覆盖的接口：
   - `POST …/notices`、`POST …/checkout`、`POST …/renewal`、`POST …/transfer`；
   - `POST …/pauses`、`PATCH …/pauses/{seq}`、`POST …/pauses/{seq}/revoke`；
   - `POST …/void`、`POST …/move`；
@@ -402,6 +413,7 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
   - 数字格式：`164` 为 `0.0`（应收，一位小数），`165` 为 `0.00########`（拆分金额，至少两位、按实际位数）；
   - `cellXfs` 编号：0 常规、1 加粗、2 加粗红色、3 金额、4 金额加粗、5 应收、6 应收加粗、7 整数加粗。
   - 现有导出只用 0、1 号，显示不变。
+  - 各部分按 SpreadsheetML 规定的先后写：`numFmts`、`fonts`、`fills`、`borders`、`cellStyleXfs`、`cellXfs`、`cellStyles`；每部分的 `count` 由实际条数算出，不手写数字。单元测试断言这两点（第 8.2 节 `xlsx-statement.test.mjs`），降低 Excel 提示“文件需要修复”的风险（H-1）。
 - 对账单文件（`statementSheet(statement, { exportedAt, exporterName })`，纯函数，返回 `{ fileName, sheetName, preamble, header, rows }`）：
   - 文件名 `对账单_{苗圃代码}_{YYYY-MM}.xlsx`，工作表名“对账单”；
   - 第 1 行 A1“对账单 · {苗圃代码} · {YYYY-MM}”；第 2 行 A2“导出时间 {YYYY-MM-DD HH:mm} · 导出人 {姓名}”（A-6）；第 3 行空；第 4 行为 FR-071 的 17 列表头（加粗、冻结）。
@@ -515,8 +527,8 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
 
 ### 5.3 `POST /api/v1/checkout-groups`（新；FR-090、FR-093～FR-101）
 
-- 认证 `api`；请求体 `{ "orderIds": ["本单", "其他单", …], "checkOut": "2027-06-20" }`，只认这两个键，其余忽略（与现有写操作一致）。
-- 判断顺序：财务 403 `forbidden`（`reason: "finance_read_only"`）→ 415／413／400（读请求体，现有）→ 422 `validation_failed`（第 4.7 节请求体校验）→ 事务内逐张校验，有问题时 409 `group_checkout_rejected` → 201。
+- 认证 `api`；不接受查询参数（`query: []`，出现即 400 `invalid_query`，与现有写操作一致）；请求体 `{ "orderIds": ["本单", "其他单", …], "checkOut": "2027-06-20" }`，只认这两个键，其余忽略（与现有写操作一致）。
+- 判断顺序：401 → 400 `invalid_query`（路由的查询参数检查，现有）→ 财务 403 `forbidden`（`reason: "finance_read_only"`）→ 415／413／400（读请求体，现有）→ 422 `validation_failed`（第 4.7 节请求体校验）→ 事务内逐张校验，有问题时 409 `group_checkout_rejected` → 201。
 - 201 响应：
 
 ```jsonc
@@ -550,7 +562,7 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
 
 ### 5.8 写操作接口（改；FR-112）
 
-- 第 4.9 节列出的每个写操作：财务一律 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”，最先判断。
+- 第 4.9 节列出的每个写操作：财务一律 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”。在路由的查询参数检查之后、读请求体之前判断（第 4.9 节）：不带查询参数时财务一定得到这个 403；带了多余的查询参数时先得到现有的 400 `invalid_query`，同样不改动任何数据。
 - 前台、主管不变。
 
 ### 5.9 只供测试的造数入口（改一个；只在 `X-Test-Token` 与 `TEST_HOOK_TOKEN` 一致时生效，否则 404，与现有入口相同）
@@ -857,19 +869,19 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
 | 文件 | 内容 | 对应 |
 | --- | --- | --- |
 | `statement.test.mjs`（新） | `breakdown`：<br>• AC4 三个算例逐字核对；第 1 版 38 厘米盆 `largeExtra` 为 `0.00`；<br>• 待处置加价日、暂停日（`pauseDays`）、保底与加价同时出现、日单价四位小数时位数不丢；<br>• 对 200 张随机单（随机盆数、盆径、日单价、进出园日、约定取回日、暂停、转待处置日，两个版本）先用现有 `settle` 算出结算，再断言前四项之和 = `potsSum`、五项之和 = `total`；<br>• `detail` 缺 `pots` 时返回 `null`。<br>`parseSystemId`：正式号、其他苗圃的号、旧单号、`T` 开头的测试苗圃。<br>`parseStatementQuery`：第 4.6 节每一步与每种原因，几项同时不合要求时的顺序，不回显原值，缺省苗圃与月份（含上个月早于 `from`、没有任何结算）。<br>月份工具：月末（闰年 2 月）、跨年。<br>`buildStatement`：<br>• 排列与分段（两个年份、旧单号在后、码点顺序）；<br>• 断号的五种原因与优先顺序（同一号既作废又是停用号时取作废）；最小号之前、最大号之后不列；只有一张单时没有断号；<br>• 合计只加单子行；概要各数；补登判断（1 月 31 日出园、2 月 2 日确认标；同月确认不标；续寄同样）；<br>• 一起结账组的 `size`、`total` 与 `groups` 一致；没有单子时的形状。<br>`sumDecimals`、`subDecimals`：负数、不同位数。 | AC1、AC3～AC6、AC-101、AC-107、AC-108、AC-111、AC-112、FR-012～FR-015、FR-020～FR-066 |
-| `checkout-group.test.mjs`（新） | `parseGroupBody` 的每种 422；`groupOrderProblems` 第 4.7 节表的每一行与“每张只报第一个”、本单没有客户资料时的处理；`formatGroupId`：`HJ270620QS01`、测试苗圃、序号 99 与 100 | AC7、AC8、FR-090、FR-098、FR-099 |
+| `checkout-group.test.mjs`（新） | `parseGroupBody` 的每种 422；`groupOrderProblems` 第 4.7 节表的每一行与“每张只报第一个”、本单没有客户资料、本单为 `null`（不存在或停用）、本单已作废时的处理；`formatGroupId`：`HJ270620QS01`、测试苗圃、序号 99 与 100 | AC7、AC8、FR-090、FR-098、FR-099 |
 | `accounts.test.mjs`（新） | `accountNurseryProblem` 各情况；`NURSERY_CODE` 对 `QS`、`TVQS`、`qs`、`Q`、17 位 | FR-002、FR-003 |
 | `statement-text.test.mjs`（新） | `gapText` 五种原因逐字；`paramProblemText` 逐条对照第 6.1 节表（不含原值）；`fullDate`、`yearMonth`、`monthDay` 的写法（经 `Intl.DateTimeFormat`）；`statementSheet`：<br>• 文件名、工作表名、第 1、2 行、第 4 行 17 列表头；<br>• 分段行、单子行、断号行、合计行的逐格值与样式；<br>• 作废原因加粗红色；金额为数值文字、日期为文字；<br>• 没有单子时只有标题、表头与合计 0；<br>• 文件中没有客户姓名或电话的字段 | AC9、AC-107、FR-071～FR-073、FR-115 |
 | `group-text.test.mjs`（新） | `sumYuan`：`["40.5","48.0"]` → `88.5`，100 张 `0.1` → `10.0`（不出现浮点误差）；按钮文字；`#group-sum` 文字 | AC7、AC-113 |
-| `xlsx-statement.test.mjs`（新） | 带 `preamble` 时表头在第 4 行、`ySplit="4"`、`topLeftCell="A5"`；`num: true` 的 `22.225`、`-0.025` 原样写入 `<v>`；各样式编号与 `styles.xml` 中的 `numFmt`、字体（红色加粗）对应；CRC 正确；不带新选项时 `sheet1.xml` 与改动前逐字相同（以固定输入比较哈希） | AC9、LF-010 |
+| `xlsx-statement.test.mjs`（新） | 带 `preamble` 时表头在第 4 行、`ySplit="4"`、`topLeftCell="A5"`；`num: true` 的 `22.225`、`-0.025` 原样写入 `<v>`；各样式编号与 `styles.xml` 中的 `numFmt`、字体（红色加粗）对应；`styles.xml` 的结构：<br>• `styleSheet` 下各部分的先后正好是 `numFmts`、`fonts`、`fills`、`borders`、`cellStyleXfs`、`cellXfs`、`cellStyles`；<br>• 每部分的 `count` 等于其中实际的子元素条数；<br>• 每个 `cellXfs/xf` 引用的 `numFmtId`（164 及以上）、`fontId`、`fillId`、`borderId` 都存在；自定义 `numFmtId` 从 164 起；<br>CRC 正确；不带新选项时 `sheet1.xml` 与改动前逐字相同（以固定输入比较哈希） | AC9、LF-010 |
 
 集成测试（`tests-integration/`，连 dev 库）：
 
 | 文件 | 内容 | 对应 |
 | --- | --- | --- |
 | `statement.test.mjs`（新） | 经接口造数（测试时钟），核对 `GET /api/v1/statements`：<br>• AC1 合计 = 各行相加；<br>• AC2 每行 `total` 与 `GET …/settlement` 的 `total` 相同；<br>• AC3 归月与补登；续寄原单归续寄月；尚未结算、作废的单不在单子行；<br>• AC4 拆分与结算一致；<br>• AC5、AC6 断号五种原因（含 `PUT /api/test/serials` 跳号、转苗圃停用）；<br>• AC-111 转苗圃改号；AC-112 用上线前结构写入的旧结算也能出拆分；<br>• AC13：取对账单前后 `GET …/settlement` 的响应逐字相同，`settlements` 表行数据不变；<br>• 权限：前台 403 `role`；没有所属苗圃的主管 403 `no_nursery`；主管看他苗圃 403 `other_nursery`；且不论查询参数是什么，前台、没有所属苗圃的主管的响应中都没有 `sections`；<br>• 400 的每种 `params` 与 `options`，不回显原值；未登录 401；<br>• 响应文字中找不到所造单子的客户姓名与电话（AC-105）；<br>• 日志：取对账单、一起结账前后收集到的日志行中找不到客户姓名、电话（沿用 `logs.test.mjs` 的收集做法）（AC-115） | AC1～AC6、AC11～AC13、AC-101、AC-105、AC-107、AC-108、AC-111、AC-112、AC-115 |
-| `checkout-group.test.mjs`（新） | • 两张同电话同苗圃的单一起结账：201，两张单都已结束；每张的 `detail` 与在另一个临时模式中同样造数后单独出园得到的 `detail` 逐字相同；`settled_by`、`kind`、`check_out` 正确；<br>• 标识 `HJ…01`，同苗圃同日第二组为 `…02`，另一出园日回到 `01`；<br>• 不同电话、不同苗圃、没有客户资料、已结算、已作废、停用单号、不存在、出园日在暂停中各一例：409，`orders` 列出问题，库中没有任何结算与 `checkout_groups` 行；<br>• 重复提交 409 `order_closed`，只有一个标识；<br>• 两个请求同时提交同一组：一个 201、一个 409，库中一组；两个请求同时提交同苗圃同日的不同组：序号 01、02，不撞号；<br>• 422 各项；财务 403；<br>• `GET /api/v1/checkout-groups/{id}`、结算明细的 `group`、详情的 `order.checkoutGroup`；单独出园的单为 `null`；<br>• `checkout-companions` 的 `orders`、`selectable`、`deniedReason`、`excluded`，没有客户资料时的形状；<br>• 测试清理入口连带删除 `checkout_groups` | AC7、AC8、AC-109、FR-091、FR-092、FR-098～FR-101、FR-105 |
-| `finance.test.mjs`（新） | • 迁移：先按上线前的 `accounts` 结构建表并写入前台、主管账号，执行 `migrate` 两次；之后可以写入 `finance`；主管以外写 `nursery` 被约束拒绝；原账号能登录，`/me` 不变（主管多 `nursery: null`）；<br>• 运行 `scripts/accounts.mjs`：`--role finance`；`--nursery QS` 设定；不带 `--nursery` 重设密码时保留；`--nursery` 配前台退出码 2；格式不对退出码 2；输出逐字；<br>• 财务对第 4.9 节每个写操作都得到 403 `finance_read_only`，单子（详情、通知、暂停、结算）不变；财务读列表、详情、结算明细 200；寄养单导出 403；详情 `permissions` 原因都为 `finance`；<br>• 前台、主管的详情 `permissions` 与改动前相同（以固定造数逐字比较）；<br>• `POST /api/test/accounts` 的 `finance`、`nursery` 规则 | AC10、AC-110、FR-001～FR-003、FR-110～FR-112、EX-3、EX-5、EX-6 |
+| `checkout-group.test.mjs`（新） | • 两张同电话同苗圃的单一起结账：201，两张单都已结束；每张的 `detail` 与在另一个临时模式中同样造数后单独出园得到的 `detail` 逐字相同；`settled_by`、`kind`、`check_out` 正确；<br>• 标识 `HJ…01`，同苗圃同日第二组为 `…02`，另一出园日回到 `01`；<br>• 不同电话、不同苗圃、没有客户资料、已结算、已作废、停用单号、不存在、出园日在暂停中各一例：409，`orders` 列出问题，库中没有任何结算与 `checkout_groups` 行；<br>• 本单（第一个单号）不存在、是停用单号各一例：409，本单报 `not_found`／`number_retired`，其他单（电话、苗圃各不相同）不报 `phone_mismatch`、`nursery_mismatch`、`no_customer`，出园日有问题的照报，服务不出 500；本单已作废但其他单电话不同一例：其他单仍报 `phone_mismatch`；<br>• 重复提交 409 `order_closed`，只有一个标识；<br>• 两个请求同时提交同一组：一个 201、一个 409，库中一组；两个请求同时提交同苗圃同日的不同组：序号 01、02，不撞号；<br>• 422 各项；财务 403；<br>• `GET /api/v1/checkout-groups/{id}`、结算明细的 `group`、详情的 `order.checkoutGroup`；单独出园的单为 `null`；<br>• `checkout-companions` 的 `orders`、`selectable`、`deniedReason`、`excluded`，没有客户资料时的形状；<br>• 测试清理入口连带删除 `checkout_groups` | AC7、AC8、AC-109、FR-091、FR-092、FR-098～FR-101、FR-105 |
+| `finance.test.mjs`（新） | • 迁移：先按上线前的 `accounts` 结构建表并写入前台、主管账号，执行 `migrate` 两次；第一次之后上线前的角色约束已不在；第二次执行前后，`accounts_role_allowed`、`accounts_nursery_supervisor`、`accounts_nursery_format` 三条约束在 `pg_constraint` 中的 `oid` 不变（没有被删掉重建）；之后可以写入 `finance`；主管以外写 `nursery` 被约束拒绝；原账号能登录，`/me` 不变（主管多 `nursery: null`）；<br>• 运行 `scripts/accounts.mjs`：`--role finance`；`--nursery QS` 设定；不带 `--nursery` 重设密码时保留；`--nursery` 配前台退出码 2；格式不对退出码 2；输出逐字；<br>• 财务对第 4.9 节每个写操作（不带查询参数）都得到 403 `finance_read_only`，单子（详情、通知、暂停、结算）不变；带多余查询参数时得到 400 `invalid_query`，单子同样不变；财务读列表、详情、结算明细 200；寄养单导出 403；详情 `permissions` 原因都为 `finance`；<br>• 前台、主管的详情 `permissions` 与改动前相同（以固定造数逐字比较）；<br>• `POST /api/test/accounts` 的 `finance`、`nursery` 规则 | AC10、AC-110、FR-001～FR-003、FR-110～FR-112、EX-3、EX-5、EX-6 |
 
 端到端（`e2e/`，对着测试环境）：
 
@@ -877,7 +889,7 @@ WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3
 | --- | --- | --- |
 | `statement.spec.mjs`（新） | 财务账号：<br>• 顶栏“财务”与“对账单”；<br>• 选苗圃、月份，看表格各行、合计、五个概要数；<br>• 单号链接打开结算页，合计与行应收相同；<br>• AC3 的补登标记与上方提示；2 月对账单不含那张单，续寄原单在 2 月；<br>• AC4 三个算例的显示（`66.50`、`22.225`、`-0.025`、`2 天 · 6.30`、`0.05`）；<br>• AC5 分段标题与顺序；<br>• AC6 断号行文字、删除线、作废醒目、点“在其他月份结算”的月份跳到那个月；<br>• 点一起结账标识同组标亮；“本月一起结账”一节；<br>• 本月提示截至今天；缺省为第一个苗圃、上个月；月份选项没有将来的月份；<br>• 地址上的将来月份、`1999-12`、`month=2027-13`、`nursery=` 为空、`nursery` 出现两次、`foo=1` 的逐条提示，且没有任何金额、导出按钮禁用；<br>• 没有单子的月份；<br>• 160 行时一页全部列出、滚动后表头仍可见（`boundingBox` 顶端不变）；<br>• 页面上没有客户姓名与电话；<br>• 导出：文件名、工作表名、逐格与屏幕表格相同（单号、顺序、拆分、断号、标识、合计）、表头第 4 行冻结；没有单子的月份也能导出。<br>主管账号（所属苗圃为本用例苗圃）：<br>• 只有本苗圃、不可改；缺省上个月；<br>• 打开他苗圃的地址看到“只能查看本苗圃的对账单”与链接；直接打开 `/statements/export?nursery={他苗圃}` 没有下载、看到“不能导出”；<br>• 寄养单列表、详情、作废、转待处置照旧可用。<br>没有所属苗圃的主管：看到“看不到任何苗圃的对账单”，不能导出。<br>前台：顶栏没有“对账单”；打开 `/statements` 与 `/statements/export` 看到“不能查看对账单”／“不能导出”，没有下载。<br>查看、导出前后结算页金额相同。<br>续寄原单的行写“续寄 · {日期}”与“续成 {新单号}”，概要写出出园、续寄原单各几张 | AC1～AC6、AC9、AC11～AC13、AC-101～AC-108、AC-111 |
 | `group-checkout.spec.mjs`（新） | 前台与主管各做一次：<br>• 勾选同电话同苗圃的第二张，预览逐张、`#group-sum` 等于两行之和，按钮“确认 2 张一起出园并结算”；<br>• 确认后到结果页，标识、各单应收、组总额、结算明细链接；<br>• 两张单的结算页、详情页有说明条与同组单号；<br>• 确认前以同一出园日对每张单调用 `GET …/checkout-preview`（即单张出园会得到的结算），确认后各单结算页的合计与逐盆明细与之相同；<br>• 不同苗圃的行禁用并写原因；已结算、已作废的只在表下一句里；没有客户资料的单只能单独出园；<br>• 勾选的一张出园日在暂停中时按钮禁用、逐张原因，两张都没有结算；<br>• 换到 2027-03-01 前后的出园日，预览标出版本；<br>• 只勾本单时预览、按钮、确认后去结算明细与现在相同，没有标识；<br>• 重复提交（再次 `POST` 同一组）409、对账单上只有一个标识 | AC7、AC8、AC-109、AC-113、EX-1 |
-| `finance.spec.mjs`（新） | 财务：<br>• 列表只读说明、导出按钮禁用；<br>• 详情办理按钮禁用、只读说明、没有记通知表单与暂停链接，“查看结算明细”可用；<br>• 直接打开出园、续寄、转待处置、登记暂停、修改回园日、撤销暂停、作废、转苗圃各页只看到“财务账号不能办理寄养单业务。”；<br>• 以财务会话直接 `POST` 各写操作得 403，单子不变 | AC10、FR-110～FR-112 |
+| `finance.spec.mjs`（新） | 财务：<br>• 列表只读说明、导出按钮禁用；<br>• 详情办理按钮禁用、只读说明、没有记通知表单与暂停链接，“查看结算明细”可用；<br>• 直接打开出园、续寄、转待处置、登记暂停、修改回园日、撤销暂停、作废、转苗圃各页只看到“财务账号不能办理寄养单业务。”；<br>• 以财务会话直接 `POST` 各写操作（不带查询参数）得 403，单子不变 | AC10、FR-110～FR-112 |
 
 ### 8.3 测试缺口（公开入口验证不了，只能由开发者测试证明；核验记为 `test-gap`，验收（G4）时交产品负责人逐条确认）
 
@@ -952,6 +964,16 @@ DELETE FROM accounts WHERE role = 'finance';
    财务账号的姓名与密码哈希随之删除；重新上线后由运维重新建。
 2. **回退本交付的合并提交，重新部署上一版镜像。** 上一版代码不读 `accounts.nursery`、`settlements.group_id`、`checkout_groups`；它写 `settlements` 时列出列名，`group_id` 留空，所以不需要先改库，服务即可正常运行。
 3. 默认**保留**新列、新表与其中的数据，以便修复后重新上线时，一起结账的标识与主管的所属苗圃直接可用。
+   - 注意：保留时约束 `accounts_nursery_supervisor`（只有主管可以有所属苗圃）仍在，而上一版的账号脚本（`repo.upsertAccount`）更新账号时不清除 `nursery`。回退期间运维如果把一位已设定所属苗圃的主管改为前台，保存会被这条约束拒绝（脚本只输出错误类名，退出码 1）。
+   - 回退期间需要改这类账号的角色时，先清空它的所属苗圃，再运行上一版账号脚本：
+     ```sql
+     UPDATE accounts SET nursery = NULL WHERE login = '<账号>';
+     ```
+   - 或者在第 2 步之后只删除这一条约束（重新上线时第 3 节的迁移会把它加回；加回前若有非主管账号带所属苗圃，按上一条先清空）：
+     ```sql
+     ALTER TABLE accounts DROP CONSTRAINT IF EXISTS accounts_nursery_supervisor;
+     ```
+   - 上一版账号脚本改主管密码、新建前台或主管账号不受影响。
 4. 只有在明确决定要彻底撤掉时，才在第 2 步之后执行：
 
 ```sql
@@ -984,7 +1006,7 @@ ALTER TABLE accounts DROP CONSTRAINT IF EXISTS accounts_nursery_supervisor,
 没有发现与意图矛盾、做不到或缺少必须规则的地方。逐条对照了意图 AC1～AC13、规格细化与 AC-101～AC-115、R1～R16，每一条在第 8.2 节都有用例或在第 8.3 节列为测试缺口。下面几点不需要退回规格，批准时请技术负责人知悉：
 
 - **RS-1（一起结账是口径以外的做法）**：团队口径没有合并结账的条文。意图 Q1 由人决定采用“各单分别计算、只记一个标识”，规格第 12 节写明留待 G4 复核。本计划按此实现，每张单的计费调用同一个 `settle`，没有新增任何计费规则。
-- **RS-2（一起结账标识超过 99 的写法规格没有写）**：R6 定为“当天两位序号”，没有写同一苗圃同一天超过 99 次一起结账时怎么办。本计划写成三位、不拒绝办理（D-8）。按现在两位主管、一个前台的规模不会发生。
+- **RS-2（一起结账标识超过 99 的写法规格没有写）**：R6 定为“当天两位序号”，没有写同一苗圃同一天超过 99 次一起结账时怎么办。已由产品负责人决定（DC-HT-DLV-20261229-472CCB49A93A-0001）：第 100 次起写成三位序号（如 `HJ270620QS100`），照常办理（D-8）。按现在两位主管、一个前台的规模不会发生。
 - **RS-3（导出时间取浏览器时钟）**：A-6 要求导出时间写到分钟、按苗圃所在地时区。文件在浏览器中写成（D-1），导出时间取浏览器当前时刻再换成苗圃所在地时区。用户电脑时钟不准时，这一格会跟着不准；对账单内容不受影响。
 - **RS-4（财务能读一起结账候选接口）**：这个接口只读，返回的同电话单子与客户资料，财务在寄养单列表上本来就能看到（FR-110），所以不拒绝财务读取。页面上财务不会走到这一步。
 
@@ -1000,7 +1022,7 @@ ALTER TABLE accounts DROP CONSTRAINT IF EXISTS accounts_nursery_supervisor,
   - 两个请求同时结同一张单：都先按单号顺序 `FOR UPDATE`，后到的在前者提交后看到已结束，整次 409；
   - 同苗圃同出园日的两组同时提交：咨询锁使序号依次分配；
   - 由集成测试的并发用例覆盖。
-- **TR-5（角色约束的迁移）**：上线前的约束是列约束，自动命名。迁移按约束定义找出它（含 `role`、不含 `finance`），不依赖约束名。迁移可重复执行：第二次执行时，旧约束已不在，新约束已存在，什么也不做。由 `finance.test.mjs` 的迁移用例覆盖。
+- **TR-5（角色约束的迁移）**：上线前的约束是列约束，自动命名。迁移按约束定义找出它（含 `role`、不含 `finance`），不依赖约束名；本次新加的三条约束按约束名排除在查找之外（`accounts_nursery_supervisor` 的定义同样含 `role`、不含 `finance`）。迁移可重复执行：第二次执行时，旧约束已不在，新加的三条被排除且已存在，什么也不删、什么也不加，不对账号表加排他锁、不重新校验全表。由 `finance.test.mjs` 的迁移用例覆盖，断言第二次执行前后三条约束的 `oid` 不变。
 
 ### 11.3 拆分建议
 
@@ -1022,10 +1044,10 @@ ALTER TABLE accounts DROP CONSTRAINT IF EXISTS accounts_nursery_supervisor,
 | D-2 | 对账单不存库，每次按 `settlements` 现算 | 对账单只读、不重算金额（BR-1）；补登的单子要能出现在已对过的月份（FR-021），现算天然满足；不需要“月结快照”（意图不做月结锁定） |
 | D-3 | 一起结账用新表 `checkout_groups` 加 `settlements.group_id`，结算的 `detail` 不动 | BR-4 只新增标识与成员关系；`detail` 不动，所以结算明细与单独出园逐字相同（AC7、AC13）；一张单只有一条结算，`group_id` 放在结算上天然保证“至多属于一组” |
 | D-4 | 出园页的逐张预览复用现有 `checkout-preview`，不新增批量预览接口 | 每张单的预览与提示文字就是它单独出园时的那一份（FR-095、FR-096），不用再写一套；确认时服务端在事务内重新校验（FR-098），预览只是显示 |
-| D-5 | 财务的拒绝放在写操作的最前面，早于读请求体与查库 | 不论请求内容如何，财务都不会改动任何数据，也不会因单号不存在等先得到别的错误（AC10）；前台、主管的判断顺序不变 |
+| D-5 | 财务的拒绝放在写操作处理函数的开头：路由的查询参数检查之后，读请求体与查库之前 | 不论请求体内容如何，财务都不会改动任何数据，也不会因单号不存在等先得到别的错误（AC10）；查询参数检查由服务在进入处理函数前统一执行，不为财务改动这一共同顺序，带多余查询参数时得到 400，同样不改动数据；前台、主管的判断顺序不变 |
 | D-6 | 缺省月份“上个月”早于最早有结算的月份时，取最早有结算的月份 | R2 定为上个月；只在系统刚开始使用、上个月还没有任何结算时会遇到。这时上个月不在可选范围（R1），取范围内最接近的一个，而不是显示“月份不合要求” |
 | D-7 | 旧单号段按单号文字的码点顺序排列 | 旧单号是任意文字，没有年份与流水可解析；码点顺序确定、与数据库排序规则无关，页面与导出一致 |
-| D-8 | 一起结账序号超过 99 时写成三位，不拒绝办理 | 见 RS-2；拒绝会让一起结账在极端情况下办不了，三位不会与两位撞号（标识整体唯一由主键保证） |
+| D-8 | 一起结账序号超过 99 时，第 100 次起写成三位，照常办理（产品负责人已接受，DC-HT-DLV-20261229-472CCB49A93A-0001） | 见 RS-2；拒绝会让一起结账在极端情况下办不了，三位不会与两位撞号（标识整体唯一由主键保证） |
 | D-9 | 对账单接口 400 时也带 `options` | 页面在条件不合要求时仍要显示苗圃、月份选择，让用户重新选（ER-1），而不必再请求一次；这时已经确认过账号有权查看 |
 | D-10 | 账号脚本不带 `--nursery` 时保留主管原来的所属苗圃；改为非主管时自动清除 | 运维给主管重设密码时不会误清所属苗圃；约束保证只有主管有所属苗圃（FR-002） |
 | D-11 | 测试造数入口给主管设定的所属苗圃只能是测试苗圃 | 测试账号不应看到真实苗圃的对账单；与现有入口“只碰测试苗圃”的保护一致 |
@@ -1040,7 +1062,7 @@ ALTER TABLE accounts DROP CONSTRAINT IF EXISTS accounts_nursery_supervisor,
 
 - **H-1（Excel 能打开带数字格式与红色字体的不压缩 .xlsx）**：
   - 依据：004 已用同样的不压缩写法与行内字符串导出寄养单；本次只在 `styles.xml` 增加标准的 `numFmts`、字体颜色与 `cellXfs`，都是 SpreadsheetML 的基本部件。
-  - 本环境没有 Excel，开发者测试只能核对文件结构、CRC、单元格值与样式编号。
+  - 本环境没有 Excel，开发者测试只能核对文件结构、CRC、单元格值与样式编号；本版另加 `styles.xml` 各部分先后、`count` 与实际条数一致、样式引用都存在的断言（第 4.10、8.2 节），这是 Excel 最常报“需要修复”的几处。
   - 依赖它的决定：D-1、D-14。
   - 后备做法：验收时如果 Excel 提示文件有问题，先去掉数字格式（显示位数交给 Excel 的“常规”格式），再不行就沿用 004 H-1 的后备做法（压缩部件、共享字符串表）。只改 `xlsx.mjs`，接口与页面不变。
 
@@ -1052,9 +1074,22 @@ ALTER TABLE accounts DROP CONSTRAINT IF EXISTS accounts_nursery_supervisor,
 
 ## 15. 计划审查意见与人的决定怎么处理的
 
-这是第 1 版计划，还没有计划审查意见。
+### 15.1 第 1 版的计划审查意见（全部接受，没有不同意的）
 
-用到的人的决定：
+| 意见 | 怎么改的 |
+| --- | --- |
+| 一起结账序号超过 99 的做法交人决定 | 产品负责人回答“手册没有规定，按你的推荐”（DC-HT-DLV-20261229-472CCB49A93A-0001）。第 4.8 节、RS-2、D-8 改为已决定：第 100 次起写成三位序号（如 `HJ270620QS100`），照常办理 |
+| 角色约束的迁移每次启动都会删掉再重建 `accounts_nursery_supervisor` | 核对属实（该约束定义含 `role`、不含 `finance`）。第 3 节查找旧约束时按约束名排除本次新加的三条；TR-5 改写；`finance.test.mjs` 的迁移用例断言第二次执行前后三条约束的 `oid` 不变 |
+| 回退后保留新约束时，旧版账号脚本把有所属苗圃的主管改成前台会失败 | 核对属实（现有 `upsertAccount` 的 `ON CONFLICT … DO UPDATE` 不碰 `nursery`）。第 10 节第 3 步写明这一情况，以及两种处理：先清空该账号的所属苗圃，或在回退第 2 步之后只删这一条约束 |
+| AC9“能用 Excel 打开”补一条样式文件结构的单元测试 | 第 4.10 节写明各部分先后与 `count` 由实际条数算出；`xlsx-statement.test.mjs` 断言先后、数量与样式引用；H-1 相应补充。AC9 中“用 Excel 打开”仍是测试缺口（第 8.3 节） |
+| 一起结账的本单不存在或已停用时，其他单怎样比电话与苗圃 | 第 4.7 节补写：本单不存在或停用时其他单只判断第 1～3 条与出园日；本单已作废或已结束但能读到时仍按它的电话与苗圃比较。单元测试与集成测试各补用例 |
+| “财务拒绝最先判断”与现有的查询参数检查先后不符 | 核对属实（`app.mjs` 在进入处理函数前统一检查 `route.query`）。第 1、2、4.9、5.3、5.8 节与 D-5 改为“在路由的查询参数检查之后、读请求体之前”；集成测试只在不带查询参数时断言 403，带多余查询参数时断言 400 且单子不变 |
+
+顺带修正（同一类问题）：对账单接口的权限判断要早于读查询参数（第 4.6 节第 2、3 步），所以第 4.6 节写明该路由声明 `query: null`、在处理函数内自己调用 `readQuery`，与现有列表、导出接口相同。
+
+### 15.2 用到的人的决定
+
+- 一起结账序号超过 99（DC-HT-DLV-20261229-472CCB49A93A-0001）：第 4.8 节、D-8；
 - R4 的回答（对账单页面和导出文件都不显示客户姓名和电话）：第 5.1 节响应中没有客户资料，第 4.10 节文件中没有客户列，第 6.1 节页面说明；
 - 批准原型时的 R1～R3、R5～R16：
   - R1、R2：第 4.2、4.6 节；
