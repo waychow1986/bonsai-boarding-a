@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按第 1 轮计划审查意见与人的决定修订编码计划为第 2 版：测试时钟拆成业务时钟与登录时钟（切换日期不再被退出登录），出园与续寄预览的 400 错误体不回显参数原值，补 AC15 逐状态续寄测试，写明核验的测试令牌来源与 AC-111 用测试苗圃代替，登录跳转排除 /\\ 开头地址；按 DC-0001～0003 记下 T-7、T-8 已接受、规格不回退并按运维脚本登记实现。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/001-v1/plan.md",
+    ".ai-delivery/features/001-v1/runtime/deployment.json",
+    "docs/dependencies.json",
+    "docs/deployment.json",
+    "scripts/probes/db.sh"
+  ],
+  "narrowings": [
+    "EX-1（登记规则不变）：持久化的登记函数（运维脚本与测试造数入口共用）在现有校验之外多拒绝格式正确但不是真实日历日的日期（如 2027-02-30），消息沿用“{字段} 不是 YYYY-MM-DD 格式”，因为数据库日期列存不下这种值；现有内存版 createOrder 行为不变；技术负责人已按 DC-HT-DLV-20261228-9066B8F16CA6-0001 接受（plan.md 第 12 节 T-8）。"
+  ]
+}

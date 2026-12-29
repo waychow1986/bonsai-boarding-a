@@ -1,0 +1,217 @@
+# 接口契约：苗圃寄养网页服务 `web`
+
+本文是编码计划第 5 节接口契约的正式文本（计划第 2 节第 5 步），改接口时同步改这里。页面与接口由同一进程提供（`src/server/main.mjs`）。
+
+## 1. 共同约定
+
+- 基础路径 `/api/v1`；请求与响应体都是 `application/json; charset=utf-8`。
+- 写操作（POST）只接受 `Content-Type: application/json`，否则 415 `unsupported_media_type`；请求体上限 64 KB，超出 413 `payload_too_large`；不是合法 JSON 或不是对象 400 `invalid_body`。
+- 日期一律 `YYYY-MM-DD` 字符串（苗圃所在地的日历日）；金额、单价、盆径一律十进制字符串（如 `"66.675"`、`"88.7"`、`"40"`），不用 JSON 数字。
+- “今天”= 服务端当前时刻在配置时区 `AIDH_CONFIG_NURSERY_TIME_ZONE` 下的日历日。
+- 登录状态：Cookie `boarding_session`（`HttpOnly`、`SameSite=Lax`、`Path=/`；请求头 `X-Forwarded-Proto: https` 时加 `Secure`）。除 `POST /api/v1/session` 外，`/api/v1` 下所有接口没有有效会话时一律 401 `unauthenticated`，不返回任何寄养单数据、不做任何改动。
+- 登录后 12 小时内没有任何已登录请求即失效（整 12 小时失效）；失效后按未登录处理。
+- 所有响应带 `Cache-Control: no-store`（`/assets/*` 为 `no-cache`）与 `X-Content-Type-Options: nosniff`；页面另带 `Content-Security-Policy: default-src 'self'`。
+
+### 1.1 错误体
+
+```json
+{
+  "error": {
+    "code": "invalid_query",
+    "message": "给人看的中文说明",
+    "params": [ { "name": "status", "reason": "not_allowed" } ],
+    "context": { "checkIn": "2027-06-10", "today": "2027-07-09" },
+    "fields": [ { "name": "checkOut", "code": "before_check_in", "message": "出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。" } ]
+  }
+}
+```
+
+- `params` 只在查询参数错误（400 `invalid_query`）时出现；`fields` 只在请求体字段错误（422 `validation_failed`）时出现；`context` 只在出园预览、续寄预览的 400 中出现，只含单子的进园日 `checkIn` 与服务的今天 `today`。
+- 查询参数的错误体（`message`、`params`、`context`）一律不回显参数原值；`message` 只写参数名与原因。请求体字段错误的 `fields[].message` 可以带用户填的日期或单号。
+
+### 1.2 查询参数（本服务所有接口一致）
+
+- 每个接口只认本文列出的参数名；出现未列出的参数名时 400，`reason: "unknown"`（拒绝，不忽略）。
+- 同一参数出现不止一次 400，`reason: "duplicated"`；空值 400，`reason: "empty"`。
+- 没有列出查询参数的接口，出现任何参数都按 `unknown` 返回 400。
+- 列表页 `/orders` 把地址栏的查询串原样交给列表接口，所以列表页地址上多出的参数同样显示“列表条件不合要求”。
+
+### 1.3 通用错误码
+
+| 状态 | `code` | 含义 |
+| --- | --- | --- |
+| 400 | `invalid_query` / `invalid_body` / `invalid_test_clock` | 查询参数、请求体、测试时钟头不合要求 |
+| 401 | `unauthenticated` / `invalid_credentials` | 未登录 / 登录失败 |
+| 403 | `forbidden` | 没有权限（前台转待处置） |
+| 404 | `not_found` | 单号不存在、路径不存在 |
+| 405 | `method_not_allowed` | 方法不支持（含修改、删除通知） |
+| 409 | `order_closed` / `not_in_custody` / `transfer_conditions_unmet` | 单子已结束 / 不是代管 / 转待处置条件不满足 |
+| 413 | `payload_too_large` | 请求体超过 64 KB |
+| 415 | `unsupported_media_type` | 写操作不是 `application/json` |
+| 422 | `validation_failed` | 请求体字段不合要求，`fields` 全部列出 |
+| 500 | `internal_error` | 消息固定为“系统出错了，请稍后再试。”，不带细节 |
+
+## 2. 登录与会话
+
+| 方法与路径 | 请求 | 成功 | 失败 |
+| --- | --- | --- | --- |
+| `POST /api/v1/session` | `{ "login": string, "password": string }`，都必填、非空；不接收跳转地址，其他字段忽略 | 200 `{ "account": Account }`，并设 Cookie | 400 `invalid_body`（`fields` 列出缺的字段名）；401 `invalid_credentials`，消息固定为 `账号或密码不正确。连续输错 5 次，账号将锁定 15 分钟。`——账号不存在、密码错误、处于锁定都返回这一个错误 |
+| `DELETE /api/v1/session` | — | 204，删除会话并清 Cookie | 没有会话时也返回 204 |
+| `GET /api/v1/me` | — | 200 `{ "account": Account, "today": "YYYY-MM-DD" }` | 401 |
+
+`Account = { "login": string, "name": string, "role": "front" | "supervisor", "roleLabel": "前台" | "主管" }`
+
+锁定：同一账号连续输错 5 次，从第 5 次输错的时刻起锁定 15 分钟（整 15 分钟可以登录）；锁定期间不校验密码、不计数、不延长锁定；一次成功登录后重新计数。
+
+## 3. 寄养单
+
+### 3.1 `GET /api/v1/orders` 列表
+
+查询参数（全部可省略）：
+
+| 参数 | 允许的取值 | 缺省 | 不合要求时 `params[].reason` |
+| --- | --- | --- | --- |
+| `status` | `all`、`boarding`、`awaiting_pickup`、`custody`、`pending_disposal`、`closed` | `all` | `not_allowed`、`empty`、`duplicated` |
+| `nursery` | 现有寄养单中出现过的苗圃代码之一（区分大小写） | 全部苗圃 | `not_found`、`empty`、`duplicated` |
+| `id` | 非空文字，按完整单号精确匹配，前后空白不去掉 | 不按单号查找 | `empty`、`duplicated` |
+| `page` | 十进制正整数，1 到总页数（没有结果时只有第 1 页） | `1` | `not_integer`、`out_of_range`、`empty`、`duplicated` |
+
+多个参数同时不合要求时 `params` 全部列出。`message` 写“列表条件不合要求：{参数中文名}{原因}”，参数中文名为 状态 / 苗圃 / 寄养单号 / 页码。
+
+200 响应：
+
+```json
+{
+  "today": "2027-07-09",
+  "counts": { "all": 27, "boarding": 9, "awaiting_pickup": 3, "custody": 5, "pending_disposal": 2, "closed": 8 },
+  "nurseries": ["LS", "QS"],
+  "page": 1, "pageSize": 20, "total": 27, "totalPages": 2, "from": 1, "to": 20,
+  "items": [ OrderRow ]
+}
+```
+
+- 排序：待处置 → 代管 → 待取 → 在养 → 已结束；同一状态内未结束的按约定取回日升序，已结束的按出园日降序；再按单号升序。
+- `counts` 按苗圃、单号条件计算，不受状态条件影响。
+
+`OrderRow = { "id", "nursery", "checkIn", "pickupDate", "checkOut": string|null, "potCount": number, "renewedFrom": string|null, "status": StatusView, "lastNoticeDate": string|null, "noticeCount": number }`
+
+`StatusView = { "code", "label": "在养"|"待取"|"代管"|"待处置"|"已结束", "daysToPickup"?, "overdueDays"?, "custodyDay"?, "transferable"?, "transferredOn"?, "transferredByName"?, "checkOut"? }`——只带当前状态用到的字段；`transferable` 只在代管时出现，为转待处置三条条件是否全部满足。
+
+状态规则（k = 今天 − 约定取回日）：已出园 → `closed`；已转待处置 → `pending_disposal`；k ≥ 8 → `custody`（`custodyDay = k − 7`）；0 ≤ k ≤ 7 → `awaiting_pickup`（`overdueDays = k`）；其余 → `boarding`（`daysToPickup = −k`）。
+
+### 3.2 `GET /api/v1/orders/{id}` 详情
+
+没有查询参数。200 响应：
+
+```json
+{
+  "today": "2027-07-09",
+  "order": {
+    "id", "nursery", "orderedOn", "checkIn", "pickupDate", "checkOut": null,
+    "pots": [ { "seq": 1, "diameterCm": "42", "dailyPrice": "6.00", "isLarge": true } ],
+    "renewedFrom": null, "renewedTo": null,
+    "status": StatusView,
+    "timeline": [ { "status": "boarding", "state": "passed"|"current"|"future"|"skipped", "since": "2027-06-10"|null } ],
+    "notices": [ { "date": "2027-06-20", "counted": true, "recordedByName": "刘芳" } ],
+    "transfer": null | { "allMet": false, "items": [ TransferItem ] },
+    "transferInfo": null | { "on": "2027-07-09", "byName": "李建国" },
+    "settlementSummary": null | { "careDays": 21, "minimumFillDays": 0, "surchargeDays": 2, "total": "92.0" }
+  },
+  "permissions": { "canCheckout": true, "canRenew": true, "canNote": true, "canTransfer": false, "transferDeniedReason": "role" | "status" | null }
+}
+```
+
+- `notices` 按日期升序，`counted = date ≥ pickupDate`。
+- `transfer` 只在代管时有值；`TransferItem = { "key": "custody_days"|"notice_count"|"notice_span", "result": "met"|"unmet"|"undetermined", "custodyDay"?, "earliestOn"?, "validCount"?, "ignoredDates"?, "first"?, "last"?, "spanDays"? }`。有效通知不足 2 次时 `notice_span` 为 `undetermined`，不算未满足。
+- `permissions.canTransfer` 只在“代管且当前账号是主管”时为真；前台看代管单时 `transferDeniedReason = "role"`，单子不是代管时为 `"status"`。
+
+### 3.3 `POST /api/v1/orders/{id}/notices` 记录取回通知
+
+请求 `{ "date": "YYYY-MM-DD" }`。201 `{ "notice": { "date", "counted", "recordedByName" } }`。记录人取当前会话的账号，请求体中其他字段一律忽略。失败：422 `validation_failed`（`date`：`invalid_date`、`after_today`、`before_check_in`、`duplicate_date`）；409 `order_closed`；404。
+
+不提供修改、删除通知的接口：对 `…/notices` 或 `…/notices/{date}` 的 PUT、PATCH、DELETE 返回 405 `method_not_allowed`。
+
+### 3.4 `GET /api/v1/orders/{id}/checkout-preview?checkOut=YYYY-MM-DD` 出园预览
+
+`checkOut` 可省略，缺省为今天。只读，不写库。单子已结束 409 `order_closed`。不合要求时 400 `invalid_query`：
+
+- `params: [{ "name": "checkOut", "reason": "invalid_date"|"before_check_in"|"after_today"|"empty"|"duplicated" }]`，或出现其他参数名时 `{ "name": 该参数名, "reason": "unknown" }`；
+- `context: { "checkIn", "today" }`；
+- `message` 不带参数原值：`出园日不是有效的日期。` / `出园日早于进园日 {checkIn}，请重新选择。` / `出园日晚于今天 {today}，请重新选择。` / `出园预览条件不合要求：{参数名}{为空|重复|不认识}。`
+- 页面用自己出园日框里的值与 `context` 拼出提示，例如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`
+
+200 `{ "settlement": Settlement }`（`kind: "preview"`）。
+
+### 3.5 `POST /api/v1/orders/{id}/checkout` 确认出园
+
+请求 `{ "checkOut": "YYYY-MM-DD" }`。事务内锁住原单后重新校验、重新计算，写出园日与结算。201 `{ "settlement": Settlement }`（`kind: "checkout"`）。失败：422（`checkOut`：`invalid_date`、`before_check_in`、`after_today`，消息如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`）；409 `order_closed`（含同一单重复确认，已有结算不变）。
+
+### 3.6 `GET /api/v1/orders/{id}/settlement` 结算明细
+
+200 `{ "settlement": Settlement }`，原样返回确认时保存的结算。单子没有结算时 404。
+
+### 3.7 `GET /api/v1/orders/{id}/renewal-preview?renewOn=YYYY-MM-DD` 续寄预览
+
+`renewOn` 可省略，缺省为今天；参数错误的写法同出园预览（参数名 `renewOn`，消息为 `续寄日不是有效的日期。` / `续寄日早于原单进园日 {checkIn}，请重新选择。` / `续寄日晚于今天 {today}，请重新选择。` / `续寄预览条件不合要求：{参数名}{为空|重复|不认识}。`）。
+
+200 `{ "settlement": Settlement, "newOrderDefaults": { "nursery", "orderedOn", "checkIn", "pots": [...] } }`。
+
+### 3.8 `POST /api/v1/orders/{id}/renewal` 确认续寄
+
+请求 `{ "renewOn", "newOrderId", "newPickupDate" }`。一个事务内：锁住原单 → 校验全部字段（全部列出）→ 原单按 `renewOn` 结算（`kind: "renewal"`）并写出园日 → 插入新单（下单日期、进园日 = `renewOn`，苗圃、盆同原单，续自原单）。任一步失败整体回滚。201 `{ "settlement": Settlement, "newOrder": { "id" } }`。
+
+失败：422，`fields` 中：`renewOn`（`invalid_date`、`before_check_in`、`after_today`）、`newOrderId`（`required` `请填写新寄养单号。`、`exists` `寄养单 {newOrderId} 已存在，请换一个单号。`；并发插入撞号时同样返回 `exists`）、`newPickupDate`（`invalid_date`、`not_after_renew_on` `新约定取回日必须晚于续寄日 {renewOn}。`）；409 `order_closed`。
+
+### 3.9 `POST /api/v1/orders/{id}/transfer` 转待处置
+
+请求体内容忽略（仍须 `application/json`）。判断顺序：未登录 401 → 单号不存在 404 → 当前账号不是主管 403 `forbidden`（“只有主管可以转待处置。”）→ 单子不是代管 409 `not_in_custody`（“只有代管的单子可以转待处置。”）→ 事务内锁住原单按当天重新计算条件 → 不满足 409 `transfer_conditions_unmet`，错误体另带 `"transfer": { "allMet": false, "items": [TransferItem] }`，单子保持代管 → 满足时记下转入日期（今天）与操作人，200 `{ "order": { "id", "status": StatusView, "transferInfo": { "on", "byName" } } }`。
+
+条件（按今天判断，三条都满足才可转）：今天 − 约定取回日 ≥ 38（第 31 个代管养护日起）；约定取回日当天及以后的通知 ≥ 2 次；最早与最晚一次有效通知相差 ≥ 5 天。
+
+## 4. `Settlement` 结算对象
+
+```json
+{
+  "orderId": "JY27QS0001", "kind": "preview" | "checkout" | "renewal",
+  "checkIn": "2027-03-03", "pickupDate": "2027-03-10", "checkOut": "2027-03-10",
+  "careDays": 7, "minimumFillDays": 0, "surchargeDays": 0,
+  "pots": [ {
+    "seq": 1, "diameterCm": "40", "dailyPrice": "6.35", "multiplier": "1.5", "isLarge": true,
+    "normal": { "days": 7, "unitPrice": "9.525" },
+    "custodySurcharge": { "days": 0, "unitPrice": "19.05" },
+    "disposalSurcharge": { "days": 0, "unitPrice": "19.05" },
+    "minimumFill": { "days": 0, "unitPrice": "9.525" },
+    "amount": "66.675"
+  } ],
+  "potsSum": "88.725", "total": "88.7",
+  "ranges": [ { "from": "2027-03-04", "to": "2027-03-10", "days": 7, "type": "normal" } ],
+  "daily": [ { "date": "2027-03-04", "fillIndex": null, "type": "normal", "amounts": ["9.525", "3.15"] } ]
+}
+```
+
+- 养护日：进园日次日到出园日（含）；同日进出为 0 个。不足 3 个时补足到 3 个（`minimum_fill`，不带日期，不加价）。
+- `type`：`normal`、`custody_surcharge`（约定取回日后第 8 天起，×2）、`disposal_surcharge`（转入待处置当天起，×2）、`minimum_fill`。盆径 ≥ 40 厘米倍率 1.5。
+- 逐盆金额按精确值（至少两位小数）不取整；`total` 为逐盆相加后四舍五入到角（0.05 元进一角），一位小数。
+
+## 5. 页面路由（全部 GET，返回不含数据的 HTML 骨架）
+
+| 路径 | 页面 | 未登录时 |
+| --- | --- | --- |
+| `/login` | 登录；`?reason=required` 显示“请先登录。登录后才能查看寄养单。”；登录成功后跳到 `safeNext(next)` | 正常显示。已登录时 302 到 `safeNext(next)`（只接受第 1 个字符为 `/`、第 2 个字符不是 `/` 或 `\`、不含控制字符的站内地址，其余去 `/orders`） |
+| `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
+| `/orders`、`/orders/{id}`、`/orders/{id}/checkout`、`/orders/{id}/settlement`、`/orders/{id}/renew`、`/orders/{id}/transfer` | 列表、详情、登记出园、结算、续寄、转待处置确认 | 302 到 `/login?reason=required&next=…` |
+| `/assets/*` | CSS、JS、图标（不含数据，不要求登录） | — |
+| `/healthz` | 200 `{"status":"ok"}`（能执行 `SELECT 1`），否则 503 `{"status":"unavailable"}` | — |
+
+## 6. 只在测试环境开放的入口（服务拿到 `AIDH_SECRET_TEST_HOOK_TOKEN` 时）
+
+请求头 `X-Test-Token` 与令牌一致时才开放；否则一律 404、测试时钟头一律忽略。这些入口不经登录。
+
+| 方法与路径 | 请求 | 响应与限制 |
+| --- | --- | --- |
+| `POST /api/test/accounts` | `{ "login", "name", "role", "password" }` | 新建 201 / 更新 200 `{ "account": Account }`；`login` 必须以 `test-` 开头，否则 422；不改连续输错次数与锁定 |
+| `DELETE /api/test/accounts/{login}` | — | 204；只删 `test-e2e-` 开头的账号，其他 422 |
+| `POST /api/test/orders` | 与现有登记相同的字段 | 201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$` |
+| `DELETE /api/test/nurseries/{code}` | — | 200 `{ "deletedOrders": n }`；`code` 必须是测试苗圃 |
+
+测试时钟：`X-Test-Now`（业务时钟：“今天”与业务记录时刻；可只写 `YYYY-MM-DD`）与 `X-Test-Auth-Now`（登录时钟：锁定与会话空闲；带时区的 ISO 8601 时刻），互不影响，不跨请求保存；取值不合格式时 400 `invalid_test_clock`，不回显取值。

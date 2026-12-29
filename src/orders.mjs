@@ -47,3 +47,5 @@ export function findOrder(store, id) {
 export function listOrders(store, nursery) {
   return [...store.orders.values()].filter((order) => !nursery || order.nursery === nursery);
 }
+
+export { check as validateOrderInput };

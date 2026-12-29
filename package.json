@@ -1,10 +1,24 @@
 {
   "name": "plant-boarding",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "苗圃盆栽寄养：寄养单的登记与查询",
+  "description": "苗圃盆栽寄养：寄养单、出园结算、逾期代管与续寄的网页服务",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test tests/",
+    "start": "node src/server/main.mjs",
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build-check.mjs",
+    "test:integration": "node --test --test-concurrency=1 tests-integration/",
+    "test:e2e": "npx playwright test"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
   }
 }

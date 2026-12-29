@@ -1,0 +1,8 @@
+.git
+.ai-delivery
+node_modules
+tests
+tests-integration
+e2e
+test-results
+playwright-report
