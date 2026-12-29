@@ -1,0 +1,239 @@
+{
+  "NF": "TQFK43H",
+  "NG": "TQGXC17",
+  "f": [
+    "JY26TQFK43H0001",
+    "JY26TQFK43H0002",
+    "JY26TQFK43H0003",
+    "JY26TQFK43H0004",
+    "JY26TQFK43H0005",
+    "JY26TQFK43H0006",
+    "JY26TQFK43H0007",
+    "JY26TQFK43H0008",
+    "JY26TQFK43H0009"
+  ],
+  "ac4": {
+    "csv": "单号,客户姓名,客户电话\nJY26TQFK43H0001,赵一,13711110001\nJY26TQFK43H0002,钱二,13711110002\nJY26TQFK43H0003,孙三,13711110003\nJY26TQFK43H0004,李四,13711110004\nTQFK43H-NOPE9999,不存在,13711119999\nJY26TQFK43H0005,周五,13711110005\nJY26TQFK43H0006,吴六,13711110006\nJY26TQFK43H0009,错电话,1371111000\nJY26TQFK43H0007,郑七,13711110007\nJY26TQFK43H0008,王八,13711110008\n",
+    "response": {
+      "status": 200,
+      "body": {
+        "lines": [
+          "共 10 行数据：已写入 8 张单，未写入 2 行。",
+          "未写入的行：",
+          "第 6 行　TQFK43H-NOPE9999　单号不存在",
+          "第 9 行　JY26TQFK43H0009　客户电话须为 11 位数字"
+        ],
+        "exitCode": 1
+      }
+    },
+    "after": [
+      {
+        "id": "JY26TQFK43H0001",
+        "customer": {
+          "name": "赵一",
+          "phone": "13711110001"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0002",
+        "customer": {
+          "name": "钱二",
+          "phone": "13711110002"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0003",
+        "customer": {
+          "name": "孙三",
+          "phone": "13711110003"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0004",
+        "customer": {
+          "name": "李四",
+          "phone": "13711110004"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0005",
+        "customer": {
+          "name": "周五",
+          "phone": "13711110005"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0006",
+        "customer": {
+          "name": "吴六",
+          "phone": "13711110006"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0007",
+        "customer": {
+          "name": "郑七",
+          "phone": "13711110007"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0008",
+        "customer": {
+          "name": "王八",
+          "phone": "13711110008"
+        }
+      },
+      {
+        "id": "JY26TQFK43H0009",
+        "customer": null
+      }
+    ],
+    "searchByPhone": {
+      "13711110001": [
+        "JY26TQFK43H0001"
+      ],
+      "13711110002": [
+        "JY26TQFK43H0002"
+      ],
+      "13711110003": [
+        "JY26TQFK43H0003"
+      ],
+      "13711110004": [
+        "JY26TQFK43H0004"
+      ],
+      "13711110005": [
+        "JY26TQFK43H0005"
+      ],
+      "13711110006": [
+        "JY26TQFK43H0006"
+      ],
+      "13711110007": [
+        "JY26TQFK43H0007"
+      ],
+      "13711110008": [
+        "JY26TQFK43H0008"
+      ]
+    },
+    "searchBadRowPhone": 400
+  },
+  "g": {
+    "has": "JY26TQGXC170001",
+    "g1": "JY26TQGXC170002",
+    "g2": "JY26TQGXC170003",
+    "g3": "JY26TQGXC170004",
+    "g4": "JY26TQGXC170005",
+    "g5": "JY26TQGXC170006",
+    "g6": "JY26TQGXC170007",
+    "g7": "JY26TQGXC170008",
+    "g8": "JY26TQGXC170009",
+    "g9": "JY26TQGXC170010"
+  },
+  "ac105": {
+    "response": {
+      "status": 200,
+      "body": {
+        "lines": [
+          "共 6 行数据：已写入 1 张单，未写入 5 行。",
+          "未写入的行：",
+          "第 2 行　JY26TQGXC170001　这张单已有客户资料，不覆盖",
+          "第 3 行　JY26TQGXC170002　同一单号在表格中出现多次（第 3、4 行），都不写入",
+          "第 4 行　JY26TQGXC170002　同一单号在表格中出现多次（第 3、4 行），都不写入",
+          "第 5 行　JY26TQGXC170003　客户姓名为空或超过 50 个字",
+          "第 6 行　JY26TQGXC170004　客户姓名为空或超过 50 个字"
+        ],
+        "exitCode": 1
+      }
+    },
+    "after": {
+      "has": {
+        "name": "原有客户",
+        "phone": "13822229999"
+      },
+      "g1": null,
+      "g2": null,
+      "g3": null,
+      "g4": {
+        "name": "正常写入",
+        "phone": "13822220015"
+      }
+    },
+    "leak": null
+  },
+  "ac106": {
+    "response": {
+      "status": 200,
+      "body": {
+        "exitCode": 1,
+        "lines": [
+          "补录文件第一行须为“单号,客户姓名,客户电话”，没有写入任何单子。"
+        ]
+      }
+    },
+    "after": null,
+    "twoColHeader": {
+      "status": 200,
+      "body": {
+        "exitCode": 1,
+        "lines": [
+          "补录文件第一行须为“单号,客户姓名,客户电话”，没有写入任何单子。"
+        ]
+      }
+    }
+  },
+  "ac107": {
+    "move": {
+      "order": {
+        "id": "JY26TQAVXQ20012",
+        "nursery": "TQAVXQ2",
+        "formerId": "JY26TQGXC170007"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "lines": [
+          "共 2 行数据：已写入 1 张单，未写入 1 行。",
+          "未写入的行：",
+          "第 2 行　JY26TQGXC170007　单号 JY26TQGXC170007 已转苗圃改为 JY26TQAVXQ20012，请按新单号补录"
+        ],
+        "exitCode": 1
+      }
+    },
+    "afterNew": null,
+    "afterG7": {
+      "name": "其他行",
+      "phone": "13822220018"
+    }
+  },
+  "ac108": {
+    "checkout": 201,
+    "void": 200,
+    "response": {
+      "status": 200,
+      "body": {
+        "lines": [
+          "共 2 行数据：已写入 2 张单，未写入 0 行。"
+        ],
+        "exitCode": 0
+      }
+    },
+    "g8": {
+      "status": "已结束",
+      "customer": {
+        "name": "已结束客户",
+        "phone": "13822220019"
+      }
+    },
+    "g9": {
+      "status": "已作废",
+      "customer": {
+        "name": "已作废客户",
+        "phone": "13822220020"
+      }
+    },
+    "search": [
+      "JY26TQGXC170010",
+      "JY26TQEGQYC0021"
+    ]
+  }
+}

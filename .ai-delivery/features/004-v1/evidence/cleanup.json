@@ -1,0 +1,50 @@
+{
+  "TQAVXQ2": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 14
+    }
+  },
+  "TQBTJ5K": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 3
+    }
+  },
+  "TQC8P9V": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 2
+    }
+  },
+  "TQPAIN6": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 122
+    }
+  },
+  "TQEGQYC": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 45
+    }
+  },
+  "TQDGMEX": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 5001
+    }
+  },
+  "TQFK43H": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 9
+    }
+  },
+  "TQGXC17": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 9
+    }
+  }
+}

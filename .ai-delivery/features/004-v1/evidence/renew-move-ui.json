@@ -1,0 +1,46 @@
+{
+ "withCustomer": {
+  "origin": "JY26TQAVXQ20010",
+  "section": "客户（沿用原单）\n客户姓名\n周敏\n客户电话\n13755556666\n\n续寄产生的新单沿用原单的客户姓名和电话，这里不能修改。",
+  "inputsInSection": 0,
+  "inputs": [
+   "date renew-on  2026-12-29",
+   "date new-pickup  ",
+   "text   TQAVXQ2",
+   "text new-ordered-on  2026-12-29（取续寄当天）",
+   "text   1 盆：20 厘米 / 3.00 元"
+  ],
+  "newUrl": "/orders/JY26TQAVXQ20013",
+  "newCustomer": "客户\n客户姓名\n周敏\n客户电话\n13755556666",
+  "newId": "JY26TQAVXQ20013",
+  "listRow": "JY26TQAVXQ20013\n续自 JY26TQAVXQ20010\n\t周敏\t13755556666\tTQAVXQ2\t2026-12-29\t2027-02-15\t—\t1\t在养\t还有 48 天到约定取回日\t未记录\t查看",
+  "phoneSearch": [
+   "JY26TQAVXQ20013 续自 JY26TQAVXQ20010",
+   "JY26TQAVXQ20010"
+  ]
+ },
+ "noCustomer": {
+  "origin": "JY26TQAVXQ20011",
+  "section": "客户（沿用原单）\n客户姓名\n—\n客户电话\n—\n\n原单没有客户资料，续寄出的新单同样没有。",
+  "inputsInSection": 0,
+  "inputs": [
+   "date renew-on  2026-12-29",
+   "date new-pickup  ",
+   "text   TQAVXQ2",
+   "text new-ordered-on  2026-12-29（取续寄当天）",
+   "text   1 盆：20 厘米 / 3.00 元"
+  ],
+  "newUrl": "/orders/JY26TQAVXQ20014",
+  "newCustomer": "客户\n客户姓名\n—\n客户电话\n—\n\n这张单还没有补录客户资料，按客户电话查不到。客户资料由运维补录，网页上不能填写。",
+  "newId": "JY26TQAVXQ20014",
+  "listRow": "JY26TQAVXQ20014\n续自 JY26TQAVXQ20011\n\t—\t—\tTQAVXQ2\t2026-12-29\t2027-02-15\t—\t1\t在养\t还有 48 天到约定取回日\t未记录\t查看",
+  "phoneSearchNote": "no phone to search"
+ },
+ "ac110": {
+  "detailCustomer": "客户\n客户姓名\n孙悦\n客户电话\n13911112222",
+  "info": "原单号 JY26TQAVXQ20009，12 月 29 日转苗圃后改为 JY26TQBTJ5K0003",
+  "search": "JY26TQBTJ5K0003\t孙悦\t13911112222\tTQBTJ5K\t2026-12-15\t2027-01-25\t—\t1\t在养\t还有 27 天到约定取回日\t未记录\t查看"
+ },
+ "ac4list": "JY26TQFK43H0001\t赵一\t13711110001\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0002\t钱二\t13711110002\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0003\t孙三\t13711110003\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0004\t李四\t13711110004\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0005\t周五\t13711110005\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0006\t吴六\t13711110006\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0007\t郑七\t13711110007\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0008\t王八\t13711110008\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看\nJY26TQFK43H0009\t—\t—\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看",
+ "ac4search": "JY26TQFK43H0005\t周五\t13711110005\tTQFK43H\t2026-12-01\t2027-01-31\t—\t1\t在养\t还有 33 天到约定取回日\t未记录\t查看"
+}

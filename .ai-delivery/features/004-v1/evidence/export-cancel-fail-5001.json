@@ -1,0 +1,63 @@
+{
+ "detail": {
+  "statusBeforeLeave": "正在查询要导出的寄养单…",
+  "urlAfter": "/orders/JY26TQEGQYC0045",
+  "downloadsAfter6s": [],
+  "reExport": {
+   "file": "寄养单_2026-12-29.xlsx",
+   "status": "导出完成：寄养单_2026-12-29.xlsx，共 45 行数据\n文件已开始下载。条件：全部状态；苗圃 TQEGQYC；排序：进园日从新到旧。文件中的客户电话已脱敏（如 138****5678），页面上的显示不受影响。 关闭提示"
+  }
+ },
+ "logout": {
+  "statusBeforeLogout": "正在导出 5000 张寄养单\n已写入 500 / 5000 行。导出的是点“导出 Excel”那一刻的条件（全部状态；苗圃 TQDGMEX；排序：进园日从新到旧）查出的全部单子；在列表里滚动、翻页、换条件不影响这次导出；离开寄养单列表（打开单子详情、退出）会取消这次导出。",
+  "url": "/login",
+  "downloads": []
+ },
+ "fail_500": {
+  "status": "导出没有完成：系统出错了。没有下载文件，可以再导出一次。",
+  "btnText": "导出 Excel",
+  "btnEnabled": true,
+  "downloads": 0,
+  "retryOk": true
+ },
+ "fail_abort": {
+  "status": "导出没有完成：网络连接出错。没有下载文件，可以再导出一次。",
+  "btnText": "导出 Excel",
+  "btnEnabled": true,
+  "downloads": 0,
+  "retryOk": true
+ },
+ "fail_badshape": {
+  "status": "导出没有完成：返回的数据不完整。没有下载文件，可以再导出一次。",
+  "btnText": "导出 Excel",
+  "btnEnabled": true,
+  "downloads": 0,
+  "retryOk": true
+ },
+ "ac104": {
+  "created": {
+   "order": {
+    "id": "JY26TQDGMEX0001"
+   }
+  },
+  "header": "寄养单 | 状态按“今天”的日期自动算出；转待处置只能由主管操作。 | 导出 Excel | 导出当前查询结果的全部 5001 张单，不只是这一页 | ",
+  "ms": 227,
+  "status": "导出完成：寄养单_2026-12-29.xlsx，共 5001 行数据\n文件已开始下载。条件：全部状态；苗圃 TQDGMEX；排序：进园日从新到旧。文件中的客户电话已脱敏（如 138****5678），页面上的显示不受影响。 关闭提示",
+  "limitText": false,
+  "file": {
+   "dataRows": 5001,
+   "first": [
+    "JY26TQDGMEX0001",
+    "第五千零一",
+    "135****0001",
+    "TQDGMEX",
+    "2026-12-02",
+    "2027-02-01",
+    "NUM:1",
+    null
+   ],
+   "unique": 5001,
+   "eleven": []
+  }
+ }
+}

@@ -1,0 +1,376 @@
+{
+ "ac8": {
+  "default": {
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&status=boarding&phone=13600001111",
+    "nursery": "TQPAIN6",
+    "phone": "13600001111",
+    "sort": "checkin_desc",
+    "sortText": "进园日：从新到旧",
+    "per": "20",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "1"
+    ]
+   },
+   "n": 20,
+   "pager": "共 120 条，第 1–20 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "options": [
+    "20",
+    "50",
+    "100"
+   ]
+  },
+  "p50": {
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&status=boarding&phone=13600001111&pageSize=50",
+    "nursery": "TQPAIN6",
+    "phone": "13600001111",
+    "sort": "checkin_desc",
+    "sortText": "进园日：从新到旧",
+    "per": "50",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "1"
+    ]
+   },
+   "n": 50,
+   "pager": "共 120 条，第 1–50 条，每页 50 条\n上一页\n1\n2\n3\n下一页"
+  },
+  "p100": {
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&status=boarding&phone=13600001111&pageSize=100",
+    "nursery": "TQPAIN6",
+    "phone": "13600001111",
+    "sort": "checkin_desc",
+    "sortText": "进园日：从新到旧",
+    "per": "100",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "1"
+    ]
+   },
+   "n": 100,
+   "pager": "共 120 条，第 1–100 条，每页 100 条\n上一页\n1\n2\n下一页"
+  },
+  "p100page2": {
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&status=boarding&phone=13600001111&pageSize=100&page=2",
+    "nursery": "TQPAIN6",
+    "phone": "13600001111",
+    "sort": "checkin_desc",
+    "sortText": "进园日：从新到旧",
+    "per": "100",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "2"
+    ]
+   },
+   "n": 20,
+   "pager": "共 120 条，第 101–120 条，每页 100 条\n上一页\n1\n2\n下一页"
+  }
+ },
+ "ac9": {
+  "p1": {
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&pageSize=50",
+    "nursery": "TQPAIN6",
+    "phone": "1111",
+    "sort": "checkin_asc",
+    "sortText": "进园日：从旧到新",
+    "per": "50",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "1"
+    ]
+   },
+   "pager": "共 120 条，第 1–50 条，每页 50 条\n上一页\n1\n2\n3\n下一页",
+   "rows": [
+    {
+     "id": "TQPAIN6-00001",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00002",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00003",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    "…",
+    {
+     "id": "TQPAIN6-00049",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00050",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    }
+   ],
+   "check": {
+    "n": 50,
+    "allNP": true,
+    "allPhone": true,
+    "allBoarding": true
+   }
+  },
+  "p2": {
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&pageSize=50&page=2",
+    "nursery": "TQPAIN6",
+    "phone": "1111",
+    "sort": "checkin_asc",
+    "sortText": "进园日：从旧到新",
+    "per": "50",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "2"
+    ]
+   },
+   "pager": "共 120 条，第 51–100 条，每页 50 条\n上一页\n1\n2\n3\n下一页",
+   "rows": [
+    {
+     "id": "TQPAIN6-00051",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00052",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00053",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    "…",
+    {
+     "id": "TQPAIN6-00099",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00100",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    }
+   ],
+   "check": {
+    "n": 50,
+    "allNP": true,
+    "allPhone": true,
+    "allBoarding": true
+   }
+  },
+  "p1again": {
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&pageSize=50",
+    "nursery": "TQPAIN6",
+    "phone": "1111",
+    "sort": "checkin_asc",
+    "sortText": "进园日：从旧到新",
+    "per": "50",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "1"
+    ]
+   },
+   "pager": "共 120 条，第 1–50 条，每页 50 条\n上一页\n1\n2\n3\n下一页",
+   "rows": [
+    {
+     "id": "TQPAIN6-00001",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00002",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00003",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    "…",
+    {
+     "id": "TQPAIN6-00049",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    },
+    {
+     "id": "TQPAIN6-00050",
+     "name": "批量客户",
+     "phone": "13600001111",
+     "nursery": "TQPAIN6",
+     "checkIn": "2026-12-01",
+     "pickup": "2027-02-01",
+     "status": "在养"
+    }
+   ],
+   "check": {
+    "n": 50,
+    "allNP": true,
+    "allPhone": true,
+    "allBoarding": true
+   }
+  }
+ },
+ "ac115": {
+  "before": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&pageSize=50&page=2",
+  "detail": "/orders/TQPAIN6-00051",
+  "after": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&pageSize=50&page=2",
+  "ctl": {
+   "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&pageSize=50&page=2",
+   "nursery": "TQPAIN6",
+   "phone": "1111",
+   "sort": "checkin_asc",
+   "sortText": "进园日：从旧到新",
+   "per": "50",
+   "activeTab": [
+    "寄养单",
+    "在养 120",
+    "2"
+   ]
+  },
+  "pager": "共 120 条，第 51–100 条，每页 50 条\n上一页\n1\n2\n3\n下一页"
+ },
+ "ac111": {
+  "status": {
+   "before": "共 120 条，第 41–60 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "after": "共 121 条，第 1–20 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n7\n下一页",
+   "url": "/orders?nursery=TQPAIN6&phone=1111"
+  },
+  "nursery": {
+   "before": "共 120 条，第 41–60 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "after": "共 0 条，第 0–0 条，每页 20 条\n上一页\n1\n下一页",
+   "url": "/orders?nursery=TQAVXQ2&phone=1111&status=boarding"
+  },
+  "id": {
+   "before": "共 120 条，第 41–60 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "after": "共 1 条，第 1–1 条，每页 20 条\n上一页\n1\n下一页",
+   "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&id=TQPAIN6-00001"
+  },
+  "phone": {
+   "before": "共 120 条，第 41–60 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "after": "共 120 条，第 1–20 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "url": "/orders?nursery=TQPAIN6&phone=13600001111&status=boarding"
+  },
+  "pageSize": {
+   "before": "共 120 条，第 41–60 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "after": "共 120 条，第 1–50 条，每页 50 条\n上一页\n1\n2\n3\n下一页",
+   "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&pageSize=50"
+  },
+  "sort": {
+   "before": "共 120 条，第 41–60 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "after": "共 120 条，第 1–20 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页",
+   "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=status"
+  },
+  "reload": {
+   "beforeReload": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&page=3",
+   "afterReload": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&page=3",
+   "ctl": {
+    "url": "/orders?nursery=TQPAIN6&phone=1111&status=boarding&sort=checkin_asc&page=3",
+    "nursery": "TQPAIN6",
+    "phone": "1111",
+    "sort": "checkin_asc",
+    "sortText": "进园日：从旧到新",
+    "per": "20",
+    "activeTab": [
+     "寄养单",
+     "在养 120",
+     "3"
+    ]
+   },
+   "pager": "共 120 条，第 41–60 条，每页 20 条\n上一页\n1\n2\n3\n4\n5\n6\n下一页"
+  },
+  "relogin": {
+   "url": "/orders",
+   "ctl": {
+    "url": "/orders",
+    "nursery": "",
+    "phone": "",
+    "sort": "checkin_desc",
+    "sortText": "进园日：从新到旧",
+    "per": "20",
+    "activeTab": [
+     "寄养单",
+     "全部 183",
+     "1"
+    ]
+   },
+   "pager": "共 183 条，第 1–20 条，每页 20 条\n上一页\n1\n2\n3\n…\n10\n下一页\n跳到第\n页\n跳转"
+  },
+  "breadcrumbAfterRelogin": "/orders"
+ }
+}
