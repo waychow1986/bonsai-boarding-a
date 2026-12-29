@@ -207,3 +207,4 @@ textarea.bad { border-color: #d14343; background: #fff6f6; }
 .toc ul { padding-left: 20px; }
 .rule-list td:first-child { white-space: nowrap; font-weight: 600; }
 .meter { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 3px; background: #eceff1; }
+.tbd.done { background: #e3f4ea; color: #1f7a4a; border: 1px solid #b9e2c9; }

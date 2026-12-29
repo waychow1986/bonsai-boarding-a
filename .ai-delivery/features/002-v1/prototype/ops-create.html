@@ -7,5 +7,8 @@ $ node scripts/orders.mjs create --nursery LS --ordered-on 2027-12-30 --entry-on
 $ node scripts/orders.mjs create --nursery QS --ordered-on 2028-01-03 --entry-on 2028-01-03 --pickup-on 2028-02-03 --pot 25:3.15
 <b>已登记寄养单 JY28QS0001</b>（换年从 0001 起）
 
+$ node scripts/orders.mjs create --nursery QS --ordered-on 2027-07-05 --entry-on 2027-07-05 --pickup-on 2027-08-05 --pot 25:3.15
+没有登记：苗圃 QS 2027 年的流水已编到 JY27QS9999，不能再给号。请联系运维处理。
+
 $ node scripts/orders.mjs create --no 20270001 --nursery LS --ordered-on 2027-07-05 ...
-没有登记：单号由系统给出，不能传入单号（去掉 --no）。</div><p class="muted small">最后一条：传了单号就报错不登记 <span class="tbd" title="运维登记新单时不再接受传入单号，传了就报错不登记">待定 R12</span>。流水用满 9999 时不再给号、提示联系运维 <span class="tbd" title="某苗圃某年流水用满 9999 后不再给号">待定 R11</span>（未画出）。作废的号、转苗圃停用的号都不再使用，流水不回收。</p></main></body></html>
+没有登记：单号由系统给出，不能传入单号（去掉 --no）。</div><p class="muted small">最后一条：传了单号就报错不登记 <span class="tbd" title="运维登记新单时不再接受传入单号，传了就报错不登记">待定 R12</span>。倒数第二条：某苗圃某年流水编到 9999 后不再给号，提示联系运维 <span class="tbd done" title="某苗圃某年流水用满 9999 后不再给号：已定，按推荐（产品负责人，第 2 轮）">已定 R11</span>；网页上的续寄、转苗圃同样不受理（见<a href="qt-renew-JY27HQ0007-full.html">续寄示例</a>、<a href="qt-move-JY27LS0005-full.html">转苗圃示例</a>）。作废的号、转苗圃停用的号都不再使用，流水不回收。</p></main></body></html>
