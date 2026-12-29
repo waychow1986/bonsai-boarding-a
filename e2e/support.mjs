@@ -2,7 +2,7 @@
 // 列表一律带 nursery 条件，断言只核对自己造的数据。
 
 import { randomBytes } from 'node:crypto';
-import { expect } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 
 export const BASE = process.env.AIDH_SERVICE_WEB_URL;
 const TOKEN = process.env.AIDH_SECRET_TEST_HOOK_TOKEN;
@@ -15,6 +15,19 @@ export function rand(n) {
 }
 
 export const newNursery = () => `T${rand(5)}`;
+
+/**
+ * 每个用例自取测试苗圃：`nursery()` 生成一个只属于本用例的苗圃代码，用例结束后（不论通过与否）
+ * 按生成顺序清理（转苗圃的用例先生成原苗圃，再生成转入苗圃）。用例之间不共用苗圃，任意顺序、并行或单独执行都成立。
+ */
+export const test = base.extend({
+  // eslint-disable-next-line no-empty-pattern
+  nursery: async ({}, use) => {
+    const made = [];
+    await use(() => { const n = newNursery(); made.push(n); return n; });
+    await cleanup(made, []);
+  },
+});
 
 async function hook(method, path, body) {
   const res = await fetch(new URL(path, BASE), {

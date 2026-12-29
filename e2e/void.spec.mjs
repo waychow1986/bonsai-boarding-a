@@ -1,8 +1,8 @@
 // 作废寄养单（AC-21～AC-24、AC-26、AC-110）：主管作废全流程、列表标签与排序、前台不能作废、作废后按钮全部不可用、不能作废的原因。
-import { test, expect } from '@playwright/test';
-import { newNursery, createAccount, createSystemOrder, cleanup, loggedIn, setToday, apiPost, apiGet, rowOf } from './support.mjs';
+// 每个用例自己生成测试苗圃（support.mjs 的 nursery 夹具），列表计数与排序只看本用例造的单子。
+import { expect } from '@playwright/test';
+import { test, createAccount, createSystemOrder, cleanup, loggedIn, setToday, apiPost, apiGet, rowOf } from './support.mjs';
 
-const N = newNursery();
 let front;
 let boss;
 
@@ -10,9 +10,10 @@ test.beforeAll(async () => {
   front = await createAccount('vq', 'front', '作废前台');
   boss = await createAccount('vz', 'supervisor', '作废主管');
 });
-test.afterAll(async () => { await cleanup([N], [front, boss]); });
+test.afterAll(async () => { await cleanup([], [front, boss]); });
 
-test('AC-21、AC-22、AC-110：主管填写原因后作废；列表“已作废”标签、计数与排序；详情显示作废日期、主管与原因', async ({ browser }) => {
+test('AC-21、AC-22、AC-110：主管填写原因后作废；列表“已作废”标签、计数与排序；详情显示作废日期、主管与原因', async ({ browser, nursery }) => {
+  const N = nursery();
   const closed = await createSystemOrder(N, { checkIn: '2027-03-03', pickupDate: '2027-03-10' });
   const early = await createSystemOrder(N, { checkIn: '2027-01-19', pickupDate: '2027-02-19' });
   const late = await createSystemOrder(N, { checkIn: '2027-06-02', pickupDate: '2027-07-02' });
@@ -62,7 +63,8 @@ test('AC-21、AC-22、AC-110：主管填写原因后作废；列表“已作废�
   await context.close();
 });
 
-test('AC-24：前台的作废按钮不可用并说明只有主管可以作废；直接提交也被拒绝', async ({ browser }) => {
+test('AC-24：前台的作废按钮不可用并说明只有主管可以作废；直接提交也被拒绝', async ({ browser, nursery }) => {
+  const N = nursery();
   const id = await createSystemOrder(N, { checkIn: '2027-06-10', pickupDate: '2027-07-20' });
   const context = await loggedIn(browser, front, '2027-07-05');
   const page = await context.newPage();
@@ -78,7 +80,8 @@ test('AC-24：前台的作废按钮不可用并说明只有主管可以作废；
   await context.close();
 });
 
-test('AC-23：续成新单的原单显示“已续成新单”原因，已出园结算的单子显示“已出园结算”原因；直接提交被拒', async ({ browser }) => {
+test('AC-23：续成新单的原单显示“已续成新单”原因，已出园结算的单子显示“已出园结算”原因；直接提交被拒', async ({ browser, nursery }) => {
+  const N = nursery();
   const renewed = await createSystemOrder(N, { checkIn: '2027-04-02', pickupDate: '2027-05-10' });
   const closed = await createSystemOrder(N, { checkIn: '2027-01-06', pickupDate: '2027-02-06' });
   const context = await loggedIn(browser, boss, '2027-05-10');
@@ -99,7 +102,8 @@ test('AC-23：续成新单的原单显示“已续成新单”原因，已出园
   await context.close();
 });
 
-test('AC-26：作废后按钮、暂停、通知都不可用，没有恢复操作；直接提交被拒并说明单子已作废', async ({ browser }) => {
+test('AC-26：作废后按钮、暂停、通知都不可用，没有恢复操作；直接提交被拒并说明单子已作废', async ({ browser, nursery }) => {
+  const N = nursery();
   const id = await createSystemOrder(N, { checkIn: '2027-05-20', pickupDate: '2027-06-01' });
   const context = await loggedIn(browser, boss, '2027-06-10');
   expect((await apiPost(context, `/api/v1/orders/${id}/void`, { reason: '登记错误' })).status).toBe(200);
@@ -126,7 +130,8 @@ test('AC-26：作废后按钮、暂停、通知都不可用，没有恢复操作
   await context.close();
 });
 
-test('LF-001：手机宽 390 下列表页（含已作废、参展中的行）没有整页横向滚动，表格在自己的区域内滚动', async ({ browser }) => {
+test('LF-001：手机宽 390 下列表页（含已作废、参展中的行）没有整页横向滚动，表格在自己的区域内滚动', async ({ browser, nursery }) => {
+  const N = nursery();
   const paused = await createSystemOrder(N, { checkIn: '2027-06-10', pickupDate: '2027-07-20' });
   const voided = await createSystemOrder(N, { checkIn: '2027-05-10', pickupDate: '2027-06-01' });
   const context = await loggedIn(browser, boss, '2027-07-05', { viewport: { width: 390, height: 844 } });
