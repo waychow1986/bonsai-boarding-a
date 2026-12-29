@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>运维登记新寄养单 · 苗圃寄养</title><link rel="stylesheet" href="style.css"></head><body><div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= 2027-07-05（周一） · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div><main><h1>运维登记新寄养单（命令行，示意）</h1><p class="muted">网页上没有新建寄养单的页面；运维用脚本登记，登记结果显示系统给出的单号（AC-18）。命令参数为示意，以实现为准。</p><div class="term">$ node scripts/orders.mjs create --nursery LS --ordered-on 2027-07-05 --entry-on 2027-07-06 --pickup-on 2027-08-06 --pot 30:4.00
+<b>已登记寄养单 JY27LS0022</b>（系统给号：苗圃 LS · 下单日期 2027 年 · LS 2027 年第 22 张）
+
+$ node scripts/orders.mjs create --nursery LS --ordered-on 2027-12-30 --entry-on 2028-01-02 --pickup-on 2028-02-02 --pot 30:4.00
+<b>已登记寄养单 JY27LS0023</b>（年份取下单日期 2027-12-30，不取进园日）
+
+$ node scripts/orders.mjs create --nursery QS --ordered-on 2028-01-03 --entry-on 2028-01-03 --pickup-on 2028-02-03 --pot 25:3.15
+<b>已登记寄养单 JY28QS0001</b>（换年从 0001 起）
+
+$ node scripts/orders.mjs create --no 20270001 --nursery LS --ordered-on 2027-07-05 ...
+没有登记：单号由系统给出，不能传入单号（去掉 --no）。</div><p class="muted small">最后一条：传了单号就报错不登记 <span class="tbd" title="运维登记新单时不再接受传入单号，传了就报错不登记">待定 R12</span>。流水用满 9999 时不再给号、提示联系运维 <span class="tbd" title="某苗圃某年流水用满 9999 后不再给号">待定 R11</span>（未画出）。作废的号、转苗圃停用的号都不再使用，流水不回收。</p></main></body></html>

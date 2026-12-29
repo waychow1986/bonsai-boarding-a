@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原型目录 · 苗圃寄养</title><link rel="stylesheet" href="style.css"></head><body><div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= 2027-07-05（周一） · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div><main><h1>苗圃寄养 · 参展暂停、正式单号、作废与转苗圃 · 界面原型</h1><p class="muted">第 1 轮 · 只画本次新增和改动的画面；未改动的部分（登录、取回通知等）与现有页面一致。</p>
+<div class="card"><h2>怎么看这个原型</h2><p>静态页面，数据写死，不连后端。演示用“今天”固定为 <b>2027-07-05（周一）</b>，状态、天数和金额都由脚本按团队寄养口径算出。
+每个页面分“前台”（qt-，王敏）和“主管”（zg-，李建国）两套，差别在“作废”和“转为待处置”：前台的按钮是灰的。
+黄色虚线框 <span class="tbd">待定 Rn</span> 是原型里出现、意图没有写的规则，已按推荐做法画出，等您决定（清单在本页底部）。</p>
+<p>从这里进入：<a class="btn primary" href="qt-orders.html">前台 · 寄养单列表</a> <a class="btn" href="zg-orders.html">主管 · 寄养单列表</a></p></div>
+<div class="grid2"><div class="card toc"><h2>按功能看</h2><ul>
+<li><b>寄养单列表</b>：<a href="qt-orders.html">全部</a>（正式单号、旧单号、已作废、“参展中”标签） · <a href="qt-orders-zf.html">已作废标签</a> · <a href="qt-orders-search-JY27LS0002.html">按作废的单号查找</a> · <a href="qt-orders-search-20260942.html">按旧单号查找</a> · <a href="qt-orders-search-empty.html">查找无结果</a></li>
+<li><b>登记参展暂停</b>：<a href="qt-order-JY27LS0012.html">单子详情（代管，已有 1 次）</a> → <a href="qt-pause-new-JY27LS0012.html">登记表单</a> → <a href="qt-order-JY27LS0012-paused.html">登记成功</a> · <a href="qt-pause-new-JY27LS0012-error.html">超过 14 天</a> · <a href="qt-pause-new-JY27LS0012-error2.html">几项同时不合要求</a></li>
+<li><b>一年 2 次</b>：<a href="qt-order-JY27LS0021.html">已登记 2 次的单子</a>（参展中） → <a href="qt-pause-new-JY27LS0021-error.html">再登记 2027 年第 3 次被拒</a></li>
+<li><b>修改回园日</b>：<a href="qt-pause-edit-JY27LS0021.html">改为 7 月 14 日</a> → <a href="qt-order-JY27LS0021-edited.html">已修改</a> · <a href="qt-pause-edit-JY27LS0021-error.html">改为 7 月 15 日被拒</a> · <a href="qt-order-JY27LS0018.html">回园日就是今天，不能再改或撤销</a></li>
+<li><b>撤销暂停</b>：<a href="qt-pause-revoke-JY27LS0021.html">确认撤销</a> → <a href="qt-order-JY27LS0021-revoked.html">已撤销（还能再登记 1 次）</a> → <a href="qt-pause-new-JY27LS0021.html">再登记</a> → <a href="qt-order-JY27LS0021-repaused.html">登记成功</a></li>
+<li><b>不能申请暂停的状态</b>：<a href="qt-order-JY27QS0003.html">待处置</a> · <a href="qt-order-JY27LS0001.html">已结束</a> · <a href="zg-order-JY27QS0006.html">已作废</a></li>
+<li><b>盆栽在外不能出园、续寄</b>：<a href="qt-checkout-JY27LS0021.html">出园日 7 月 5 日被拒</a> · <a href="qt-renew-JY27LS0021.html">续寄日 7 月 5 日被拒</a></li>
+<li><b>出园（含暂停）</b>：<a href="qt-order-JY27HQ0007.html">单子详情</a> → <a href="qt-checkout-JY27HQ0007.html">出园预览</a> → <a href="qt-checkout-done-JY27HQ0007.html">出园结算</a></li>
+<li><b>续寄自动给号</b>：<a href="qt-renew-JY27HQ0007.html">续寄页（没有单号输入框，原单结算含暂停）</a> → <a href="qt-renew-done-JY27HQ0007.html">续寄结算</a> → <a href="qt-order-JY27HQ0009.html">新单 JY27HQ0009</a></li>
+<li><b>运维登记新单</b>：<a href="ops-create.html">命令行登记结果（示意）</a></li>
+<li><b>作废（主管）</b>：<a href="zg-order-JY27LS0014.html">单子详情</a> → <a href="zg-void-JY27LS0014.html">作废页</a> → <a href="zg-void-JY27LS0014-error.html">没填原因</a> → <a href="zg-order-JY27LS0014-voided.html">已作废</a> · <a href="zg-order-JY27QS0006.html">已作废的单子</a></li>
+<li><b>不能作废</b>：<a href="qt-order-JY27LS0014.html">前台（只有主管可以作废）</a> · <a href="zg-order-JY27LS0001.html">已结束</a> · <a href="zg-order-JY27HQ0003.html">已续成新单</a></li>
+<li><b>转苗圃（换号）</b>：<a href="qt-order-JY27LS0005.html">JY27LS0005 详情</a> → <a href="qt-move-JY27LS0005.html">转到 QS</a> → <a href="qt-order-JY27QS0013.html">转后 JY27QS0013</a> · <a href="qt-move-JY27LS0005-error.html">没选转入苗圃</a></li>
+<li><b>转苗圃之后的列表</b>：<a href="qt-orders-search-JY27LS0005.html">按原单号 JY27LS0005 查找</a> · <a href="qt-orders-qs-after.html">按苗圃 QS 筛选</a> · <a href="qt-orders-ls-after.html">按苗圃 LS 筛选</a></li>
+<li><b>旧单转苗圃（不换号）</b>：<a href="qt-move-20261187.html">20261187 转到 HQ</a> → <a href="qt-order-20261187-moved.html">转后</a> · 不能转：<a href="qt-order-JY27QS0003.html">待处置</a></li>
+<li><b>暂停与转待处置</b>：<a href="zg-order-JY27LS0012.html">主管看代管单子</a> → <a href="zg-transfer-JY27LS0012.html">转待处置</a> → <a href="zg-transfer-JY27LS0012-blocked.html">天数不够被拒</a></li>
+</ul></div>
+<div class="card toc"><h2>验收标准对照</h2><ul>
+<li>AC-01 登记后详情显示起止与登记人：<a href="qt-order-JY27LS0012-paused.html">JY27LS0012</a></li>
+<li>AC-02 14 天上限：<a href="qt-pause-edit-JY27LS0021.html">7/1–7/14 可以</a> · <a href="qt-pause-new-JY27LS0012-error.html">15 天被拒</a></li>
+<li>AC-03 一年 2 次、按开始日年份：<a href="qt-pause-new-JY27LS0021-error.html">第 3 次被拒</a>（提示写明 2028 年仍可登记）</li>
+<li>AC-04 待处置、已结束、已作废不受理：<a href="qt-order-JY27QS0003.html">待处置</a> · <a href="qt-order-JY27LS0009.html">已结束</a> · <a href="qt-order-JY27QS0006.html">已作废</a></li>
+<li>AC-05 暂停不改变状态：<a href="qt-order-JY27LS0018.html">JY27LS0018</a>（暂停中仍是“待取”，约定取回日不变）</li>
+<li>AC-06 代管顺延：<a href="qt-order-JY27LS0012.html">JY27LS0012</a>（进度条：6 月 12 日起代管，顺延 3 天）</li>
+<li>AC-07 转待处置顺延：<a href="zg-transfer-JY27LS0012-blocked.html">最早 7 月 12 日可转</a></li>
+<li>AC-08 暂停不计养护日（50.7 元）：<a href="qt-settlement-JY27LS0009.html">JY27LS0009 结算</a></li>
+<li>AC-09 暂停后保底（38.0 元）：<a href="qt-settlement-JY27LS0010.html">JY27LS0010 结算</a></li>
+<li>AC-10 代管加价碰上暂停（132.3 元）：<a href="qt-settlement-JY27LS0011.html">JY27LS0011 结算</a></li>
+<li>AC-11 明细看得出暂停：<a href="qt-checkout-JY27HQ0007.html">出园预览</a> · <a href="qt-settlement-JY27LS0009.html">出园结算</a> · <a href="qt-renew-JY27HQ0007.html">续寄预览</a> · <a href="qt-renew-done-JY27HQ0007.html">续寄结算</a></li>
+<li>AC-12 修改回园日：<a href="qt-order-JY27LS0021-edited.html">改为 7/14</a> · <a href="qt-pause-edit-JY27LS0021-error.html">7/15 被拒</a> · <a href="qt-order-JY27LS0018.html">回园日当天不能改</a></li>
+<li>AC-13 撤销：<a href="qt-order-JY27LS0021-revoked.html">撤销后可再登记 1 次</a></li>
+<li>AC-14 盆栽在外：<a href="qt-checkout-JY27LS0021.html">出园被拒</a> · <a href="qt-renew-JY27LS0021.html">续寄被拒</a></li>
+<li>AC-15、16、25 给号与作废不回收：<a href="ops-create.html">运维登记示意</a> · <a href="qt-orders.html">列表</a>（JY27LS0002 已作废，后面的号照常接续）</li>
+<li>AC-17 续寄没有单号输入框：<a href="qt-renew-JY27HQ0007.html">续寄页</a> → <a href="qt-order-JY27HQ0009.html">JY27HQ0009</a></li>
+<li>AC-18 运维登记显示系统给号：<a href="ops-create.html">示意</a></li>
+<li>AC-19 任何页面都没有改单号的入口：详情的“寄养单号”只读</li>
+<li>AC-20 旧单照常：<a href="qt-order-20260942.html">20260942</a> · <a href="qt-orders-search-20260942.html">按旧单号查找</a></li>
+<li>AC-21、22 作废：<a href="zg-order-JY27LS0014-voided.html">作废后</a> · <a href="zg-void-JY27LS0014-error.html">不填原因</a> · <a href="zg-orders-zf.html">已作废标签</a></li>
+<li>AC-23、24 不能作废：<a href="zg-order-JY27LS0001.html">已结束</a> · <a href="zg-order-JY27HQ0003.html">已续成新单</a> · <a href="qt-order-JY27LS0014.html">前台</a></li>
+<li>AC-26 作废后不能办理、不能恢复：<a href="zg-order-JY27QS0006.html">JY27QS0006</a></li>
+<li>AC-27、28 转苗圃换号：<a href="qt-order-JY27QS0013.html">JY27QS0013</a> · <a href="qt-orders-qs-after.html">QS 筛选</a> · <a href="qt-orders-ls-after.html">LS 筛选</a></li>
+<li>AC-29 旧单转苗圃不换号：<a href="qt-order-20261187-moved.html">20261187</a></li>
+<li>AC-30 按原单号能查到：<a href="qt-orders-search-JY27LS0005.html">查找 JY27LS0005</a></li>
+<li>AC-31 不能转苗圃的状态：<a href="qt-order-JY27QS0003.html">待处置</a> · <a href="qt-order-JY27LS0001.html">已结束</a> · <a href="zg-order-JY27QS0006.html">已作废</a></li>
+</ul><p class="muted small">AC-06、AC-07 要求在 6 月 11/12 日、7 月 11/12 日两天分别查看；原型的“今天”固定为 7 月 5 日，所以用进度条上的代管开始日和“最早可转日期”来体现。</p></div></div>
+<div class="card rule-list"><h2>待定规则（第 1 轮）</h2><p class="muted small">完整说明、推荐答案与备选见 ROUNDS.md。</p><table><thead><tr><th>编号</th><th>规则</th><th>推荐（已画出）</th><th>状态</th></tr></thead><tbody><tr><td>R1</td><td>参展暂停期间（开始日到回园日）的单子，在列表和详情上标“参展中 · 几月几日回园”。</td><td>标出（列表一个小标签，详情顶部一条提示）</td><td>待定</td></tr><tr><td>R2</td><td>撤销的暂停仍留在详情的暂停记录里，灰色划掉并标“已撤销”，显示撤销人和撤销日期；不计次数、不扣养护日。</td><td>保留并灰色显示</td><td>待定</td></tr><tr><td>R3</td><td>修改回园日时，新的回园日可以提前（包括改到今天以前，用来补记提前回园）也可以推后；仍须不早于开始日、首尾不超过 14 天、不与另一次暂停重叠。</td><td>可以提前也可以推后，含今天以前</td><td>待定</td></tr><tr><td>R4</td><td>修改回园日、撤销暂停都不填原因；撤销前在确认页确认一次；修改人、撤销人自动取当前账号。</td><td>不填原因，撤销确认一次</td><td>待定</td></tr><tr><td>R5</td><td>作废原因必填，最多 200 字；在作废页面上确认一次（页面写明作废后不可恢复）。</td><td>最多 200 字，确认一次</td><td>待定</td></tr><tr><td>R6</td><td>转苗圃时，转入苗圃只能从系统中已有的苗圃代码里选（下拉框，不含当前苗圃），不能手工输入新代码。</td><td>只能从已有苗圃中选</td><td>待定</td></tr><tr><td>R7</td><td>转苗圃在转苗圃页面上确认一次，不填原因；单上记下转入日期和操作人。</td><td>确认一次，不填原因</td><td>待定</td></tr><tr><td>R8</td><td>续寄页、转苗圃页在确认之前不显示具体的新单号，只说明给号规则；确认后才显示系统给出的单号。</td><td>确认前不显示具体单号</td><td>待定</td></tr><tr><td>R9</td><td>一张单转过不止一次苗圃时，单上记下全部曾用单号，按任一曾用单号都能查到。</td><td>记下全部曾用单号，都能查到</td><td>待定</td></tr><tr><td>R10</td><td>寄养单列表默认排序中，已作废的单子在“全部”里排在最后（已结束之后），作废的单子之间按作废日期从近到远。</td><td>排在最后，按作废日期从近到远</td><td>待定</td></tr><tr><td>R11</td><td>某个苗圃某一年的流水编到 9999 后不再给号：运维登记、续寄、转入该苗圃都不受理，提示联系运维。</td><td>不再给号，提示联系运维</td><td>待定</td></tr><tr><td>R12</td><td>运维登记新寄养单时不再接受传入的单号，传了单号就报错、不登记。</td><td>传了单号就报错</td><td>待定</td></tr></tbody></table></div></main></body></html>
