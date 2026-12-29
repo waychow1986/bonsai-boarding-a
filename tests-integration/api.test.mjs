@@ -92,7 +92,7 @@ test('AC5、AC-110、AC-111：状态筛选只列且列全；计数；分页；�
   const custody = await list('&status=custody');
   assert.deepEqual(custody.items.map((i) => i.id).sort(), [custodyA, custodyB].sort());
   assert.deepEqual((await list('&status=pending_disposal')).items.map((i) => i.id), [pending]);
-  const all = await list('');
+  const all = await list('&sort=status');
   assert.deepEqual(all.counts, { all: 6, boarding: 1, awaiting_pickup: 1, custody: 2, pending_disposal: 1, closed: 1, voided: 0 });
   assert.deepEqual(all.items.map((i) => i.id), [pending, custodyA, custodyB, awaiting, boarding, closed]);
   assert.equal(all.items.find((i) => i.id === pending).status.transferredOn, '2027-07-09');
@@ -113,7 +113,7 @@ test('AC5、AC-110、AC-111：状态筛选只列且列全；计数；分页；�
   assert.equal(p2.items.length, 7);
   const p3 = await front.get(`/api/v1/orders?nursery=${P}&page=3`);
   assert.equal(p3.status, 400);
-  assert.deepEqual(p3.body.error.params, [{ name: 'page', reason: 'out_of_range' }]);
+  assert.deepEqual(p3.body.error.params, [{ name: 'page', reason: 'out_of_range', totalPages: 2 }]);
 });
 
 test('AC-112：四个带查询参数的接口，400 且指明参数名、不含原值', async () => {

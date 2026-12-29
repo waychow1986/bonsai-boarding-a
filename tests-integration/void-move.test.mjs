@@ -56,10 +56,10 @@ test('AC-21、AC-22、AC-110、AC-114：主管作废；原因必填与 200 字�
     [d.permissions.canCheckout, d.permissions.canRenew, d.permissions.canNote, d.permissions.canPause, d.permissions.canVoid, d.permissions.canMove, d.permissions.voidDeniedReason, d.permissions.actionsDeniedReason],
     [false, false, false, false, false, false, 'voided', 'voided'],
   );
-  const all = (await front.get(`/api/v1/orders?nursery=${N}`)).body;
+  const all = (await front.get(`/api/v1/orders?nursery=${N}&sort=status`)).body;
   assert.deepEqual(all.counts, { all: 3, boarding: 0, awaiting_pickup: 0, custody: 0, pending_disposal: 0, closed: 1, voided: 2 });
   assert.deepEqual(all.items.map((i) => i.id), [closed, b, a]);
-  assert.deepEqual((await front.get(`/api/v1/orders?nursery=${N}&status=voided`)).body.items.map((i) => i.id), [b, a]);
+  assert.deepEqual((await front.get(`/api/v1/orders?nursery=${N}&status=voided&sort=status`)).body.items.map((i) => i.id), [b, a]);
   assert.deepEqual((await front.get(`/api/v1/orders?id=${a}`)).body.items.map((i) => i.status.code), ['voided']);
   const bad = await front.get('/api/v1/orders?status=VOIDX');
   assert.deepEqual([bad.status, bad.body.error.params], [400, [{ name: 'status', reason: 'not_allowed' }]]);

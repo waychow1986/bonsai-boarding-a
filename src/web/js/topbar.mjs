@@ -2,6 +2,7 @@
 
 import { h, clear } from './dom.mjs';
 import { api, get } from './api.mjs';
+import { forgetListSearch } from './list-memory.mjs';
 
 export async function loadTopbar() {
   const { data } = await get('/api/v1/me');
@@ -18,6 +19,9 @@ export async function loadTopbar() {
         type: 'button',
         class: 'linkish',
         async onclick() {
+          // 先让进行中的导出取消，再清除记住的列表条件（004 R3、A3）
+          window.dispatchEvent(new Event('boarding:leaving'));
+          forgetListSearch();
           await api('DELETE', '/api/v1/session');
           location.assign('/login');
         },

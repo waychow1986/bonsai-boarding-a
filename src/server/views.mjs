@@ -6,6 +6,7 @@ import { formatDecimal, decimalAtLeast } from '../domain/decimal.mjs';
 import { rulesOn, rulesForOrder, rulesView } from '../domain/rule-versions.mjs';
 import { activePause, pauseState, pauseDays, pauseAddDenied, pauseEditDenied, pauseCountsByYear } from '../domain/pauses.mjs';
 import { voidDenied } from '../domain/rules.mjs';
+import { maskPhone } from '../domain/masking.mjs';
 
 export const ROLE_LABELS = { front: '前台', supervisor: '主管' };
 
@@ -45,6 +46,21 @@ export function orderRowView(row, today) {
     idSource: row.idSource,
     activePause: activePauseView(row, status, today),
     foundBy: row.foundBy ?? null,
+    customerName: row.customer?.name ?? null,
+    customerPhone: row.customer?.phone ?? null, // 页面显示完整 11 位（004 FR-006）
+  };
+}
+
+/** 导出的一行（004 计划 5.3）：七列，电话在写入响应前脱敏（FR-046、D-14）。row 为 orderRowView 的结果。 */
+export function exportRowView(row) {
+  return {
+    id: row.id,
+    customerName: row.customerName,
+    customerPhoneMasked: maskPhone(row.customerPhone),
+    nursery: row.nursery,
+    checkIn: row.checkIn,
+    pickupDate: row.pickupDate,
+    potCount: row.potCount,
   };
 }
 
@@ -136,6 +152,7 @@ export function orderDetailView(order, today, account, settlementSummary, nurser
       activePause: activePauseView(order, status, today),
       voidInfo: order.voidedOn ? { on: order.voidedOn, byName: order.voidedByName, reason: order.voidReason } : null,
       moveTargets,
+      customer: order.customer ?? null,
     },
     permissions: {
       canCheckout: open,

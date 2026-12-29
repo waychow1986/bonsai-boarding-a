@@ -47,24 +47,52 @@ export async function createAccount(suffix, role, name) {
   return account;
 }
 
+/** 客户资料（004）：customer 为 { name, phone } 时带上，不给时建“没有客户资料”的单子。 */
+const customerFields = (customer) => (customer ? { customerName: customer.name, customerPhone: customer.phone } : {});
+
 /** 在测试苗圃中建单。pots 为 [[盆径, 日单价], …]。 */
-export async function createOrder(nursery, id, { orderedOn, checkIn, pickupDate, pots = [['25', '4.00']] }) {
+export async function createOrder(nursery, id, { orderedOn, checkIn, pickupDate, pots = [['25', '4.00']], customer = null }) {
   const r = await hook('POST', '/api/test/orders', {
     id, nursery, orderedOn: orderedOn ?? checkIn, checkIn, pickupDate,
-    pots: pots.map(([diameterCm, dailyPrice]) => ({ diameterCm, dailyPrice })),
+    pots: pots.map(([diameterCm, dailyPrice]) => ({ diameterCm, dailyPrice })), ...customerFields(customer),
   });
   expect(r.status, `建测试寄养单 ${id}：${JSON.stringify(r.body)}`).toBe(201);
   return id;
 }
 
 /** 在测试苗圃中建一张系统给号的单（不带 id，与运维登记同一给号规则），返回系统给出的单号（002 计划 7.2）。 */
-export async function createSystemOrder(nursery, { orderedOn, checkIn, pickupDate, pots = [['25', '4.00']] }) {
+export async function createSystemOrder(nursery, { orderedOn, checkIn, pickupDate, pots = [['25', '4.00']], customer = null }) {
   const r = await hook('POST', '/api/test/orders', {
     nursery, orderedOn: orderedOn ?? checkIn, checkIn, pickupDate,
-    pots: pots.map(([diameterCm, dailyPrice]) => ({ diameterCm, dailyPrice })),
+    pots: pots.map(([diameterCm, dailyPrice]) => ({ diameterCm, dailyPrice })), ...customerFields(customer),
   });
   expect(r.status, `建系统给号的测试寄养单：${JSON.stringify(r.body)}`).toBe(201);
   return r.body.order.id;
+}
+
+/** 一次建 count 张 legacy 单（单号 {nursery}-00001 起，004 造数入口）。 */
+export async function createOrderBatch(nursery, count, { checkIn, pickupDate, customer = null }) {
+  const r = await hook('POST', '/api/test/order-batches', { nursery, count, checkIn, pickupDate, ...customerFields(customer) });
+  expect(r.status, `批量建单：${JSON.stringify(r.body)}`).toBe(201);
+  return r.body;
+}
+
+/** 用补录脚本的同一套逻辑处理一段 CSV 文字（004 造数入口），返回 { exitCode, lines }。 */
+export async function backfill(csv) {
+  const r = await hook('POST', '/api/test/customer-backfills', { csv });
+  expect(r.status, `补录：${JSON.stringify(r.body)}`).toBe(200);
+  return r.body;
+}
+
+/** 按登记脚本的规则建单（requireCustomer: true），返回 { status, body }，不断言。 */
+export async function registerOrder(body) {
+  return hook('POST', '/api/test/orders', { ...body, requireCustomer: true });
+}
+
+/** 一个只属于本用例的 11 位手机号（前 3 位固定，后 8 位随机），后四位另给。 */
+export function randomPhone(prefix = '139') {
+  const digits = Array.from(randomBytes(8), (b) => String(b % 10)).join('');
+  return `${prefix}${digits}`;
 }
 
 /** 把测试苗圃某一年已用到的流水设为 last（造“流水已编到 n”）。 */
@@ -123,4 +151,41 @@ export async function expectSignedIn(page, account) {
 /** 列表某一行（按单号）。 */
 export function rowOf(page, id) {
   return page.getByRole('table', { name: '寄养单列表' }).getByRole('row').filter({ has: page.getByRole('link', { name: id, exact: true }) });
+}
+
+/**
+ * 读导出的 .xlsx（004）：解开不压缩的 ZIP，返回 { files: { 部件名: 文字 }, sheetName, rows }，
+ * rows 为工作表各行的单元格数组（按列字母放到对应位置，没写的格子为 null）。
+ */
+export function readXlsx(buf) {
+  const eocd = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  expect(eocd, '是 ZIP 文件').toBeGreaterThan(0);
+  const count = buf.readUInt16LE(eocd + 10);
+  let p = buf.readUInt32LE(eocd + 16);
+  const files = {};
+  for (let i = 0; i < count; i += 1) {
+    const size = buf.readUInt32LE(p + 20);
+    const nameLen = buf.readUInt16LE(p + 28);
+    const extraLen = buf.readUInt16LE(p + 30);
+    const commentLen = buf.readUInt16LE(p + 32);
+    const off = buf.readUInt32LE(p + 42);
+    const name = buf.subarray(p + 46, p + 46 + nameLen).toString('utf8');
+    const lnl = buf.readUInt16LE(off + 26) + buf.readUInt16LE(off + 28);
+    files[name] = buf.subarray(off + 30 + lnl, off + 30 + lnl + size).toString('utf8');
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  const sheetName = /<sheet name="([^"]*)"/.exec(files['xl/workbook.xml'] ?? '')?.[1] ?? null;
+  const unescape = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const rows = [];
+  for (const [, inner] of (files['xl/worksheets/sheet1.xml'] ?? '').matchAll(/<row [^>]*>(.*?)<\/row>/g)) {
+    const row = [];
+    for (const [, ref, body] of inner.matchAll(/<c r="([A-Z]+)\d+"[^>]*>(.*?)<\/c>/g)) {
+      const col = [...ref].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const t = /<t[^>]*>(.*?)<\/t>/.exec(body);
+      const v = /<v>(.*?)<\/v>/.exec(body);
+      row[col] = t ? unescape(t[1]) : Number(v[1]);
+    }
+    rows.push(Array.from({ length: Math.max(row.length, 7) }, (_, i) => (row[i] === undefined ? null : row[i])));
+  }
+  return { files, sheetName, rows };
 }

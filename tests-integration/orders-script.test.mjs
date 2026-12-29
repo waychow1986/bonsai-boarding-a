@@ -23,7 +23,7 @@ test('EX-1、EX-4、AC-18：运维脚本登记的新单由系统给号，在列�
   const orderedOn = addDays(today, -6);
   const r = runScript(['create'], {
     nursery: 'ZZ', orderedOn, checkIn: addDays(today, -5), pickupDate: addDays(today, 10),
-    pots: [{ diameterCm: 32, dailyPrice: 4.5 }],
+    pots: [{ diameterCm: 32, dailyPrice: 4.5 }], customerName: '王小明', customerPhone: '13812345678',
   });
   assert.equal(r.status, 0, r.stderr);
   const expected = `JY${orderedOn.slice(2, 4)}ZZ0001`;
@@ -60,7 +60,10 @@ test('错误输入时输出现有登记的消息并以非 0 退出', () => {
 });
 
 test('AC-111、AC-112：流水编满时不登记；换年从 0001 起', async () => {
-  const base = { nursery: 'TS', checkIn: '2027-01-02', pickupDate: '2027-01-10', pots: [{ diameterCm: 30, dailyPrice: 3 }] };
+  const base = {
+    nursery: 'TS', checkIn: '2027-01-02', pickupDate: '2027-01-10', pots: [{ diameterCm: 30, dailyPrice: 3 }],
+    customerName: '王小明', customerPhone: '13812345678', // 004 FR-002：登记必须给出客户资料
+  };
   assert.equal(runScript(['create'], { ...base, orderedOn: '2027-01-01' }).stdout.trim(), '已登记 JY27TS0001');
   await srv.db.pool.query("UPDATE order_serials SET last_serial = 9999 WHERE nursery = 'TS' AND year = 2027");
   const full = runScript(['create'], { ...base, orderedOn: '2027-01-01' });

@@ -48,6 +48,7 @@ export const pageRoutes = [
   { method: 'GET', path: '/orders/:id/pauses/:seq/revoke', auth: 'page', query: null, handler: page('pause-revoke.html') },
   { method: 'GET', path: '/orders/:id/void', auth: 'page', query: null, handler: page('void.html') },
   { method: 'GET', path: '/orders/:id/move', auth: 'page', query: null, handler: page('move.html') },
+  { method: 'GET', path: '/exports/orders', auth: 'page', query: null, handler: page('exports.html') },
 ];
 
 const ASSET = /^\/assets\/(style\.css|favicon\.svg|js\/[a-z-]+\.mjs)$/;

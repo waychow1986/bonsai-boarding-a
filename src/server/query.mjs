@@ -42,4 +42,5 @@ export const REASON_TEXT = {
   invalid_date: '不是有效的日期',
   before_check_in: '早于进园日',
   after_today: '晚于今天',
+  invalid_phone: '须为 11 位手机号或手机号后四位数字',
 };

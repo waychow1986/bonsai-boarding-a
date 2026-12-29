@@ -140,3 +140,21 @@ BEGIN
       r.tbl, r.conname, r.col, CASE WHEN r.confdeltype = 'c' THEN ' ON DELETE CASCADE' ELSE '' END);
   END LOOP;
 END $$;
+
+-- ---------- 客户姓名与电话（004 编码计划第 3 节）。只加不删，可重复执行；已有单子两列为空（没有客户资料）。 ----------
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_name text NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_phone text NULL;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_customer_pair') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_customer_pair CHECK ((customer_name IS NULL) = (customer_phone IS NULL));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_customer_phone_format') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_customer_phone_format CHECK (customer_phone ~ '^[0-9]{11}$');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'orders'::regclass AND conname = 'orders_customer_name_length') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_customer_name_length CHECK (char_length(customer_name) BETWEEN 1 AND 50);
+  END IF;
+END $$;

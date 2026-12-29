@@ -42,7 +42,7 @@ const listedIds = async (page) => (await dataRows(page).locator('td:first-child 
 test('AC-109、AC5：全部按状态排序，每行显示状态；全部包含已结束', async ({ browser }) => {
   const context = await loggedIn(browser, front, '2027-07-09');
   const page = await context.newPage();
-  await page.goto(`/orders?nursery=${N}`);
+  await page.goto(`/orders?nursery=${N}&sort=status`); // 004 FR-033：缺省排序改为进园日从新到旧，状态排序改为可选项
   await expect(dataRows(page).locator('td:first-child a')).toHaveText(['E', 'D', 'C', 'B', 'A', 'G', 'F'].map((k) => ids[k]));
   const labels = { E: '待处置', D: '代管', C: '待取', B: '待取', A: '在养', G: '已结束', F: '已结束' };
   for (const [k, label] of Object.entries(labels)) await expect(rowOf(page, ids[k]).locator('.st')).toHaveText(label);
@@ -54,8 +54,6 @@ test('AC-109、AC5：全部按状态排序，每行显示状态；全部包含�
   for (const [name, count] of [['全部', 7], ['在养', 1], ['待取', 2], ['代管', 1], ['待处置', 1], ['已结束', 2]]) {
     await expect(tabs.getByRole('tab', { name: new RegExp(`^${name}`) })).toHaveText(`${name} ${count}`);
   }
-  // AC-114：不显示客户姓名、电话
-  await expect(page.getByText(/客户|电话/)).toHaveCount(0);
   await context.close();
 });
 
