@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运维登记新单（脚本输出） · 苗圃寄养</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div>
+<main>
+<div class="page-head"><div><h1>运维登记新单 · 脚本示意</h1><span class="muted">没有网页界面：运维在服务容器内执行登记脚本。这里画出本次新增的输入项与提示（AC1）。</span></div></div>
+<div class="card"><h2>输入：在原来的字段之外新增客户姓名、客户电话（都必填）</h2>
+<pre class="term"><span class="c"># order.json</span>
+{
+  "nursery": "LS",
+  "orderedOn": "2027-06-15",
+  "checkIn": "2027-06-15",
+  "pickupDate": "2027-07-31",
+  "pots": [{ "diameterCm": 32, "dailyPrice": "4.20" }],
+  <b>"customerName": "周晓梅",</b>
+  <b>"customerPhone": "13671234567"</b>
+}</pre></div>
+<div class="card"><h2>登记成功</h2>
+<pre class="term"><span class="p">$</span> node scripts/orders.mjs create &lt; order.json
+已登记 JY27LS0053</pre>
+<p class="small muted">之后在寄养单列表与 <a href="qt-order.html#id=JY27QS0039">单子详情</a>（样子同这张）里显示客户姓名和电话。成功、失败的输出都不带客户姓名和电话。</p></div>
+<div class="card"><h2>不合要求时不登记（退出码 1）</h2>
+<pre class="term"><span class="p">$</span> node scripts/orders.mjs create &lt; no-name.json
+<span class="e">没有登记：缺少客户姓名（customerName）</span>
+
+<span class="p">$</span> node scripts/orders.mjs create &lt; blank-name.json
+<span class="e">没有登记：客户姓名去掉首尾空白后不能为空，最多 50 个字（customerName）</span>
+
+<span class="p">$</span> node scripts/orders.mjs create &lt; no-phone.json
+<span class="e">没有登记：缺少客户电话（customerPhone）</span>
+
+<span class="p">$</span> node scripts/orders.mjs create &lt; bad-phone.json      <span class="c"># 例如 "1367123456"（10 位）或 "136-7123-4567"</span>
+<span class="e">没有登记：客户电话须为 11 位数字（customerPhone）</span></pre>
+<p class="small muted">提示只说哪一项、什么原因，不回显填写的内容（客户姓名、电话不进日志）。</p></div>
+</main>
+</body>
+</html>
