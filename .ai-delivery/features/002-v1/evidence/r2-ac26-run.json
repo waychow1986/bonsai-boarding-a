@@ -1,0 +1,479 @@
+{
+  "nursery": "T7IWTKS3",
+  "V1": "JY27T7IWTKS30001",
+  "V2": "JY27T7IWTKS30002",
+  "CUST": "JY27T7IWTKS30003",
+  "CLOSED": "JY27T7IWTKS30004",
+  "BOARD": "JY27T7IWTKS30005",
+  "pauseV1": 201,
+  "noticeV1": 422,
+  "voidV1": {
+    "status": 200,
+    "body": {
+      "order": {
+        "id": "JY27T7IWTKS30001",
+        "status": {
+          "code": "voided",
+          "label": "已作废",
+          "voidedOn": "2027-07-02",
+          "voidedByName": "核验主管"
+        },
+        "voidInfo": {
+          "on": "2027-07-02",
+          "byName": "核验主管",
+          "reason": "核验第2轮：下错单"
+        }
+      }
+    }
+  },
+  "voidV2": {
+    "status": 200,
+    "body": {
+      "order": {
+        "id": "JY27T7IWTKS30002",
+        "status": {
+          "code": "voided",
+          "label": "已作废",
+          "voidedOn": "2027-07-02",
+          "voidedByName": "核验主管"
+        },
+        "voidInfo": {
+          "on": "2027-07-02",
+          "byName": "核验主管",
+          "reason": "核验第2轮：重复登记"
+        }
+      }
+    }
+  },
+  "closeC": 201,
+  "direct": {
+    "V1.transfer": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.notice": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.pause": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.checkout": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.renewal": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.move": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.void": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.pauseEdit": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.pauseRevoke": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V1.after": {
+      "status": {
+        "code": "voided",
+        "label": "已作废",
+        "voidedOn": "2027-07-02",
+        "voidedByName": "核验主管"
+      },
+      "checkOut": null,
+      "nursery": "T7IWTKS3",
+      "notices": 0,
+      "pauses": [
+        [
+          "2027-07-20",
+          "2027-07-22",
+          "upcoming"
+        ]
+      ],
+      "voidInfo": {
+        "on": "2027-07-02",
+        "byName": "核验主管",
+        "reason": "核验第2轮：下错单"
+      }
+    },
+    "V2.transfer": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V2.notice": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V2.pause": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V2.checkout": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V2.renewal": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V2.move": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V2.void": {
+      "http": 409,
+      "code": "order_voided",
+      "message": "这张单子已作废，不能再办理任何业务。"
+    },
+    "V2.after": {
+      "status": {
+        "code": "voided",
+        "label": "已作废",
+        "voidedOn": "2027-07-02",
+        "voidedByName": "核验主管"
+      },
+      "checkOut": null,
+      "nursery": "T7IWTKS3",
+      "notices": 0,
+      "pauses": [],
+      "voidInfo": {
+        "on": "2027-07-02",
+        "byName": "核验主管",
+        "reason": "核验第2轮：重复登记"
+      }
+    }
+  },
+  "ui": {
+    "voided1:transfer": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 转为待处置\nJY27T7IWTKS30001 不能转为待处置\n\n当前状态 已作废。单子已作废，不能转待处置。\n\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-transfer-voided1.png"
+    },
+    "voided2:transfer": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30002/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30002 › 转为待处置\nJY27T7IWTKS30002 不能转为待处置\n\n当前状态 已作废。单子已作废，不能转待处置。\n\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-transfer-voided2.png"
+    },
+    "voided1-front:transfer": {
+      "who": "front",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 转为待处置\nJY27T7IWTKS30001 不能转为待处置\n\n当前状态 已作废。单子已作废，不能转待处置。\n\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-transfer-voided1-front.png"
+    },
+    "voided1-390:transfer": {
+      "who": "sup",
+      "width": 390,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 转为待处置\nJY27T7IWTKS30001 不能转为待处置\n\n当前状态 已作废。单子已作废，不能转待处置。\n\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-transfer-voided1-390.png"
+    },
+    "boarding:transfer": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30005/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30005 › 转为待处置\nJY27T7IWTKS30005 不能转为待处置\n\n当前状态 在养。只有代管的单子可以转待处置。\n\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-transfer-boarding.png"
+    },
+    "boarding-front:transfer": {
+      "who": "front",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30005/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30005 › 转为待处置\nJY27T7IWTKS30005 不能转为待处置\n\n当前状态 在养。只有代管的单子可以转待处置。\n\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-transfer-boarding-front.png"
+    },
+    "closed:transfer": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30004/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30004 › 转为待处置\nJY27T7IWTKS30004 不能转为待处置\n\n当前状态 已结束。只有代管的单子可以转待处置。\n\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-transfer-closed.png"
+    },
+    "custody:transfer": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30003/transfer",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "取消",
+          "disabled": false
+        },
+        {
+          "text": "确认转为待处置",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30003 › 转为待处置\n把 JY27T7IWTKS30003 转为待处置？\n\n当前状态 代管，代管第 34 个养护日，转待处置条件未满足。\n\n转入后不能退回代管、待取或在养；\n从转入当天起，每个养护日按待处置加价（日单价 ×2，再乘大盆倍率）；\n系统会在确认时校验条件，条件不满足不会转，并告诉您还差什么。\n当前条件\n✓\n满足：\n代管满 30 个养护日（第 31 个代管养护日起可转）\n今天是第 34 个代管养护日\n✗\n不满足：\n有效取回通知至少 2 次（约定取回日当天及以后）\n有效通知 0 次\n–\n暂无法判断：\n最早与最晚一次有效通知相差不少于 5 天\n有效通知不足 2 次，暂无法判断\n取消\n确认转为待处置",
+      "screenshot": "evidence/r2-ac26-transfer-custody.png"
+    },
+    "voided1-detail:detail": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001",
+      "objectObject": false,
+      "alerts": [],
+      "buttons": [
+        {
+          "text": "登记出园",
+          "disabled": true
+        },
+        {
+          "text": "办理续寄",
+          "disabled": true
+        },
+        {
+          "text": "转苗圃",
+          "disabled": true
+        },
+        {
+          "text": "修改回园日",
+          "disabled": true
+        },
+        {
+          "text": "撤销",
+          "disabled": true
+        },
+        {
+          "text": "登记参展暂停",
+          "disabled": true
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001\nJY27T7IWTKS30001 已作废\n7 月 2 日 作废\n登记出园\n办理续寄\n转苗圃\n\n单子已作废，不能再办理任何业务；作废不可恢复。\n\n这张单已作废。7 月 2 日由主管 核验主管 作废，不产生结算，不能恢复。\n作废日期\n2027-07-02\n操作的主管\n核验主管\n作废原因\n核验第2轮：下错单\n在养\n待取\n代管\n待处置\n已结束\n寄养信息\n寄养单号\nJY27T7IWTKS30001 系统给号\n苗圃\nT7IWTKS3\n下单日期\n2027-05-01\n进园日\n2027-05-01\n约定取回日\n2027-06-01\n出园日\n—\n盆栽（1 盆）\n盆\t盆径\t日单价\n第 1 盆\t25 厘米\t3.15 元\n参展暂停\n开始日\t回园日\t共几天（首尾都算）\t登记人\t状态\t操作\n2027-07-20\t2027-07-22\t3 天\t核验前台\t未开始\t修改回园日 撤销\n单子已作废，不能修改或撤销\n登记参展暂停\n单子已作废，不能再登记或修改参展暂停。\n\n暂停不改变状态，约定取回日不顺延；暂停的天（开始日、回园日都算）不计养护日，数代管第几天、代管满 30 天时也不算这些天。撤销的暂停不计次数，也不再扣养护日。\n\n取回通知（0 次）\n\n还没有记录取回通知。\n\n单子已作废，不能再记录取回通知。",
+      "screenshot": "evidence/r2-ac26-detail-voided1-detail.png"
+    },
+    "voided1-checkout:checkout": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/checkout",
+      "objectObject": false,
+      "alerts": [
+        "这张单子已作废，不能登记出园。 返回单子详情"
+      ],
+      "buttons": [],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 登记出园\n登记出园 · JY27T7IWTKS30001 已作废\n进园 2027-05-01 · 约定取回 2027-06-01 · 1 盆，整单一次出园\n这张单子已作废，不能登记出园。 返回单子详情",
+      "screenshot": "evidence/r2-ac26-checkout-voided1-checkout.png"
+    },
+    "voided1-renew:renew": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/renew",
+      "objectObject": false,
+      "alerts": [
+        "已作废的单子不能办理续寄。 返回单子详情"
+      ],
+      "buttons": [],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 办理续寄\n办理续寄 · JY27T7IWTKS30001 已作废\n客户电话说再寄放一段时间：原单在续寄当天结算并结束，盆栽不动，开一张新单从续寄当天起单独计费。\n已作废的单子不能办理续寄。 返回单子详情",
+      "screenshot": "evidence/r2-ac26-renew-voided1-renew.png"
+    },
+    "voided1-move:move": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/move",
+      "objectObject": false,
+      "alerts": [
+        "单子已作废，不能转苗圃。"
+      ],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 转苗圃\n转苗圃 · JY27T7IWTKS30001 已作废\n苗圃 T7IWTKS3 · 进园 2027-05-01 · 约定取回 2027-06-01\n单子已作废，不能转苗圃。\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-move-voided1-move.png"
+    },
+    "voided1-pauses-new:pauses/new": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/pauses/new",
+      "objectObject": false,
+      "alerts": [
+        "单子已作废，不能再登记或修改参展暂停。"
+      ],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 登记参展暂停\n登记参展暂停 · JY27T7IWTKS30001 已作废\n苗圃 T7IWTKS3 · 进园 2027-05-01 · 约定取回 2027-06-01\n单子已作废，不能再登记或修改参展暂停。\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-pauses-new-voided1-pauses-new.png"
+    },
+    "voided1-pause-edit:pauses/1/edit": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/pauses/1/edit",
+      "objectObject": false,
+      "alerts": [
+        "7 月 20 日至 7 月 22 日的暂停：单子已作废，不能修改或撤销。"
+      ],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 修改回园日\n修改回园日 · JY27T7IWTKS30001 已作废\n苗圃 T7IWTKS3 · 进园 2027-05-01 · 约定取回 2027-06-01\n7 月 20 日至 7 月 22 日的暂停：单子已作废，不能修改或撤销。\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-pauses-1-edit-voided1-pause-edit.png"
+    },
+    "voided1-pause-revoke:pauses/1/revoke": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/pauses/1/revoke",
+      "objectObject": false,
+      "alerts": [
+        "7 月 20 日至 7 月 22 日的暂停：单子已作废，不能修改或撤销。"
+      ],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 撤销参展暂停\n撤销参展暂停 · JY27T7IWTKS30001 已作废\n苗圃 T7IWTKS3 · 进园 2027-05-01 · 约定取回 2027-06-01\n7 月 20 日至 7 月 22 日的暂停：单子已作废，不能修改或撤销。\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-pauses-1-revoke-voided1-pause-revoke.png"
+    },
+    "voided1-void:void": {
+      "who": "sup",
+      "width": 1440,
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27T7IWTKS30001/void",
+      "objectObject": false,
+      "alerts": [
+        "单子已作废，作废不可恢复。"
+      ],
+      "buttons": [
+        {
+          "text": "返回单子详情",
+          "disabled": false
+        }
+      ],
+      "inputs": 0,
+      "consoleErrors": [],
+      "mainText": "寄养单 › JY27T7IWTKS30001 › 作废寄养单\n作废寄养单 · JY27T7IWTKS30001 已作废\n苗圃 T7IWTKS3 · 进园 2027-05-01 · 约定取回 2027-06-01\n单子已作废，作废不可恢复。\n返回单子详情",
+      "screenshot": "evidence/r2-ac26-void-voided1-void.png"
+    }
+  },
+  "cleanup": {
+    "status": 200,
+    "body": {
+      "deletedOrders": 5
+    }
+  }
+}

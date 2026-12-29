@@ -1,0 +1,364 @@
+{
+  "steps": {
+    "pause": 201,
+    "n1": 201,
+    "n2": 201,
+    "transfer": 200,
+    "closed": 201,
+    "void": 200,
+    "renew": 201,
+    "move": 200
+  },
+  "nurseries": [
+    "TCT0VJKS",
+    "T23V2KMY"
+  ],
+  "ids": {
+    "boarding": "JY27TCT0VJKS0001",
+    "pausedBoarding": "JY27TCT0VJKS0002",
+    "awaiting": "JY27TCT0VJKS0003",
+    "custody": "JY27TCT0VJKS0004",
+    "pending": "JY27TCT0VJKS0005",
+    "closed": "JY27TCT0VJKS0006",
+    "voided": "JY27TCT0VJKS0007",
+    "renewSrc": "JY27TCT0VJKS0008",
+    "legacy": "TCT0VJKS-LEGACY-0942",
+    "toMove": "JY27TCT0VJKS0009",
+    "inM": "JY27T23V2KMY0001",
+    "renewed": "JY27TCT0VJKS0010",
+    "moved": "JY27T23V2KMY0002"
+  },
+  "apiCounts": {
+    "all": 10,
+    "boarding": 4,
+    "awaiting_pickup": 1,
+    "custody": 1,
+    "pending_disposal": 1,
+    "closed": 2,
+    "voided": 1
+  },
+  "apiRows": [
+    [
+      "JY27TCT0VJKS0005",
+      "pending_disposal"
+    ],
+    [
+      "JY27TCT0VJKS0004",
+      "custody"
+    ],
+    [
+      "JY27TCT0VJKS0003",
+      "awaiting_pickup"
+    ],
+    [
+      "JY27TCT0VJKS0001",
+      "boarding"
+    ],
+    [
+      "JY27TCT0VJKS0002",
+      "boarding"
+    ],
+    [
+      "JY27TCT0VJKS0010",
+      "boarding"
+    ],
+    [
+      "TCT0VJKS-LEGACY-0942",
+      "boarding"
+    ],
+    [
+      "JY27TCT0VJKS0008",
+      "closed"
+    ],
+    [
+      "JY27TCT0VJKS0006",
+      "closed"
+    ],
+    [
+      "JY27TCT0VJKS0007",
+      "voided"
+    ]
+  ],
+  "ui": {
+    "front-1440-all": {
+      "url": "/orders",
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "tabs": [
+        "全部 12",
+        "在养 6",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-1440-all.png",
+      "screenshotScrolledRight": null
+    },
+    "front-1440-nursery": {
+      "url": "/orders?nursery=TCT0VJKS",
+      "scrollWidth": 1440,
+      "bodyScrollWidth": 1440,
+      "clientWidth": 1440,
+      "offenders": [],
+      "tabs": [
+        "全部 10",
+        "在养 4",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-1440-nursery.png",
+      "screenshotScrolledRight": null
+    },
+    "front-390-all": {
+      "url": "/orders",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 12",
+        "在养 6",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-390-all.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-front-390-all-scrolled-right.png"
+    },
+    "front-390-nursery": {
+      "url": "/orders?nursery=TCT0VJKS",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 10",
+        "在养 4",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-390-nursery.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-front-390-nursery-scrolled-right.png"
+    },
+    "front-390-nursery-boarding": {
+      "url": "/orders?nursery=TCT0VJKS&status=boarding",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 10",
+        "在养 4",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-390-nursery-boarding.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-front-390-nursery-boarding-scrolled-right.png"
+    },
+    "front-390-nursery-voided": {
+      "url": "/orders?nursery=TCT0VJKS&status=voided",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 10",
+        "在养 4",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-390-nursery-voided.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-front-390-nursery-voided-scrolled-right.png"
+    },
+    "front-390-search-former": {
+      "url": "/orders?id=JY27TCT0VJKS0009",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 1",
+        "在养 1",
+        "待取 0",
+        "代管 0",
+        "待处置 0",
+        "已结束 0",
+        "已作废 0"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-390-search-former.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-front-390-search-former-scrolled-right.png"
+    },
+    "front-390-search-legacy": {
+      "url": "/orders?id=TCT0VJKS-LEGACY-0942",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 1",
+        "在养 1",
+        "待取 0",
+        "代管 0",
+        "待处置 0",
+        "已结束 0",
+        "已作废 0"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-front-390-search-legacy.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-front-390-search-legacy-scrolled-right.png"
+    },
+    "sup-390-all": {
+      "url": "/orders",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 12",
+        "在养 6",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-sup-390-all.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-sup-390-all-scrolled-right.png"
+    },
+    "sup-390-nursery": {
+      "url": "/orders?nursery=TCT0VJKS",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 10",
+        "在养 4",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-sup-390-nursery.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-sup-390-nursery-scrolled-right.png"
+    },
+    "sup-390-nursery-boarding": {
+      "url": "/orders?nursery=TCT0VJKS&status=boarding",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 10",
+        "在养 4",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-sup-390-nursery-boarding.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-sup-390-nursery-boarding-scrolled-right.png"
+    },
+    "sup-390-nursery-voided": {
+      "url": "/orders?nursery=TCT0VJKS&status=voided",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 10",
+        "在养 4",
+        "待取 1",
+        "代管 1",
+        "待处置 1",
+        "已结束 2",
+        "已作废 1"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-sup-390-nursery-voided.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-sup-390-nursery-voided-scrolled-right.png"
+    },
+    "sup-390-search-former": {
+      "url": "/orders?id=JY27TCT0VJKS0009",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 1",
+        "在养 1",
+        "待取 0",
+        "代管 0",
+        "待处置 0",
+        "已结束 0",
+        "已作废 0"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-sup-390-search-former.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-sup-390-search-former-scrolled-right.png"
+    },
+    "sup-390-search-legacy": {
+      "url": "/orders?id=TCT0VJKS-LEGACY-0942",
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "clientWidth": 390,
+      "offenders": [],
+      "tabs": [
+        "全部 1",
+        "在养 1",
+        "待取 0",
+        "代管 0",
+        "待处置 0",
+        "已结束 0",
+        "已作废 0"
+      ],
+      "windowScrollXAfterScrollRight": 0,
+      "screenshot": "evidence/r2-lf001-sup-390-search-legacy.png",
+      "screenshotScrolledRight": "evidence/r2-lf001-sup-390-search-legacy-scrolled-right.png"
+    }
+  },
+  "cleanup": [
+    {
+      "status": 200,
+      "body": {
+        "deletedOrders": 10
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "deletedOrders": 2
+      }
+    }
+  ]
+}
