@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：orders 加单号来源与作废列，新增暂停、转苗圃记录、流水三张表，外键改 ON UPDATE CASCADE 支持换号；状态、转待处置条件与计费按有效暂停顺延和扣除，没有暂停时结果不变；运维登记、续寄、转苗圃、测试造数共用行锁给号（跳过占用号，编到 9999 拒绝）；新增暂停、作废、转苗圃接口与五个页面；依赖声明不变，部署声明只改服务描述；两位苗圃代码的原样单号、运维脚本与日志三类验收列为测试缺口。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/plan.md",
+    ".ai-delivery/features/002-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/rules.test.mjs",
+    "tests-integration/repo.test.mjs",
+    "tests-integration/orders-script.test.mjs",
+    "tests-integration/api.test.mjs",
+    "e2e/renew.spec.mjs"
+  ]
+}
