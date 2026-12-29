@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码更新系统现状：补入两版计费与代管口径（src/domain/rule-versions.mjs）及其对计费、状态、转待处置条件、状态不能退回判断、接口 rules 字段、页面口径说明与可测控件的影响，并平移了受改动影响的行号出处。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
