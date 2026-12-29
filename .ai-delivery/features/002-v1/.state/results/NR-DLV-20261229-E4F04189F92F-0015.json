@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查的 5 条意见和产品负责人的决定修订编码计划：会让代管或待处置的单子退回的暂停登记、推后回园日一律不受理（422 status_regress）；作废拒绝的判断顺序改为先“已续成新单”后“已结束”，消息按原型；没有暂停日时结算与摘要不带暂停字段；测试清理入口按续寄关系一起删，只碰测试苗圃；回退说明补上导出已停用单号清单和重新上线前的重合检查。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/002-v1/plan.md"
+  ],
+  "narrowings": [
+    "规格假设 A-1 写的是“补登过去日期的暂停后，同一天看到的状态可以从代管回到待取”。按产品负责人的决定 DC-HT-DLV-20261229-E4F04189F92F-0001（手册 D2-1：状态不能退回），计划收窄为：会让已进入代管或待处置的单子退回待取或代管的暂停登记、回园日推后都不受理，并说明原因；A-1 的其余内容照做。"
+  ],
+  "testChanges": [
+    "tests/rules.test.mjs",
+    "tests-integration/repo.test.mjs",
+    "tests-integration/orders-script.test.mjs",
+    "tests-integration/api.test.mjs",
+    "e2e/renew.spec.mjs"
+  ]
+}

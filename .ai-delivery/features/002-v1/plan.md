@@ -1,6 +1,8 @@
 # 编码计划：参展暂停、正式寄养单号、作废与转苗圃
 
-依据：意图第 3 版（已确认）；规格 `spec.md`（已接受，下文 FR/BR/ER/SEC/AC/LF/A 编号均指规格，AC-01～AC-31 指意图）；已批准原型 `prototype/`（提交 `0c14316`）及原型批准时人的答案 R1–R12；系统现状 `.ai-delivery/system-current.md`（下称“现状”，只写本次改什么，现状中的做法沿用）；团队口径 plant-boarding-rules；项目宪章（`AGENTS.md`）；组织说明（查询参数 400、编码计划写回退方式、前端用 `Intl.DateTimeFormat` 显示日期）。本次没有计划审查意见。
+依据：意图第 3 版（已确认）；规格 `spec.md`（已接受，下文 FR/BR/ER/SEC/AC/LF/A 编号均指规格，AC-01～AC-31 指意图）；已批准原型 `prototype/`（提交 `0c14316`）及原型批准时人的答案 R1–R12；系统现状 `.ai-delivery/system-current.md`（下称“现状”，只写本次改什么，现状中的做法沿用）；团队口径 plant-boarding-rules；项目宪章（`AGENTS.md`）；组织说明（查询参数 400、编码计划写回退方式、前端用 `Intl.DateTimeFormat` 显示日期）。
+
+本版是第 2 版，根据计划审查意见（5 条）和产品负责人的决定 `DC-HT-DLV-20261229-E4F04189F92F-0001` 修订。所有意见都已采纳，每条怎么处理见第 15 节。主要改动：状态不能退回（第 4.2 节）、作废的判断顺序（第 5.1、5.2、5.3 节）、没有暂停时结算不带暂停字段（第 4.3、5.4 节）、清理入口（第 7.2 节）、回退说明（第 10 节）。
 
 ## 1. 总体做法
 
@@ -18,7 +20,7 @@
 
 | 文件 | 改什么 |
 | --- | --- |
-| `src/domain/pauses.mjs`（新） | 暂停日判断、跳过暂停数天、暂停状态、登记与修改的校验、出园日/续寄日是否落在暂停中（第 4.1 节） |
+| `src/domain/pauses.mjs`（新） | 暂停日判断、跳过暂停数天、暂停状态、登记与修改的校验（含“状态不能退回”`statusRegression`）、出园日/续寄日是否落在暂停中（第 4.1、4.2 节） |
 | `src/domain/numbering.mjs`（新） | 单号格式 `formatOrderId`、年份取法、流水上限 `MAX_SERIAL = 9999`（第 4.4 节） |
 | `src/domain/status.mjs` | 代管开始日、代管第几天按暂停顺延；新增状态 `voided`；进度条写明顺延天数、作废时都不高亮（第 4.2 节） |
 | `src/domain/transfer.mjs` | “代管满 30 个养护日”与最早可转日期按暂停顺延（第 4.2 节） |
@@ -33,7 +35,7 @@
 | 文件 | 改什么 |
 | --- | --- |
 | `src/db/schema.sql` | 第 3 节全部改动（加列、建表、外键改 `ON UPDATE CASCADE`） |
-| `src/db/repo.mjs` | 读出暂停、作废、单号来源、转苗圃记录；`allocateOrderId`；`createOrder` 改为系统给号、拒绝传入单号；新增只给测试造数用的 `createLegacyOrder`；`renewOrder` 改为系统给号；新增 `addPause`、`changePauseReturn`、`revokePause`、`voidOrder`、`moveOrder`、`resolveRetiredId`、`setSerial`（测试造数）；已有事务加“已作废”拒绝；`listOrderRows` 支持按曾用单号查找；`deleteNurseryOrders` 同时清该测试苗圃的流水 |
+| `src/db/repo.mjs` | 读出暂停、作废、单号来源、转苗圃记录；`allocateOrderId`；`createOrder` 改为系统给号、拒绝传入单号；新增只给测试造数用的 `createLegacyOrder`；`renewOrder` 改为系统给号；新增 `addPause`、`changePauseReturn`、`revokePause`、`voidOrder`、`moveOrder`、`resolveRetiredId`、`setSerial`（测试造数）；已有事务加“已作废”拒绝；`listOrderRows` 支持按曾用单号查找；`deleteNurseryOrders` 在一个事务里连同续寄关系一起删，并清掉该测试苗圃的流水（第 7.2 节） |
 | `scripts/orders.mjs` | 不再接受 `id`；成功输出系统给出的单号；流水编满时提示（第 5.6 节） |
 | `tests-integration/repo.test.mjs`、`tests-integration/orders-script.test.mjs`（改）；`tests-integration/numbering.test.mjs`、`tests-integration/migrate.test.mjs`（新） | 见第 8.2、8.4 节 |
 
@@ -44,7 +46,7 @@
 | `src/server/views.mjs` | 详情多出暂停、作废、单号来源、转苗圃记录、参展中、可转入苗圃与各项权限；列表行多出单号来源、参展中、按曾用单号找到 |
 | `src/server/routes/orders.mjs` | 列表 `status=voided`、按曾用单号查找；详情对停用单号给出当前单号；出园、续寄预览加“作废”与“落在暂停中” |
 | `src/server/routes/actions.mjs` | 新增暂停登记/修改/撤销、作废、转苗圃接口；记通知、出园、续寄、转待处置加“已作废”；续寄不再收单号、流水编满 |
-| `src/server/routes/test-hooks.mjs` | `POST /api/test/orders` 不带 `id` 时系统给号、带 `id` 时建“上线前旧单”；新增 `PUT /api/test/serials/:nursery/:year`（第 7.2 节） |
+| `src/server/routes/test-hooks.mjs` | `POST /api/test/orders` 不带 `id` 时系统给号、带 `id` 时建“上线前旧单”；新增 `PUT /api/test/serials/:nursery/:year`；`DELETE /api/test/nurseries/:code` 遇到非测试苗圃的单子时返回 409 `cleanup_blocked`（第 7.2 节） |
 | `tests-integration/api.test.mjs`（改）；`tests-integration/pauses.test.mjs`、`tests-integration/void-move.test.mjs`（新）；`tests-integration/logs.test.mjs`（加用例） | 见第 8.2、8.4 节 |
 
 ### 第 4 步：页面（LF-001～LF-016）
@@ -161,8 +163,10 @@
 | 5 | `returnsOn` | `too_long` | 首尾共超过 14 天（`returnsOn − startsOn + 1 > 14`） | `{ days }` |
 | 6 | `startsOn` | `overlap` | 与某次有效暂停有任一天重叠（区间按首尾都算比较；回园日早于开始日时按 `[startsOn, startsOn]` 比较）；每次重叠各一条 | `{ startsOn, returnsOn }`（已登记的那次） |
 | 7 | `startsOn` | `year_limit` | `others` 中开始日与本次开始日同一年份的已有 2 次 | `{ year }` |
+| 8 | `startsOn` | `status_regress` | 只在 1～6 都没有问题时才查：加上这次暂停后，单子的状态会退回（第 4.2 节 `statusRegression`） | 见第 4.2 节 |
 
-- `validateReturnChange({ pause, newReturnsOn, others })`（修改回园日，FR-005）：`invalid_date`、`before_start`、`too_long`、`overlap`，口径同上，`field` 都是 `returnsOn`；开始日不变，所以不查进园日与年份次数。
+- `validateReturnChange({ pause, newReturnsOn, others, order, today })`（修改回园日，FR-005）：依次查 `invalid_date`、`before_start`、`too_long`、`overlap`，口径同上，`field` 都是 `returnsOn`；前面几项都没有问题时再查 `status_regress`（`field` 为 `returnsOn`）。开始日不改，所以不查进园日，也不查年份次数。
+- `validatePause` 的入参另加 `order`（`pickupDate`、`transferredOn`、状态）和 `today`，供第 8 项使用。
 - 可否修改或撤销 `pauseEditDenied(pause, orderStatusCode, today)`（FR-007、FR-009、A-3）：按顺序返回第一个原因，都不满足时 `null`：`voided`（单子已作废）→ `closed`（单子已结束）→ `revoked`（已撤销）→ `returned`（`today ≥ returnsOn`，回园日当天及以后）。
 - 可否登记 `pauseAddDenied(orderStatusCode)`：`voided` → `voided`；`pending_disposal`、`closed` → `status`；在养、待取、代管 → `null`（FR-003 第 1 项）。
 - 年份次数 `pauseCountsByYear(pauses)`：`{ 年份: 有效暂停次数 }`，按开始日所在年份（FR-001、FR-003 第 3 项）。
@@ -180,13 +184,22 @@
 - AC-06 核对：约定取回日 6 月 1 日、暂停 6 月 3–5 日，6 月 2、6、7、8、9、10、11 日为第 1～7 个，`custodyStart` = 6 月 12 日，当天 `custodyDay = 1`；没有暂停时 6 月 9 日。
 - `timeline(order, today)`：代管一项的 `since` 用 `custodyStart`，另带 `postponedDays = custodyStart − (pickupDate + 8)`（大于 0 时页面写“因参展暂停顺延 n 天”，原型第 1 轮说明）；`passed` 的判断用同一个 `custodyStart`。作废的单子五项一律 `{ state: 'inactive', since: null }`（LF-010“都不高亮”）。其余不变。
 - `transferConditions(order, notices, today)`：`earliestOn = nthCountedDayAfter(pickupDate, 38, pauses)`（第 31 个不含暂停的代管养护日，现状第 20 条的 38 沿用），`today ≥ earliestOn` 为满足；`custodyDay` 取状态中的值。通知两条不变（FR-013、FR-021）。AC-07 核对：暂停 6 月 3–5 日时 `earliestOn` = 7 月 12 日；没有暂停 7 月 9 日。
-- 状态每次按当时的有效暂停重新计算（A-1）；已转待处置、已结束、已作废的单子由库里的日期决定，不会因此退回。
+- 状态每次都按当时的有效暂停重新计算（A-1 的前半句照做）。已转待处置、已结束、已作废的单子由库里记下的日期决定。
+- **状态不能退回**（产品负责人的决定 `DC-HT-DLV-20261229-E4F04189F92F-0001`，按手册 D2-1，取代规格 A-1 中“同一天看到的状态可以从代管变回待取”的写法）：补登过去日期的暂停时，如果会让已进入代管或待处置的单子退回待取或代管，就不受理并说明原因；推后回园日同样适用。规则写成纯函数 `statusRegression({ order, before, after, today })`：`before` 是现在的有效暂停，`after` 是办成之后的有效暂停；不会退回时返回 `null`。
+  | 现在的状态（按 `before` 算） | 判定为退回的条件（按 `after` 算） | 返回 |
+  | --- | --- | --- |
+  | 代管 `custody` | `custodyStart(after) > today`，也就是今天会变成待取 | `{ code: 'status_regress', args: { from: 'custody', to: 'awaiting_pickup', custodyStart } }`；消息：“按这次暂停，代管开始日将顺延到 {custodyStart}，晚于今天，单子会从“代管”退回“待取”。状态不能退回，不受理。” |
+  | 待处置 `pending_disposal` | `before` 下最早可转日期不晚于 `transferredOn`，而 `after` 下最早可转日期（`nthCountedDayAfter(pickupDate, 38, after)`）晚于 `transferredOn`，也就是按更正后的记录，转入待处置那天还没有代管满 30 个养护日 | `{ code: 'status_regress', args: { from: 'pending_disposal', to: 'custody', earliestOn, transferredOn } }`；消息：“按这次暂停，代管满 30 个养护日的最早日期将顺延到 {earliestOn}，晚于转待处置的日期 {transferredOn}，单子会从“待处置”退回“代管”。状态不能退回，不受理。” |
+  | 其他状态（在养、待取） | 不会退回：暂停不改变约定取回日，所以待取不会退回在养 | `null` |
+- 哪些操作要查：登记暂停（第 4.1 节第 8 项）和修改回园日（`validateReturnChange`）。修改回园日时都要查，不过只有推后回园日才可能被拒；提前回园日、撤销暂停都只会让暂停的日子变少，代管开始日和最早可转日期只会提前，状态不可能退回，所以撤销不查。单元测试会证明这一点：撤销后 `statusRegression` 恒为 `null`。
+- 状态不退回时，代管天数和最早可转日期照样按更正后的记录重新算。例如单子仍是代管，但“代管第 n 个养护日”的 n 变小，这不算退回，受理（FR-012、FR-013）。
+- 举例（约定取回日 6 月 1 日，登记 6 月 3 日至 6 月 5 日的暂停，加上这次暂停后代管开始日为 6 月 12 日）：6 月 8 日及以前登记，单子还是待取，受理；6 月 9、10、11 日登记，单子已经是代管，暂停后代管开始日 6 月 12 日晚于今天，不受理；6 月 12 日及以后登记，代管开始日不晚于今天，仍是代管，受理。所以 AC-06、AC-07、AC-10 的测试都在 6 月 8 日及以前登记暂停（第 7.5 节）。
 
 ### 4.3 计费 `settle(order, checkOut, kind)`（FR-014～FR-017、FR-019、A-9）
 
 - 逐日遍历 `(checkIn, checkOut]`：暂停日 → 类型 `pause`；否则 `transferredOn` 当天及以后 → `disposal_surcharge`；否则 `date ≥ custodyStart(order)` → `custody_surcharge`；否则 `normal`。
 - `careDays` = 不是暂停日的天数（养护日）；`pauseDays` = 暂停日天数（只数落在 `(checkIn, checkOut]` 内的，A-9）；`minimumFillDays = max(0, 3 − careDays)`（FR-015）。暂停日金额 0，不进 `potsSum`，不计 `surchargeDays`。
-- 输出在现有 `Settlement` 上只加不改：顶层 `pauseDays`；每盆 `pause: { days }`；`ranges` 中连续暂停日为 `type: 'pause'` 一段；`daily` 中暂停日 `type: 'pause'`、每盆金额为 0 按本单精度格式化（如 `"0.00"`）。没有暂停时输出与现在逐字相同。
+- 输出在现有 `Settlement` 上只加不改，而且**只在 `(checkIn, checkOut]` 内有暂停日（`pauseDays > 0`）时才带新字段**：顶层 `pauseDays`；每盆 `pause: { days }`；`ranges` 中连续的暂停日合成一段 `type: 'pause'`；`daily` 中暂停日为 `type: 'pause'`，每盆金额为 0，按本单精度格式化（如 `"0.00"`）。没有暂停日时不带 `pauseDays`、`pots[].pause`，也不会出现 `pause` 类型，输出与现在逐字相同，和已保存的老结算一样；页面与摘要把缺少的字段当作 0。
 - AC-08、AC-09、AC-10 核对：养护日 4 个、合计 50.7；养护日 2 个补 1 个、38.025 记 38.0；养护日 40 个（加价 6 月 12、13 日）、132.3。金额沿用 BigInt 定点，只在合计取整一次（FR-017）。
 
 ### 4.4 给号（FR-031～FR-036、BR-6、A-5、A-11）
@@ -226,11 +239,11 @@
 | 404 | `pause_not_found` | 本单没有这一序号的暂停 |
 | 409 | `pause_revoked` | 修改或撤销已撤销的暂停 |
 | 409 | `pause_locked` | 今天不早于回园日时修改或撤销；消息“回园日当天及以后不能再修改或撤销。”（FR-007） |
-| 409 | `void_not_allowed` | 已结束或已续成新单的单子作废；带 `reason`：`closed`（“单子已结束（已出园结算），不能作废。”）或 `renewed`（“单子已续成新单 {新单号}，不能作废。”）（AC-23） |
+| 409 | `void_not_allowed` | 已续成新单或已结束的单子作废。先判断是否已续成新单，再判断是否已结束：续寄会在同一个事务里给原单写入出园日（现状第 25 条），已续成新单的原单一定也是已结束，所以必须先判断续成新单。带 `reason`：`renewed`（另带 `renewedTo`；消息“这张单已续成新单 {新单号}，不能作废。”）或 `closed`（消息“已出园结算的单子不能作废。”）。两条消息与已批准原型 `zg-order-JY27HQ0003.html`、`zg-order-JY27LS0001.html` 一致（AC-23、LF-006） |
 | 403 | `forbidden` | 前台作废；消息“只有主管可以作废单子。”（AC-24）。转待处置的 403 不变 |
 | 409 | `move_not_allowed` | 待处置、已结束的单子转苗圃；带 `status`；消息“单子当前为“{状态}”，不能转苗圃（只有在养、待取、代管的单子可以转）。”（AC-31） |
 | 409 | `serial_exhausted` | 续寄、转苗圃给号时该苗圃该年流水已编到 9999；带 `serial: { nursery, year, lastId }`；消息“苗圃 {苗圃} {年份} 年的流水已编到 {lastId}，不能再给新单号，{续寄/转苗圃}没有办理。请联系运维处理。”（FR-036、ER-3） |
-| 422 | `validation_failed` | 字段错误，新增字段代码见第 4.1、4.5 节 |
+| 422 | `validation_failed` | 字段错误，新增字段代码见第 4.1、4.5 节；状态会退回时字段代码为 `status_regress`，带 `args`（第 4.2 节） |
 
 已结束单子的 409 `order_closed` 照旧。同一请求有多个拒绝理由时按各接口写的判断顺序返回第一个。
 
@@ -266,7 +279,7 @@
 | `canCheckout`、`canRenew`、`canNote` | 未结束且未作废 |
 | `canTransfer`、`transferDeniedReason` | 不变（作废时状态不是代管，原因为 `status`） |
 | `canPause`、`pauseDeniedReason` | 第 4.1 节 `pauseAddDenied`：`null` / `status` / `voided` |
-| `canVoid`、`voidDeniedReason` | 按顺序：`voided`（已作废）→ `closed`（已结束）→ `renewed`（已续成新单）→ `role`（不是主管）→ 都不是时可作废（FR-041、FR-042） |
+| `canVoid`、`voidDeniedReason` | 按顺序：`voided`（已作废）→ `renewed`（已续成新单，另带 `voidRenewedTo` 新单号）→ `closed`（已结束）→ `role`（不是主管）→ 都不是时可作废（FR-041、FR-042）。作废页、详情按钮区与 `POST …/void`（第 5.3 节）用同一个顺序，由同一个函数 `voidDenied(order, role)`（`src/domain/rules.mjs`）给出 |
 | `canMove`、`moveDeniedReason` | `voided` → `status`（待处置、已结束）→ `no_target`（没有其他苗圃可选）→ 可转 |
 | `actionsDeniedReason` | 作废时 `voided`，已结束时 `closed`，否则 `null`（页面在按钮区下方写原因，LF-006） |
 
@@ -290,10 +303,10 @@
 | `POST /api/v1/orders/{id}/checkout`（改） | 不变 | 404 → `number_retired` → `order_voided` → `order_closed` → 422（`checkOut` 多 `in_pause`） | 不变（结算含第 5.4 节新字段） |
 | `POST /api/v1/orders/{id}/renewal`（改） | `{ renewOn, newPickupDate }`；带 `newOrderId` 即 422 `not_allowed` | 404 → `number_retired` → `order_voided` → `order_closed` → 422（全部列出）→ 给号 409 `serial_exhausted`（整个事务回滚，原单不结算不结束，ER-3） | 201 `{ settlement, newOrder: { id } }`，新单 `id_source = 'system'`，苗圃沿用原单，下单日期与进园日取续寄日 |
 | `POST /api/v1/orders/{id}/transfer`（改） | 忽略 | 415 → 404 → 403 → `number_retired` → `order_voided` → 原有 | 不变 |
-| `POST /api/v1/orders/{id}/pauses`（新） | `{ startsOn, returnsOn }` | 404 → `number_retired` → `order_voided` → `pause_not_allowed` → 422 `validation_failed`（第 4.1 节表，全部列出） | 201 `{ pause: Pause }` |
-| `PATCH /api/v1/orders/{id}/pauses/{seq}`（新） | `{ returnsOn }`（其他字段忽略，开始日不能改） | 404 → `number_retired` → 404 `pause_not_found`（`seq` 不是正整数也如此）→ `order_voided` → `order_closed` → `pause_revoked` → `pause_locked` → 422 | 200 `{ pause: Pause }`，记修改人与修改日期 |
+| `POST /api/v1/orders/{id}/pauses`（新） | `{ startsOn, returnsOn }` | 404 → `number_retired` → `order_voided` → `pause_not_allowed` → 422 `validation_failed`（第 4.1 节表，全部列出，含 `status_regress`） | 201 `{ pause: Pause }` |
+| `PATCH /api/v1/orders/{id}/pauses/{seq}`（新） | `{ returnsOn }`（其他字段忽略，开始日不能改） | 404 → `number_retired` → 404 `pause_not_found`（`seq` 不是正整数也如此）→ `order_voided` → `order_closed` → `pause_revoked` → `pause_locked` → 422（含 `status_regress`） | 200 `{ pause: Pause }`，记修改人与修改日期 |
 | `POST /api/v1/orders/{id}/pauses/{seq}/revoke`（新） | 忽略 | 同上（没有 422） | 200 `{ pause: Pause }`（`state: 'revoked'`） |
-| `POST /api/v1/orders/{id}/void`（新） | `{ reason }` | 415 → 404 → `number_retired` → 403 `forbidden` → `order_voided` → `void_not_allowed` → 422（`reason`：`required`、`too_long`） | 200 `{ order: { id, status, voidInfo } }` |
+| `POST /api/v1/orders/{id}/void`（新） | `{ reason }` | 415 → 404 → `number_retired` → 409 `order_voided` → 409 `void_not_allowed`（先 `renewed` 后 `closed`）→ 403 `forbidden` → 422（`reason`：`required`、`too_long`）；顺序与详情的 `voidDeniedReason` 相同（第 5.2 节） | 200 `{ order: { id, status, voidInfo } }` |
 | `POST /api/v1/orders/{id}/move`（新） | `{ toNursery }` | 404 → `number_retired` → `order_voided` → `move_not_allowed` → 422（`toNursery`：`required`、`same_nursery`、`not_allowed`）→ 给号 409 `serial_exhausted` | 200 `{ order: { id, nursery, formerId } }`；正式单号换号（`formerId` 为原号），旧单不换号（`formerId: null`） |
 
 - `Pause` = 详情 `pauses` 中的一项。
@@ -302,16 +315,18 @@
 
 ### 5.4 `Settlement` 新增字段（FR-019）
 
-在现状的 `Settlement` 上只加不改：
+在现状的 `Settlement` 上只加不改。下面的字段**只在 `(checkIn, checkOut]` 内有暂停日时才出现**；没有暂停日时完全不带，输出与现在逐字相同：
 
-| 字段 | 含义 |
-| --- | --- |
-| `pauseDays` | `(checkIn, checkOut]` 中的暂停日数 |
-| `pots[].pause` | `{ days }`，与 `pauseDays` 相同 |
-| `ranges[].type` | 多一个取值 `pause`（连续暂停日一段） |
-| `daily[].type` | 多一个取值 `pause`，`amounts` 各盆为 0 |
+| 字段 | 出现条件 | 含义 |
+| --- | --- | --- |
+| `pauseDays` | `pauseDays > 0` 时才带 | `(checkIn, checkOut]` 中的暂停日数，正整数 |
+| `pots[].pause` | 同上 | `{ days }`，与 `pauseDays` 相同 |
+| `ranges[].type` 的取值 `pause` | 同上 | 连续的暂停日合成一段 |
+| `daily[].type` 的取值 `pause` | 同上 | `amounts` 各盆为 0 |
 
-已保存的老结算没有这些字段，页面与 `settlementSummary` 一律按 0 处理；`settlementSummary` 多 `pauseDays`（从 `detail->>'pauseDays'` 取，缺省 0）。
+- 读的一方（页面 `settlement-view.mjs`、`settlementSummary`、端到端用例）一律把缺少的 `pauseDays`、`pots[].pause` 当作 0。已保存的老结算也没有这些字段，按同样的方式处理。
+- `settlementSummary` 同样只在 `pauseDays > 0` 时多一项 `pauseDays`（从 `detail->>'pauseDays'` 取）。没有暂停的单子，摘要与现在逐字相同，所以 `tests-integration/api.test.mjs` 第 43、44、47 行的整体相等断言不用改。
+- `docs/api.md` 把这几项写成“可选，只在有暂停日时出现”。
 
 ### 5.5 页面路由（GET，HTML 骨架，未登录跳登录页，同现有）
 
@@ -332,10 +347,10 @@
 | --- | --- |
 | 列表 `/orders` | 标签依次“全部、在养、待取、代管、待处置、已结束、已作废”带数量（LF-001）；作废行加淡化样式，状态列“已作废”，进度列“{M 月 D 日} 作废”（LF-002）；单号下方按需显示“旧单号”（`idSource = legacy`）、“续自 {原单号}”、“参展中 · {M 月 D 日}回园”（LF-003、LF-004）、“按原单号找到：{曾用单号} 已于 {M 月 D 日} 转苗圃改为 {当前单号}”（LF-005）；`status=voided` 时只列作废单 |
 | 详情 `/orders/{id}` | 页头：单号、状态；转过苗圃时页头下方“原单号 {原号}，{日期} 转苗圃后改为 {新号}”（每次一行）；参展中提示条（LF-004）；作废说明区（作废日期、操作的主管、原因、“作废不可恢复”，LF-010）；按钮区依次“登记出园”“办理续寄”“转苗圃”“作废”，不能用的为禁用按钮，下方逐条写原因（LF-006）；寄养信息中单号旁“系统给号”或“旧单号”，转过苗圃的有“转苗圃”一项列出曾用单号（标“已停用”）与每次记录（LF-009）；“参展暂停”卡片（标题旁“{今年} 年已登记 n / 2 次”，记录表格列：开始日、回园日、共几天（首尾都算）、登记人、状态、操作；已撤销行灰色划线并写撤销人与撤销日期；每行“修改回园日”“撤销”链接，不能用时为禁用并写原因；卡片下方“登记参展暂停”及受理规则说明，LF-007、LF-008）；进度条代管一项写“因参展暂停顺延 n 天”，作废时五项都不高亮；取回通知表单在作废时不显示并写原因。按停用单号打开时显示“该单号已于 {日期} 转苗圃改为 {当前单号}”与链接 |
-| 登记参展暂停 `/orders/{id}/pauses/new` | 日期框“开始日期”“回园日期”，随填随算“首尾都算，共 n 天”；登记人（当前账号）、按开始日年份的“{年} 年已登记 n / 2 次”、已登记的有效暂停、规则说明（LF-011）；“登记”后回详情并显示成功提示；不受理时页面上方错误框逐条列出全部原因，对应日期框标错误样式，已填日期保留（ER-1）；单子不能登记时只显示原因 |
-| 修改回园日 `/orders/{id}/pauses/{seq}/edit` | 显示开始日（只读）、原回园日；日期框“新的回园日期”，随填随算天数；没有原因输入框（AC-104）；“保存”后回详情；不受理时列出原因；不能修改时只显示原因 |
+| 登记参展暂停 `/orders/{id}/pauses/new` | 日期框“开始日期”“回园日期”，随填随算“首尾都算，共 n 天”；登记人（当前账号）、按开始日年份的“{年} 年已登记 n / 2 次”、已登记的有效暂停、规则说明（LF-011）；“登记”后回详情并显示成功提示；不受理时页面上方错误框逐条列出全部原因，对应日期框标错误样式，已填日期保留（ER-1）。`status_regress` 也作为错误框中的一条，文字取第 4.2 节的消息，日期按 `Intl.DateTimeFormat('zh-CN')` 显示；原型错误框的样式不变，只多一种原因文字。单子不能登记时只显示原因 |
+| 修改回园日 `/orders/{id}/pauses/{seq}/edit` | 显示开始日（只读）、原回园日；日期框“新的回园日期”，随填随算天数；没有原因输入框（AC-104）；“保存”后回详情；不受理时列出原因（含 `status_regress`）；不能修改时只显示原因 |
 | 撤销确认 `/orders/{id}/pauses/{seq}/revoke` | 说明这次暂停的起止、撤销后不计次数、不再扣养护日；没有原因输入框；“确认撤销”“取消”（取消回详情，暂停不变，AC-104） |
-| 作废 `/orders/{id}/void`（主管） | 醒目警示“作废后不可恢复。”及“不产生结算、不能再办理任何业务、单号不再使用”；操作的主管（当前账号）与作废日期（今天）；多行输入框“作废原因”（显示已输入字数 / 200）；“确认作废”“取消”（LF-014）；不受理时错误框写原因；前台或不能作废的单子只显示原因、没有确认按钮 |
+| 作废 `/orders/{id}/void`（主管） | 不能作废时，原因按第 5.2 节 `voidDeniedReason` 的顺序取第一条。已续成新单的原单写“这张单已续成新单 {新单号}，不能作废。”，已结束的写“已出园结算的单子不能作废。”，与详情按钮区下方的写法相同。可以作废时：醒目警示“作废后不可恢复。”及“不产生结算、不能再办理任何业务、单号不再使用”；操作的主管（当前账号）与作废日期（今天）；多行输入框“作废原因”（显示已输入字数 / 200）；“确认作废”“取消”（LF-014）；不受理时错误框写原因；前台或不能作废的单子只显示原因、没有确认按钮 |
 | 转苗圃 `/orders/{id}/move` | 当前苗圃与当前单号；下拉框“转入苗圃”（首项“请选择”，选项为 `moveTargets`，没有文本输入框，AC-108）；正式单号写换号规则“年份仍取这张单的下单日期（{年} 年），接着转入苗圃该年的流水编，形如 JY{yy}{苗圃}○○○○；原单号停用”，旧单号写“旧单号转苗圃后单号不变”；“转过去仍是同一张单”说明；操作人与日期；没有原因输入框；“确认转苗圃”“取消”（LF-015）；成功后转到新单号的详情并显示“已转到苗圃 {苗圃}，单号改为 {新号}”或“已转到苗圃 {苗圃}，单号不变”（R8）；流水编满时错误框写原因，单子不变 |
 | 登记出园 `/orders/{id}/checkout` | 出园日落在暂停中（预览返回 `in_pause`）：上方错误框“不能按这个出园日登记出园。盆栽不在园，不能出园。”，出园日框错误样式，下方写外出与回园日期、不能选的日期与可以办理的日子，“确认出园并结算”禁用（LF-016、ER-2）；作废单只显示原因 |
 | 续寄 `/orders/{id}/renew` | 去掉“新寄养单号”输入框，“新寄养单”区写“确认续寄后由系统自动给号”及格式说明（取 `numberRule`，LF-013、AC-17）；续寄日落在暂停中同出园页；确认后 409 `serial_exhausted` 时上方错误框写原因；成功后照旧转到新单详情（页头显示系统给出的单号） |
@@ -359,6 +374,8 @@
 | 转苗圃 | 详情 `order.moves`、`formerIds`、`moveTargets`、`permissions.canMove` / `moveDeniedReason`；列表 `items[].foundBy` | 见第 5.2 节 |
 | 给号失败 | 续寄、转苗圃 409 `serial_exhausted` 的 `serial` | `{ nursery, year, lastId }` |
 | 各项拒绝 | 写接口的错误码（第 5.1 节）、各页 `role="alert"` 错误框 | — |
+| 状态不能退回 | 登记暂停、修改回园日的 422 `fields[].code = 'status_regress'` 与 `args`；页面错误框 `#pause-error` 中的那一条 | `args.from`：`custody` / `pending_disposal`；`args.to`：`awaiting_pickup` / `custody` |
+| 不能作废的原因 | 详情 `permissions.voidDeniedReason`（`voided`、`renewed`、`closed`、`role`）与 `voidRenewedTo`；作废接口 409 `void_not_allowed` 的 `reason`、`renewedTo` | 见第 5.2 节 |
 
 ### 7.2 只在测试环境开放的造数入口（增改）
 
@@ -368,7 +385,17 @@
 | --- | --- | --- |
 | `POST /api/test/orders` | 不带 `id` 时与运维脚本走同一个 `repo.createOrder`，系统给号（`id_source = 'system'`），成功 201 `{ order: { id } }`，流水编满 409 `serial_exhausted`；带 `id` 时走 `repo.createLegacyOrder`，按现有规则建 `id_source = 'legacy'` 的单（模拟“本次上线前已有的单子”）。`nursery` 仍须是测试苗圃 | 网页没有新建页面（新单只由运维脚本与续寄产生，运维脚本核验跑不了）；上线后无法再产生“上线前的旧单” |
 | `PUT /api/test/serials/:nursery/:year`（新） | 请求 `{ last }`，`last` 为 0～9999 的整数、`year` 为 1～9999 的整数、`nursery` 须是测试苗圃，否则 422；把该测试苗圃该年的 `order_serials.last_serial` 设为 `last`（没有时新建），200 `{ nursery, year, last }` | 流水编到 9999（AC-111）、“流水已编到 0012 / 0009”（AC-27、AC-109）这类要建上千张单才能到的状态 |
-| `DELETE /api/test/nurseries/:code` | 另删该测试苗圃的 `order_serials` 行；单子的暂停、转苗圃记录随单子级联删除 | 自清 |
+| `DELETE /api/test/nurseries/:code` | 改为在一个事务里删，见下面的清理顺序 | 自清 |
+
+清理顺序（`repo.deleteNurseryOrders`，一个事务）。续寄关系 `orders.renewed_from` 的外键不级联删除，这一点不改（第 3.5 节）。转苗圃以后，原单和它续成的新单可能不在同一个苗圃，所以要按续寄关系一起删：
+
+1. 用 `WITH RECURSIVE` 从“苗圃为 `:code` 的单子”出发，沿着 `renewed_from` 往下找出续自它们的单子，一层一层找下去，得到要删的单子集合。往上（本苗圃单子续自的原单）不用管：删掉引用方不会违反外键。
+2. 集合中如果有不是测试苗圃（不匹配 `^T[0-9A-Z]{3,15}$`）的单子，就整个事务不删，返回 409 `cleanup_blocked`，带 `{ blockedCount }`，不列单号。这样清理入口只碰测试苗圃，数据保护不放宽。正常情况下不会出现这种单子，因为端到端用例和核验只转到自己建的测试苗圃（第 7.5、7.6 节）。
+3. 先删集合中续寄关系最深的单子，再一层层往上删。用一条 `DELETE … WHERE id = ANY($1)` 也可以：同一条语句里，`NO ACTION` 外键在语句结束时才检查。盆栽、通知、结算、暂停、转苗圃记录随单子级联删除。
+4. 删掉 `order_serials` 中 `nursery = :code` 的行。
+5. 成功时仍返回 200 `{ deleted: n }`，`n` 含沿续寄关系一并删掉的、在其他测试苗圃中的单子。
+
+集成测试 `tests-integration/void-move.test.mjs` 覆盖三种情形：先清原苗圃、先清转入苗圃都成功；续成的新单被转进非测试苗圃时返回 409，什么都不删。
 
 不新增其他测试端点；暂停、作废、转苗圃、续寄都经公开接口造数，过去和将来的日期用 `X-Test-Now`。
 
@@ -404,11 +431,13 @@
 - 旧单：`POST /api/test/orders` 带 `id`（如 `TK7QM-0942` 或纯数字字符串）。
 - “该苗圃该年流水已编到 n”：`PUT /api/test/serials/{测试苗圃}/{年}`。
 - 跨日、跨年：`X-Test-Now`。
+- 转苗圃：只转到自己建的测试苗圃。“转入苗圃”下拉框列出系统中所有已有的苗圃，测试环境里也可能有非测试苗圃，但不要选它们。要有可选的转入苗圃，先在另一个自建测试苗圃里建一张单。转进非测试苗圃的单子，清理入口会拒绝删除（第 7.2 节）。
+- 登记暂停的时间（状态不能退回，第 4.2 节）：AC-06、AC-07、AC-10 这类“约定取回日 6 月 1 日、暂停 6 月 3 日至 6 月 5 日”的单子，登记暂停时用的 `X-Test-Now` 要在 6 月 8 日及以前。6 月 9 日至 6 月 11 日登记会因为“状态不能退回”被拒，这是本次有意的行为，可以作为它的核验场景：6 月 10 日登记被拒，错误原因写明代管开始日将顺延到 6 月 12 日。
 
 ### 7.6 端到端用例怎么运行
 
 - 命令：`npm ci && npx playwright test`（`functionalTests`），平台对着测试环境执行；读取 `AIDH_SERVICE_WEB_URL`、`AIDH_SECRET_TEST_HOOK_TOKEN`（不变）。
-- 每个用例文件自取测试苗圃与 `test-e2e-` 账号，自造自清，可重复、可并行（不变）。新用例中需要“另一个苗圃”时，同一文件再生成一个测试苗圃并在那里建一张单，使它出现在可选苗圃中；断言只看自己的苗圃（下拉选项“包含自己的转入苗圃、不含当前苗圃”）。
+- 每个用例文件自取测试苗圃与 `test-e2e-` 账号，自造自清，可重复、可并行（不变）。新用例中需要“另一个苗圃”时，同一文件再生成一个测试苗圃并在那里建一张单，使它出现在可选苗圃中；断言只看自己的苗圃（下拉选项“包含自己的转入苗圃、不含当前苗圃”）。转苗圃一律只选自己生成的测试苗圃（第 7.5 节），`e2e/support.mjs` 的清理先清原苗圃，再清转入苗圃。
 
 ## 8. 怎么证明做对
 
@@ -431,8 +460,9 @@
 | --- | --- | --- | --- |
 | AC-01、AC-04、AC-101、AC-102、AC-105、AC-106 | `pauses.test.mjs`：校验表全部代码、全部列出 | `pauses.test.mjs`：登记成功的字段、登记人；待处置/已结束 409、作废 409；重叠与倒置同时列出；早于进园日；过去日期 | `pause.spec.mjs`：前台登记后详情显示；参展中标签 7/5、7/10 显示、7/11 不显示、撤销后不显示；错误框两条原因 |
 | AC-02、AC-03 | 14/15 天；第 3 次；跨年 12/30–1/2 计 2027；撤销不计 | 同左经接口 | 15 天页面原因；第 3 次原因 |
-| AC-05～AC-07 | `status.test.mjs`、`transfer.test.mjs`：6/1 待取；6/9、6/11、6/12；7/9、7/11、7/12；今天是暂停日 n 不增 | 转待处置 7/11 409 带 `earliestOn: 2027-07-12`，7/12 成功 | `pause.spec.mjs`：6/11 待取、6/12 代管第 1 个养护日；7/11 转待处置页显示 7 月 12 日 |
-| AC-08～AC-11 | `billing.test.mjs`：50.7、38.0、132.3；`ranges`/`daily` 暂停段与金额 0；没有暂停时与原算例逐字相同 | 出园预览、确认结算、续寄预览、续寄结算都带暂停字段；已保存结算不随之后暂停变化（FR-020） | `pause.spec.mjs`：AC-08 单子出园预览与结算页三张表的暂停显示；续寄预览同样 |
+| AC-05～AC-07 | `status.test.mjs`、`transfer.test.mjs`：6/1 待取；6/9、6/11、6/12；7/9、7/11、7/12；今天是暂停日 n 不增 | 转待处置 7/11 409 带 `earliestOn: 2027-07-12`，7/12 成功（暂停在 6/2 登记） | `pause.spec.mjs`：6/11 待取、6/12 代管第 1 个养护日；7/11 转待处置页显示 7 月 12 日（暂停在 6/8 及以前登记） |
+| 状态不能退回（产品负责人的决定 `DC-HT-…-0001`，第 4.2 节） | `pauses.test.mjs`：`statusRegression` 的代管→待取（6/9、6/10、6/11 登记 6/3–6/5 被拒，6/8、6/12 受理）；待处置→代管（推后回园日使最早可转日期晚于 `transferredOn` 时被拒，不晚于时受理）；仍是代管但 n 变小时受理；提前回园日、撤销恒为 `null`；只在第 1～6 项没有问题时才查 | `pauses.test.mjs`：6/10 登记 422 `status_regress`，`args` 带 `custodyStart: 2027-06-12`，暂停没有保存；待处置单推后回园日 422、回园日不变；6/12 登记受理 | `pause.spec.mjs`：6/10 登记页错误框显示“单子会从“代管”退回“待取””，暂停卡片没有新增记录 |
+| AC-08～AC-11 | `billing.test.mjs`：50.7、38.0、132.3；`ranges`/`daily` 暂停段与金额 0；没有暂停日（含暂停全部落在 `(checkIn, checkOut]` 之外）时不带 `pauseDays`、`pots[].pause`，与原算例逐字相同 | 出园预览、确认结算、续寄预览、续寄结算在有暂停日时都带暂停字段；没有暂停的单子结算与摘要不带这些字段（现有整体相等断言原样通过）；已保存结算不随之后暂停变化（FR-020） | `pause.spec.mjs`：AC-08 单子出园预览与结算页三张表的暂停显示；续寄预览同样 |
 | AC-12、AC-13、AC-103、AC-104、AC-107 | `pauseEditDenied`、`validateReturnChange` | 7/5 改 7/14 成功、7/15 422；7/10 409 `pause_locked`；改到 7/3 后锁定、结算只扣 7/1–7/3；6/30 422；撤销后次数与结算；已结束 409 | `pause.spec.mjs`：修改回园日、撤销确认页取消不变、确认后灰色“已撤销”、再登记一次 |
 | AC-14 | `rules.test.mjs`：7/1、7/10 可以，7/2–7/9 不行 | 预览 400 `in_pause`、出园与续寄 422 | `pause.spec.mjs`：出园页 7/5 禁用并说明，7/10 可以 |
 | AC-15、AC-16、AC-25 | `numbering.test.mjs`：格式、两位年份 | `numbering.test.mjs`：`LS` 2027 第 1、2 张，`QS`、2028 各从 0001；下单 2027-12-30 进园 2028-01-02 → `JY27LS…`；作废 0002 后下一张 0003；跳过被旧单占用的号；并发给号不重号 | `numbering.spec.mjs`：测试苗圃上同样的流水、换年、作废不回收（经造数入口） |
@@ -440,8 +470,8 @@
 | AC-18、AC-112、AC-111（运维部分） | — | `orders-script.test.mjs`：成功输出系统单号；带 `id` 拒绝；编满拒绝；换年从 0001 | —（测试缺口，第 8.3 节） |
 | AC-19 | — | 不存在改单号的接口（对 `PATCH /api/v1/orders/{id}` 等 405/404） | `numbering.spec.mjs`：详情、续寄、转苗圃页没有单号输入框 |
 | AC-20、AC-29 | — | 旧单按原号查找、详情、记通知、出园、续寄、转苗圃不换号 | `move.spec.mjs`：旧单转苗圃后单号不变、显示新苗圃 |
-| AC-21～AC-24、AC-26、AC-110、AC-22 细化 | `listing.test.mjs`：排序、计数；`rules.test.mjs`：原因空、200、201 字 | `void-move.test.mjs`：全部拒绝分支与判断顺序；作废后各写接口 409 `order_voided` | `void.spec.mjs`：主管作废全流程、列表标签与排序、前台禁用并说明、作废后按钮全部不可用 |
-| AC-27、AC-28、AC-30、AC-31、AC-108、AC-109 | `rules.test.mjs`：转入苗圃三种错误 | 换号、年份取下单日期（转的那天在 2028 年）、原号停用不再给、多次转苗圃、按任一曾用单号查到、各状态拒绝、停用号写操作 409 `number_retired` | `move.spec.mjs`：转苗圃页下拉、确认前无具体号、确认后详情与列表 |
+| AC-21～AC-24、AC-26、AC-110、AC-22 细化 | `listing.test.mjs`：排序、计数；`rules.test.mjs`：原因空、200、201 字；`voidDenied`：续寄原单（`checkOut` 与 `renewedTo` 都有）返回 `renewed` 而不是 `closed`，只有 `checkOut` 时返回 `closed`，前台看已结束单返回 `closed`、看在养单返回 `role` | `void-move.test.mjs`：全部拒绝分支与判断顺序。续寄的原单：详情 `voidDeniedReason = 'renewed'`、`voidRenewedTo` 为新单号；直接提交 409 `void_not_allowed`，`reason: 'renewed'`、`renewedTo` 为新单号，消息含新单号，单子不变。出园结算的单子：`reason: 'closed'`。作废后各写接口 409 `order_voided` | `void.spec.mjs`：主管作废全流程、列表标签与排序；前台禁用并说明；作废后按钮全部不可用；续寄原单的按钮区下方与作废页都显示“这张单已续成新单 {新单号}，不能作废。”；出园结算的单子显示“已出园结算的单子不能作废。” |
+| AC-27、AC-28、AC-30、AC-31、AC-108、AC-109 | `rules.test.mjs`：转入苗圃三种错误 | 换号、年份取下单日期（转的那天在 2028 年）、原号停用不再给、多次转苗圃、按任一曾用单号查到、各状态拒绝、停用号写操作 409 `number_retired`；清理入口三种情形（第 7.2 节） | `move.spec.mjs`：转苗圃页下拉、确认前无具体号、确认后详情与列表 |
 | AC-111（续寄、转苗圃部分） | — | 编满时续寄 409 且原单不变、转入 409 且单子不变、下一年照常 | `numbering.spec.mjs`：续寄页错误提示 |
 | AC-114 | `listing.test.mjs` | `status=bad` 400 指明 `status`、不回显；`status=voided` 200 | — |
 | AC-115 | — | `logs.test.mjs`：作废后收集的日志行中不含原因文字 | —（测试缺口） |
@@ -496,16 +526,26 @@
 3. 回退后会留下、并且需要人知道的影响（在回退前由运维导出清单交给前台主管）：
    - 已作废的单子在上一版里显示为在养、待取、代管或待处置（作废记录仍在库中）。导出：`SELECT id, voided_on, voided_by_name FROM orders WHERE voided_on IS NOT NULL`。回退期间前台不要对这些单子办理业务。
    - 参展暂停在上一版里不扣养护日、不顺延代管；回退期间结算的单子不会扣暂停的日子。导出有效暂停：`SELECT order_id, starts_on, returns_on FROM order_pauses WHERE revoked_on IS NULL`，回退期间结算这些单子时需要手工核对。
-   - 转过苗圃的单子保持新单号与新苗圃（上一版按新单号照常显示），但按原单号查不到；导出 `SELECT former_id, new_id, moved_on FROM order_moves WHERE former_id IS NOT NULL`。
-   - 上一版续寄要求手工填写新单号；若填的号恰好是将来系统要给的号，重新上线后给号时会跳过它（第 4.4 节），不会重号。
-4. 撤不回的：已经确认的出园与续寄结算（含按暂停扣除后的金额）是已发生的业务事实，代码回退不会也不应改它们；系统给出的单号可能已告诉客户，回退不改单号。本次没有对外发送的通知或外部资源。
+   - 转过苗圃的单子保持新单号与新苗圃（上一版按新单号照常显示），但按原单号查不到。导出已停用单号清单：`SELECT former_id, new_id, moved_on FROM order_moves WHERE former_id IS NOT NULL ORDER BY former_id`。
+   - 上一版续寄要求手工填写新单号，而上一版只查 `orders` 表（`src/db/repo.mjs:227-228`），不知道哪些单号已停用。要交代前台：回退期间续寄时，新单号不要用上面导出的已停用单号。如果填的号正好是将来系统要给的号，重新上线后给号时会跳过它（第 4.4 节），不会重号。
+4. 重新上线修复版之前，运维先检查回退期间有没有新单用上了已停用的号：`SELECT o.id, o.created_at, m.new_id FROM orders o JOIN order_moves m ON m.former_id = o.id`。
+   - 没有结果：直接上线。
+   - 有结果：说明回退期间有新单的当前单号与另一张单的曾用单号相同，违反 FR-032“停用的号不再使用”。这样的单子是回退期间手工填号建的，`id_source = 'legacy'`。处理方法：
+     - 按这个号打开详情，显示的是当前单号为它的那张单（详情先按 `orders.id` 找，找不到才查曾用单号，第 5.2 节），各项办理不受影响。
+     - 按这个号在列表中查找，会出现两张单，其中曾用单号为它的那张带“按原单号找到”的说明（`foundBy`），能区分开。
+     - 运维把查出的清单交给前台主管，向客户核对时以详情页为准。
+     - 本次不提供改单号的手段（AC-19：单号不能手改），所以这种重合保留下来，作为回退造成的已知遗留。
+5. 撤不回的：已经确认的出园与续寄结算（含按暂停扣除后的金额）是已发生的业务事实，代码回退不会也不应改它们；系统给出的单号可能已告诉客户，回退不改单号。本次没有对外发送的通知或外部资源。
 
 ## 11. 风险
 
 ### 11.1 规格本身的问题
 
 - RISK-1（可测性，不是缺陷）：规格算例中的苗圃代码是两位大写字母，测试环境的造数保护只允许 `T` 开头 4～16 位的测试苗圃（现状“只供测试的入口与开关”）。按“不放宽数据保护”的边界，核验只能用测试苗圃验证同样的规则，两位代码的原样单号由集成测试证明，列为测试缺口（第 8.3 节）。不需要改规格，批准时请技术负责人知悉。
-- RISK-2（规格假设 A-1，提请知悉）：补记过去的暂停、提前回园或撤销后，同一天看到的状态可能从“代管”变回“待取”。团队口径写“状态只能往后走”，规格 A-1 把这种情况定为“按记录更正”，且只发生在没有转待处置、没有结束、没有作废的单子上。本计划照 A-1 实现，不另加限制；如技术负责人认为与团队口径冲突，可在批准时退回规格。
+- RISK-2（规格假设 A-1 与团队口径“状态不能退回”不一致，已由人决定）：计划审查指出了这一点。产品负责人决定不退回规格，按手册 D2-1，状态只能往后走（`DC-HT-DLV-20261229-E4F04189F92F-0001`）：补登过去日期的暂停时，如果会让已进入代管或待处置的单子退回待取或代管，就不受理并说明原因。本计划按这个决定实现（第 4.2 节 `statusRegression`）。A-1 中“状态可以从代管变回待取”的写法不再采用；A-1 的其余内容仍然照做：状态每次按当时的有效暂停计算，没有退回时代管天数、最早可转日期按记录更正。这一处比规格做窄，已写进结果的 `narrowings`。核验时以本决定为准。
+  - 影响：补登落在待取期间的暂停，必须在代管开始之前登记，或者等顺延后的代管开始日到了再登记。在这两个时间之间，前台会看到不受理的原因（含顺延后的代管开始日），可以等到那天再登记。
+  - 现有 AC-01～AC-31 和规格新增的验收标准都不依赖“状态退回”，所以都不受影响；测试的登记时间按第 7.5 节安排。
+  - 原型错误框只多一种原因文字，不改页面结构。
 - 其他：没有发现与意图矛盾、缺少必须规则或做不到的地方。
 
 ### 11.2 技术风险
@@ -536,6 +576,11 @@
 | D-11 | 详情返回 `moveTargets`，转苗圃页不另调接口 | 可选苗圃取法同列表苗圃筛选（A-8），少一个接口 |
 | D-12 | 字段错误另带 `args`，页面按 `Intl.DateTimeFormat('zh-CN')` 组织文字 | 原型用“6 月 4 日”的写法；接口 `message` 保持 `YYYY-MM-DD`，与现有消息一致 |
 | D-13 | 不新增造数开关或令牌，新造数入口沿用 `TEST_HOOK_TOKEN` | 最少的测试面；数据保护规则不变 |
+| D-14 | “状态不能退回”作为 422 的一条字段错误 `status_regress`，和其他日期原因一起列出，不另设 409 | 这个原因由所填的日期决定，前台改日期就能办成；和 ER-1“列出全部原因、已填日期保留”的做法一致 |
+| D-15 | 待处置的单子用“转入待处置那天是否已代管满 30 个养护日”判断会不会退回 | 待处置是库里记下的状态，显示上不会变；决定原文写的是“已进入待处置的单子退回代管”，按记录判断，就是转入那天的条件不再成立 |
+| D-16 | 作废拒绝的判断顺序是：已作废 → 已续成新单 → 已结束 → 不是主管，详情、作废页和接口共用 `voidDenied` | 已续成新单的单一定也是已结束，必须先判断续成新单；原型对前台显示的也是单子状态原因（`qt-order-JY27HQ0003.html`、`qt-order-JY27LS0001.html`），所以角色放在最后。对已结束或已续成新单的单子，前台直接提交作废得到的是 409，不再是 403，仍然被拒绝，单子不变（AC-24） |
+| D-17 | 没有暂停日时，结算不带暂停字段 | 和已保存的老结算一致，现有整体相等断言不用改；读的一方只需要一种处理方式：缺少就当 0 |
+| D-18 | 清理入口按续寄关系一起删，遇到非测试苗圃的单子就整个不删 | 续寄外键不级联删除，这一点保留；清理入口仍然只碰测试苗圃 |
 
 ## 13. 待验证假设与后备做法
 
@@ -544,3 +589,15 @@
 ## 14. 需要决定的事项
 
 无。规格已无待定的产品问题；第 12 节的技术做法不改变已确认的产品行为。
+
+## 15. 计划审查意见与人的决定怎么处理的
+
+意见全部采纳，没有不同意的。
+
+| 来源 | 意见 | 怎么处理 |
+| --- | --- | --- |
+| 计划审查（要紧） | 已续成新单的原单不能作废时，原因会显示成“已结束”，与原型不符 | 判断顺序改为：已作废 → 已续成新单 → 已结束 → 不是主管。详情、作废页、接口共用 `voidDenied`。消息按原型的写法。单元、集成、端到端测试都断言续寄原单显示的是续成新单的原因和新单号（第 5.1、5.2、5.3、6、8.2 节，D-16） |
+| 计划审查 | 回退期间手工填写的续寄单号可能和已停用的单号相同 | 回退前导出已停用单号清单交给前台；重新上线前检查当前单号和曾用单号有没有重合，写明有重合时怎么处理（第 10 节第 3、4 条） |
+| 计划审查 | 续寄单转到另一个测试苗圃后，清理原苗圃会因外键失败 | 清理入口按续寄关系一起删，遇到非测试苗圃的单子就整个不删；端到端用例和核验只转到自己建的测试苗圃（第 7.2、7.5、7.6 节，D-18） |
+| 计划审查 | 没有暂停时结算带不带暂停字段，前后写得不一致 | 写死为没有暂停日时不带，读的一方缺少就当 0（第 4.3、5.4 节，D-17） |
+| 计划审查，产品负责人的决定 `DC-HT-DLV-20261229-E4F04189F92F-0001` | 规格 A-1 允许状态退回，与团队口径不一致 | 规格不退回；按决定，会让状态退回的登记、修改回园日不受理并说明原因（第 4.1、4.2 节，RISK-2，D-14、D-15） |
