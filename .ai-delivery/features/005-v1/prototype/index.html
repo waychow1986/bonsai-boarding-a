@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原型目录 · 月度对账（财务和苗圃主管）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= 2027 年 7 月 5 日 · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div>
+<header class="topbar"><span class="brand">苗圃寄养</span><nav aria-label="主导航"><a class="on" href="index.html">原型目录</a></nav><span class="user">第 1 轮</span></header>
+<main>
+<div class="page-head"><div><h1>原型目录 · 月度对账（财务和苗圃主管）</h1>
+<span class="muted">第 1 轮 · 画面：月度对账单（含断号、一起结账标识、导出）、出园登记处的一起结账、财务与主管的查看范围；其他页面与现有系统一致</span></div></div>
+
+<div class="card"><h2>从这里开始</h2>
+<p class="actions">
+<a class="btn primary" href="statement.html#r=cw&amp;n=QS&amp;m=2027-06">财务打开对账单（QS · 2027 年 6 月）</a>
+<a class="btn primary" href="statement.html#r=zg">QS 主管打开对账单</a>
+<a class="btn primary" href="checkout.html#r=qt&amp;id=JY27QS0021">前台在出园登记处一起结账</a>
+</p>
+<ul>
+<li>每个页面顶部黄条可以切换账号：财务（苏敏）、主管·QS（何晓东，所属苗圃 QS）、主管·未登记苗圃（杜鹏）、前台（王小雨）。财务与主管的顶栏多了“对账单”，前台没有。</li>
+<li>对账单页可以直接换苗圃、月份；点单号或“结算明细”打开这张单保存的结算；点一起结账标识会把同一组的行标亮；断号行里“在其他月份结算”可以点到那个月份。</li>
+<li>出园登记处可以改出园日、勾选同一客户的其他单子，预览和合计随之变化；勾选参展中的 JY27QS0026 会看到整次不能办理的提示。</li>
+<li>演示数据：QS 2027 年 6 月（14 张单，2026、2027 两段系统单号加旧单号，五种断号原因都有，两组一起结账，一张月底后补登）；QS 2027 年 1 月、2 月（第 1 版口径，归月的例子）；LS 2026 年 12 月（约 160 张单，看长表）；QS 2027 年 7 月（本月，还没有单子）。</li>
+<li>页面上的日期用浏览器自带的 Intl.DateTimeFormat（zh-CN）显示。</li>
+</ul></div>
+
+<div class="card"><h2>按验收标准</h2><table class="idx-table"><thead><tr><th>编号</th><th>要看的</th><th>页面</th></tr></thead><tbody>
+<tr><td><b>AC1</b></td><td>选苗圃、月份后逐单列出单号与应收，末尾应收合计（出园与续寄原单都在内）</td><td><a href="statement.html#r=cw&amp;n=QS&amp;m=2027-06">QS 2027-06</a><a href="statement.html#r=cw&amp;n=LS&amp;m=2027-06">LS 2027-06</a></td></tr>
+<tr><td><b>AC2</b></td><td>对账单上的应收与这张单出园结算页的合计相同</td><td><a href="settlement.html#r=cw&amp;id=JY27QS0001">JY27QS0001 结算页（88.7）</a><a href="settlement.html#r=cw&amp;id=JY27QS0011">JY27QS0011 结算页</a></td></tr>
+<tr><td><b>AC3</b></td><td>1 月 31 日出园、2 月 2 日才确认的单在 1 月；续寄日 2 月 10 日的原单在 2 月；未结算、作废的不计入合计</td><td><a href="statement.html#r=cw&amp;n=QS&amp;m=2027-01">QS 2027-01（JY26QS0101 补登）</a><a href="statement.html#r=cw&amp;n=QS&amp;m=2027-02">QS 2027-02（JY26QS0102 续寄）</a></td></tr>
+<tr><td><b>AC4</b></td><td>每张单拆成五项与暂停天数，五项相加 = 应收；三个算例</td><td><a href="statement.html#r=cw&amp;n=QS&amp;m=2027-06">QS 2027-06 的 JY27QS0001（88.7）、0004（60.0）、0006（9.5）</a></td></tr>
+<tr><td><b>AC5</b></td><td>系统单号按年份分段、从小到大，旧单号排在后面</td><td><a href="statement.html#r=cw&amp;n=QS&amp;m=2027-06">QS 2027-06</a><a href="statement.html#r=cw&amp;n=LS&amp;m=2026-12">LS 2026-12（长表）</a></td></tr>
+<tr><td><b>AC6</b></td><td>断号行：作废（醒目，日期与原因）、尚未结算、在其他月份结算、转苗圃停用、号码未使用；最小号之前、最大号之后没有断号；旧单号不判断；不计入合计</td><td><a href="statement.html#r=cw&amp;n=QS&amp;m=2027-06">QS 2027-06（0002 作废、0003 尚未结算、0005 其他月份、0007 转苗圃、0009 未使用）</a></td></tr>
+<tr><td><b>AC7</b></td><td>同客户、同苗圃两张单一起结账；各单金额与单独结账相同；对账单上同一标识与组总额</td><td><a href="checkout.html#r=qt&amp;id=JY27QS0021&amp;sel=JY27QS0024">前台勾选 0021 + 0024</a><a href="checkout-done.html#r=qt&amp;ids=JY27QS0021,JY27QS0024&amp;date=2027-07-05">确认后的结果</a><a href="statement.html#r=cw&amp;n=QS&amp;m=2027-06">对账单上的 HJ270620QS01、HJ270628QS01</a></td></tr>
+<tr><td><b>AC8</b></td><td>不同电话、不同苗圃、没有客户资料、已结算或已作废的单子不能勾进一起结账；有一张不满足出园条件时整次不生效</td><td><a href="checkout.html#r=qt&amp;id=JY27QS0021">不同苗圃禁用、已结算已作废不列出</a><a href="checkout.html#r=zg&amp;id=JY26QS0077">没有客户资料的单子</a><a href="checkout.html#r=qt&amp;id=JY27QS0021&amp;sel=JY27QS0024,JY27QS0026">勾到参展中的单子 → 整次不能办理</a><a href="checkout.html#r=qt&amp;id=JY27QS0030">客户没有其他单子</a></td></tr>
+<tr><td><b>AC9</b></td><td>导出 .xlsx，内容与屏幕逐项相同</td><td><a href="export.html#r=cw&amp;n=QS&amp;m=2027-06">QS 2027-06 导出</a><a href="export.html#r=cw&amp;n=QS&amp;m=2027-07">空月份导出</a></td></tr>
+<tr><td><b>AC10</b></td><td>财务能看导出所有苗圃的对账单；能看寄养单列表与详情，但办理按钮都不可用，直接提交被拒绝</td><td><a href="statement.html#r=cw&amp;n=LS&amp;m=2027-06">财务看 LS</a><a href="orders.html#r=cw">财务的寄养单列表</a><a href="order.html#r=cw&amp;id=JY27QS0021">财务的单子详情</a><a href="checkout.html#r=cw&amp;id=JY27QS0021">财务直接打开出园地址</a></td></tr>
+<tr><td><b>AC11</b></td><td>QS 主管只能看导出 QS；打开 LS 看不到任何单子与金额；其他功能不变</td><td><a href="statement.html#r=zg&amp;n=QS&amp;m=2027-06">主管看 QS</a><a href="statement.html#r=zg&amp;n=LS&amp;m=2027-06">主管打开 LS 的地址</a><a href="export.html#r=zg&amp;n=LS&amp;m=2027-06">主管导出 LS 的地址</a><a href="statement.html#r=zg0">没有登记所属苗圃的主管</a></td></tr>
+<tr><td><b>AC12</b></td><td>前台打不开对账单</td><td><a href="orders.html#r=qt">前台的顶栏（没有对账单）</a><a href="statement.html#r=qt&amp;n=QS&amp;m=2027-06">前台直接打开对账单地址</a></td></tr>
+<tr><td><b>AC13</b></td><td>查看或导出对账单前后结算明细不变（对账单只读取保存的结算）</td><td><a href="settlement.html#r=zg&amp;id=JY27QS0008">JY27QS0008 结算页（一起结账的一张）</a></td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>关键状态</h2><ul>
+<li>没有单子：<a href="statement.html#r=cw&amp;n=QS&amp;m=2027-07">QS 2027 年 7 月（本月，截至今天）</a>、<a href="statement.html#r=cw&amp;n=LS&amp;m=2027-03">LS 2027 年 3 月</a></li>
+<li>数据很多：<a href="statement.html#r=cw&amp;n=LS&amp;m=2026-12">LS 2026 年 12 月（约 160 张单、24 个断号、3 组一起结账）</a></li>
+<li>出错：<a href="statement.html#r=cw&amp;n=QS&amp;m=2027-08">月份不合要求（将来的月份）</a>、<a href="checkout.html#r=qt&amp;id=JY27QS0021&amp;sel=JY27QS0024,JY27QS0026">一起结账中有单子不能出园</a>、<a href="checkout.html#r=qt&amp;id=JY27QS0021&amp;date=2027-06-10">出园日早于进园日</a></li>
+<li>月底后补登：<a href="statement.html#r=cw&amp;n=QS&amp;m=2027-06">QS 2027-06 的 JY27QS0016</a></li>
+</ul></div>
+
+<div class="card"><h2>修改记录</h2><p><a href="ROUNDS.md">ROUNDS.md</a>：每轮改了什么，以及原型里出现、意图没有的规则（待定 R1～R16）。</p></div>
+</main>
+</body>
+</html>
