@@ -1,0 +1,162 @@
+{
+  "nurseries": {
+    "L": "T138F4XV",
+    "Q": "THWCRYM5"
+  },
+  "qExisting": "JY27THWCRYM50001",
+  "serialL": {
+    "nursery": "T138F4XV",
+    "year": 2027,
+    "last": 4
+  },
+  "order": "JY27T138F4XV0005",
+  "pause": 201,
+  "notice": 201,
+  "serialQ": {
+    "nursery": "THWCRYM5",
+    "year": 2027,
+    "last": 12
+  },
+  "before": {
+    "id": "JY27T138F4XV0005",
+    "nursery": "T138F4XV",
+    "formerIds": [],
+    "moves": [],
+    "orderedOn": "2027-03-01",
+    "checkIn": "2027-03-01",
+    "pickupDate": "2028-03-01",
+    "pots": [
+      {
+        "seq": 1,
+        "diameterCm": "40",
+        "dailyPrice": "6.35",
+        "isLarge": true
+      },
+      {
+        "seq": 2,
+        "diameterCm": "25",
+        "dailyPrice": "3.15",
+        "isLarge": false
+      }
+    ],
+    "notices": [
+      {
+        "date": "2027-04-01",
+        "counted": false,
+        "recordedByName": "核验前台"
+      }
+    ],
+    "pauses": [
+      {
+        "startsOn": "2027-03-10",
+        "returnsOn": "2027-03-12",
+        "state": "returned"
+      }
+    ],
+    "status": "在养"
+  },
+  "options": [
+    "请选择",
+    "THWCRYM5"
+  ],
+  "pageTextBefore": [
+    "JY27T138F4XV0005",
+    "JY27T138F4XV0005",
+    "JY27T138F4XV0005",
+    "JY27T138F4XV0005"
+  ],
+  "urlAfter": "/orders/JY27THWCRYM50013",
+  "newId": "JY27THWCRYM50013",
+  "after": {
+    "id": "JY27THWCRYM50013",
+    "nursery": "THWCRYM5",
+    "formerIds": [
+      {
+        "id": "JY27T138F4XV0005",
+        "movedOn": "2028-01-05"
+      }
+    ],
+    "moves": [
+      {
+        "seq": 1,
+        "on": "2028-01-05",
+        "byName": "核验前台",
+        "fromNursery": "T138F4XV",
+        "toNursery": "THWCRYM5",
+        "formerId": "JY27T138F4XV0005",
+        "newId": "JY27THWCRYM50013"
+      }
+    ],
+    "orderedOn": "2027-03-01",
+    "checkIn": "2027-03-01",
+    "pickupDate": "2028-03-01",
+    "pots": [
+      {
+        "seq": 1,
+        "diameterCm": "40",
+        "dailyPrice": "6.35",
+        "isLarge": true
+      },
+      {
+        "seq": 2,
+        "diameterCm": "25",
+        "dailyPrice": "3.15",
+        "isLarge": false
+      }
+    ],
+    "notices": [
+      {
+        "date": "2027-04-01",
+        "counted": false,
+        "recordedByName": "核验前台"
+      }
+    ],
+    "pauses": [
+      {
+        "startsOn": "2027-03-10",
+        "returnsOn": "2027-03-12",
+        "state": "returned"
+      }
+    ],
+    "status": "在养"
+  },
+  "preview": {
+    "checkIn": "2027-03-01",
+    "careDays": 307,
+    "pauseDays": 3,
+    "total": "3891.2"
+  },
+  "nextL": "JY27T138F4XV0006",
+  "listQ": [
+    "JY27THWCRYM50013",
+    "JY27THWCRYM50001"
+  ],
+  "listL": [
+    "JY27T138F4XV0006"
+  ],
+  "noticeOnRetired": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "number_retired",
+        "message": "单号 JY27T138F4XV0005 已于 2028-01-05 转苗圃改为 JY27THWCRYM50013，请按新单号办理。",
+        "currentId": "JY27THWCRYM50013"
+      }
+    }
+  },
+  "searchFormer": [
+    {
+      "id": "JY27THWCRYM50013",
+      "foundBy": {
+        "formerId": "JY27T138F4XV0005",
+        "movedOn": "2028-01-05",
+        "currentId": "JY27THWCRYM50013"
+      }
+    }
+  ],
+  "searchText": "寄养单号\t苗圃\t进园日\t约定取回日\t出园日\t盆数\t状态\t进度\t最近通知\t\n操作\n\nJY27THWCRYM50013\n按原单号找到：JY27T138F4XV0005 已于 1 月 5 日转苗圃改为 JY27THWCRYM50013\n\tTHWCRYM5\t2027-03-01\t2028-03-01\t—\t2\t在养\t还有 56 天到约定取回日\t2027-04-01（共 1 次）\t查看",
+  "cleanup": {
+    "T138F4XV": 200,
+    "THWCRYM5": 200
+  }
+}
