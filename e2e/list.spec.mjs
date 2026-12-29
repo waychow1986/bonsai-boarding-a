@@ -43,7 +43,7 @@ test('AC-109、AC5：全部按状态排序，每行显示状态；全部包含�
   const context = await loggedIn(browser, front, '2027-07-09');
   const page = await context.newPage();
   await page.goto(`/orders?nursery=${N}`);
-  expect(await listedIds(page)).toEqual(['E', 'D', 'C', 'B', 'A', 'G', 'F'].map((k) => ids[k]));
+  await expect(dataRows(page).locator('td:first-child a')).toHaveText(['E', 'D', 'C', 'B', 'A', 'G', 'F'].map((k) => ids[k]));
   const labels = { E: '待处置', D: '代管', C: '待取', B: '待取', A: '在养', G: '已结束', F: '已结束' };
   for (const [k, label] of Object.entries(labels)) await expect(rowOf(page, ids[k]).locator('.st')).toHaveText(label);
   await expect(rowOf(page, ids.E)).toContainText('7 月 9 日 转入待处置');

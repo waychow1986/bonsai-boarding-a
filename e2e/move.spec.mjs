@@ -27,6 +27,8 @@ test('AC-27、AC-28、AC-30、AC-108：前台转苗圃换号，原单号停用�
   await page.goto(`/orders/${id}`);
   await page.getByRole('link', { name: '转苗圃' }).click();
   const select = page.getByRole('combobox', { name: '转入苗圃' });
+  // allTextContents 不自动等待：先等页面把下拉框画出来，再读选项
+  await expect(select).toBeVisible();
   const options = await select.locator('option').allTextContents();
   expect(options).toContain(TO);
   expect(options).not.toContain(FROM);
