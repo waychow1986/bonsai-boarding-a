@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan.review",
+  "result": "done",
+  "summary": "编码计划与规格、意图一致，每条验收标准都有对应的实现与证明，核验用的账号与造数办法齐备；没有阻断问题，另有 4 条观察项。",
+  "asks": [],
+  "outputs": [],
+  "review": {
+    "mode": "plan",
+    "conclusion": "建议批准。逐条对照了意图 AC1～AC19 和规格 AC-101～AC-118：每条都有实现做法，也有能证明它的单元、集成或端到端用例。范围没有超出规格。接口字段、数据模型（两列可空加三条约束，只加不删）、依赖与部署声明（不新增依赖和机密，只改服务说明）都与规格一致。计划沿用了现有约定：查询参数的共同校验与不认识的参数一律拒绝、错误体不回显原值、只记路由模板的请求日志、页面只用 textContent、测试入口只碰测试苗圃。按 R1～R7 的决定落实在对应各节。默认排序改变后，计划把受影响的已有测试改为在“按状态”下核对，断言的先后不变；删掉“列表不显示客户姓名、电话”这条旧断言，与规格 FR-006 一致。核验用的前台、主管两个身份沿用部署声明；客户资料、补录、几千张单的造数都有只在测试环境开放的入口，走的是同一套业务逻辑。只能由开发者测试证明的部分（两个脚本的命令行形态、日志中不出现客户资料）都有对应的集成测试。用 Excel 直接打开文件这一点，计划写明在验收时请产品负责人确认。下面 4 条都是观察项，编码时顺手改即可。",
+    "items": [],
+    "findings": [
+      {
+        "ownerStep": "coding-plan",
+        "title": "“要修改的已有测试”漏列了两处会因本次改动失败的断言",
+        "text": "计划第 4.3 节和第 5.1 节规定：页码超出总页数时，错误项另带总页数。但 tests-integration/api.test.mjs 第 116 行对这种错误逐字核对，期望的是只有参数名与原因、不带总页数的一项，改动后这条断言会失败。计划第 8.4 节没有列出这处修改。另外，tests/listing.test.mjs 的“缺省条件”用例中，第 9 行同样对条件全文逐字核对，加了客户电话、每页条数、排序三个条件后也要改，第 8.4 节只写了“第 7、8 行”。这两处的改动都是规格（FR-035“页码超出总页数（共 n 页）”，以及 FR-030、FR-031、FR-033）明文要求的，但应该补进第 8.4 节并写明理由，免得编码时临时改测试，看起来像是为了让测试通过而改。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "test-evidence",
+        "proof": "tests-integration/api.test.mjs:114-116：page=3 时断言 params 等于 [{ name: 'page', reason: 'out_of_range' }]；计划第 4.3 节：“这时 params 为 [{ name: 'page', reason: 'out_of_range', totalPages }]”。tests/listing.test.mjs:9：parseListQuery(...).value 逐字等于 { status, nursery, id, page }。"
+      },
+      {
+        "ownerStep": "coding-plan",
+        "title": "AC16“导出进行中页面仍可操作”的端到端用例只覆盖了等待接口返回的阶段",
+        "text": "计划第 7.4 节和第 8.2 节都用“拦截导出请求、延迟几秒，在这段时间里翻页、切换标签”来证明页面可操作。这段时间里主线程本来就空闲。真正可能卡住页面的是拿到数据之后分批写 .xlsx 的阶段（5000 行，每 500 行让出一次主线程），现有用例没有核对这个阶段。建议在 export.spec.mjs 里补一项：写文件期间用 PerformanceObserver 收集长任务（longtask），断言没有超过某个时长的长任务；或者在进度条推进期间点一次翻页，看页面能否及时响应。这样 AC16 中“不出现页面无响应”的证明才完整。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "test-evidence"
+      },
+      {
+        "ownerStep": "coding-plan",
+        "title": "“会话到期后重新登录同样不带旧条件”与现有登录跳转的行为不符",
+        "text": "计划第 6.6 节说，登录页加载时清除记住的列表地址，“这样会话到期后重新登录同样不带旧条件”。但会话到期后刷新列表时，现有页面路由会跳到 /login?reason=required&next=原地址，登录后回到 next 指向的地址，原地址上的条件（含客户电话）会原样带回。也就是说，清除 sessionStorage 只影响详情页的返回链接，影响不到这条路径。AC-111 只要求“退出再登录”后为缺省条件，计划在这一点上没有问题。建议把这句话改成如实的说法：会话到期后按现有的 next 跳转回到原地址，不改 safeNext 的约定。如果要求会话到期后同样不带条件，那会改动现有的登录跳转约定，应交技术负责人决定。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "requirement-gap",
+        "proof": "system-current.md 页面路由表：/orders 未登录时 302 到 /login?reason=required&next=…；safeNext 接受站内地址（src/web/js/redirect.mjs:1-11）。计划第 6.6 节。"
+      },
+      {
+        "ownerStep": "coding-plan",
+        "title": "直接请求导出页面时，没写清地址上的哪些条件会传给导出接口",
+        "text": "计划第 5.3 节规定，导出接口遇到每页条数、页码参数时按“不认识的条件”返回 400。第 6.3 节说直接请求导出的页面“用地址上的条件执行第 6.2 节的同一流程”，而第 6.2 节只取状态、苗圃、单号、客户电话、排序五项。直接请求的地址如果是从列表地址改过来的，常会带着页码或每页条数，这时页面是只取这五项照常导出，还是原样转给接口、提示条件不合要求，计划没有写明。两种做法都不违反规格，建议在第 6.3 节写定一种，并在 export.spec.mjs 里加一个对应的用例。",
+        "blocking": false,
+        "severity": "observation",
+        "category": "acceptance-unclear"
+      }
+    ]
+  }
+}

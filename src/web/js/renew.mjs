@@ -184,9 +184,20 @@ async function render() {
               h('input', { type: 'text', readonly: true, class: 'wide-input', value: `${order.pots.length} 盆：${pots}` })))),
         h('p', { class: 'muted small' }, '新单状态、保底、代管和待处置天数都按新单单独判断，不继承原单的状态；原单已登记的参展暂停只影响原单结算，新单的暂停次数单独计。'),
         h('p', { class: 'muted small', id: 'new-order-rules' }, NEW_ORDER_RULES))),
+    customerKeptCard(order.customer),
     h('div', { class: 'actions end' }, h('a', { class: 'btn', href: base }, '取消'), confirm),
   );
   await recalc();
+}
+
+/** “客户（沿用原单）”（004 FR-004、LF-010）：只读，没有输入框。 */
+function customerKeptCard(customer) {
+  const none = h('span', { class: 'cust-none' }, '—');
+  return h('section', { class: 'card cust-card', 'aria-label': '客户（沿用原单）' }, h('h2', {}, '客户（沿用原单）'),
+    h('dl', { class: 'kv' },
+      h('dt', {}, '客户姓名'), h('dd', {}, customer ? customer.name : none),
+      h('dt', {}, '客户电话'), h('dd', {}, customer ? h('span', { class: 'ono' }, customer.phone) : none.cloneNode(true))),
+    h('p', { class: 'muted small' }, customer ? '续寄产生的新单沿用原单的客户姓名和电话，这里不能修改。' : '原单没有客户资料，续寄出的新单同样没有。'));
 }
 
 loadTopbar().then(render);

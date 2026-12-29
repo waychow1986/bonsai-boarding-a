@@ -1,0 +1,695 @@
+{
+ "t1_afterSelect": {
+  "url": "/orders?nursery=TQRBA",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   },
+   {
+    "name": "sort",
+    "label": "排序 进园日：从新到旧进园日：从旧到新按状态",
+    "value": "checkin_desc",
+    "selectedText": "进园日：从新到旧",
+    "options": [
+     "checkin_desc|进园日：从新到旧",
+     "checkin_asc|进园日：从旧到新",
+     "status|按状态"
+    ]
+   },
+   {
+    "name": "pageSize",
+    "label": "每页 2050100 条",
+    "value": "20",
+    "selectedText": "20",
+    "options": [
+     "20|20",
+     "50|50",
+     "100|100"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "",
+    "invalid": null
+   }
+  ],
+  "rowCount": 4,
+  "rows": [
+   "JY26TQRBA0004 / — / — / TQRBA",
+   "JY26TQRBA0002 / 李四 / 13900001234 / TQRBA",
+   "JY26TQRBA0001 / 张三 / 13800005678 / TQRBA",
+   "JY26TQRBA0003 / 王五 / 13600005678 / TQRBA"
+  ],
+  "tabs": [
+   "全部 4",
+   "在养 3",
+   "待取 1",
+   "代管 0",
+   "待处置 0",
+   "已结束 0",
+   "已作废 0"
+  ],
+  "pager": [
+   "主导航:寄养单",
+   "分页:共 4 条，第 1–4 条，每页 20 条 上一页 1 下一页"
+  ],
+  "hscroll": 1440
+ },
+ "t1_invalid": {
+  "url": "/orders?nursery=TQRBA&phone=123",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "123",
+    "invalid": "true"
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t1_fixed": {
+  "url": "/orders?nursery=TQRBA&phone=5678",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   },
+   {
+    "name": "sort",
+    "label": "排序 进园日：从新到旧进园日：从旧到新按状态",
+    "value": "checkin_desc",
+    "selectedText": "进园日：从新到旧",
+    "options": [
+     "checkin_desc|进园日：从新到旧",
+     "checkin_asc|进园日：从旧到新",
+     "status|按状态"
+    ]
+   },
+   {
+    "name": "pageSize",
+    "label": "每页 2050100 条",
+    "value": "20",
+    "selectedText": "20",
+    "options": [
+     "20|20",
+     "50|50",
+     "100|100"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "5678",
+    "invalid": null
+   }
+  ],
+  "rowCount": 2,
+  "rows": [
+   "JY26TQRBA0001 / 张三 / 13800005678 / TQRBA",
+   "JY26TQRBA0003 / 王五 / 13600005678 / TQRBA"
+  ],
+  "tabs": [
+   "全部 2",
+   "在养 1",
+   "待取 1",
+   "代管 0",
+   "待处置 0",
+   "已结束 0",
+   "已作废 0"
+  ],
+  "pager": [
+   "主导航:寄养单",
+   "分页:共 2 条，第 1–2 条，每页 20 条 上一页 1 下一页"
+  ],
+  "hscroll": 1440
+ },
+ "t2_invalid": {
+  "url": "/orders?nursery=TQRBA&status=boarding&sort=checkin_asc&pageSize=50&phone=123",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "123",
+    "invalid": "true"
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t2_fixed": {
+  "url": "/orders?nursery=TQRBA&status=boarding&sort=checkin_asc&pageSize=50&phone=5678",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   },
+   {
+    "name": "sort",
+    "label": "排序 进园日：从新到旧进园日：从旧到新按状态",
+    "value": "checkin_asc",
+    "selectedText": "进园日：从旧到新",
+    "options": [
+     "checkin_desc|进园日：从新到旧",
+     "checkin_asc|进园日：从旧到新",
+     "status|按状态"
+    ]
+   },
+   {
+    "name": "pageSize",
+    "label": "每页 2050100 条",
+    "value": "50",
+    "selectedText": "50",
+    "options": [
+     "20|20",
+     "50|50",
+     "100|100"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "5678",
+    "invalid": null
+   }
+  ],
+  "rowCount": 1,
+  "rows": [
+   "JY26TQRBA0001 / 张三 / 13800005678 / TQRBA"
+  ],
+  "tabs": [
+   "全部 2",
+   "在养 1",
+   "待取 1",
+   "代管 0",
+   "待处置 0",
+   "已结束 0",
+   "已作废 0"
+  ],
+  "pager": [
+   "主导航:寄养单",
+   "分页:共 1 条，第 1–1 条，每页 50 条 上一页 1 下一页"
+  ],
+  "hscroll": 1440
+ },
+ "t3_pageSize30": {
+  "url": "/orders?nursery=TQRBA&pageSize=30",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "",
+    "invalid": null
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n每页条数只能是 20、50、100（条件：每页条数）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t3_combo": {
+  "url": "/orders?nursery=TQRBA&phone=123&pageSize=30&sort=pickup&page=0",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "123",
+    "invalid": "true"
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）\n每页条数只能是 20、50、100（条件：每页条数）\n排序只能是“进园日从新到旧”“进园日从旧到新”“按状态”（条件：排序）\n页码须为正整数（条件：页码）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t3_sortEmpty": {
+  "url": "/orders?nursery=TQRBB&sort=",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBB",
+    "selectedText": "TQRBB",
+    "options": [
+     "|全部苗圃",
+     "TQRBB|TQRBB"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "",
+    "invalid": null
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n排序为空（条件：排序）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t3_page9": {
+  "url": "/orders?nursery=TQRBA&page=9",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "",
+    "invalid": null
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n页码超出总页数（共 1 页）（条件：页码）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t3_dupPageSize": {
+  "url": "/orders?pageSize=20&pageSize=50",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "",
+    "selectedText": "全部苗圃",
+    "options": [
+     "|全部苗圃"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "",
+    "invalid": null
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n每页条数重复出现（条件：每页条数）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t3_unknown": {
+  "url": "/orders?nursery=TQRBA&foo=1",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "",
+    "invalid": null
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n有不认识的条件 foo\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t3b_fixPhoneKeepBadPageSize": {
+  "url": "/orders?nursery=TQRBA&phone=5678&pageSize=30",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "5678",
+    "invalid": null
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n每页条数只能是 20、50、100（条件：每页条数）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t4": {
+  "url": "/orders?nursery=TQZZZ9&phone=123",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQZZZ9",
+    "selectedText": "TQZZZ9",
+    "options": [
+     "|全部苗圃",
+     "TQZZZ9|TQZZZ9"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "123",
+    "invalid": "true"
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n没有这个苗圃（条件：苗圃）\n客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t5_500": {
+  "url": "/orders?nursery=TQRBB&phone=5678",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBB",
+    "selectedText": "TQRBB",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "5678",
+    "invalid": null
+   }
+  ],
+  "alert": "x",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t5_retry": {
+  "url": "/orders?nursery=TQRBB&phone=5678",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBB",
+    "selectedText": "TQRBB",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "5678",
+    "invalid": null
+   }
+  ],
+  "alert": "x",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t5b_inpage_invalid": {
+  "url": "/orders?nursery=TQRBB&phone=123",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBB",
+    "selectedText": "TQRBB",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "123",
+    "invalid": "true"
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ },
+ "t5b_changeNurseryWhileInvalid": {
+  "url": "/orders?nursery=TQRBA&phone=123",
+  "selects": [
+   {
+    "name": "nursery",
+    "value": "TQRBA",
+    "selectedText": "TQRBA",
+    "options": [
+     "|全部苗圃",
+     "TQRBA|TQRBA",
+     "TQRBB|TQRBB",
+     "TQRBC|TQRBC"
+    ]
+   }
+  ],
+  "inputs": [
+   {
+    "name": "id",
+    "value": "",
+    "invalid": null
+   },
+   {
+    "name": "phone",
+    "value": "123",
+    "invalid": "true"
+   }
+  ],
+  "alert": "列表条件不合要求，列表没有显示：\n客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）\n请改正上面的条件后重新查找，或 查看全部寄养单。",
+  "rowCount": 0,
+  "rows": [],
+  "tabs": [],
+  "pager": [
+   "主导航:寄养单"
+  ],
+  "hscroll": 1440
+ }
+}

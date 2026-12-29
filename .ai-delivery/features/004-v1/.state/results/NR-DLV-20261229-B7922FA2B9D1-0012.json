@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按四条计划审查意见修订编码计划第 2 版：第 8.4 节补列 api.test.mjs 第 116 行（totalPages）与 listing.test.mjs 第 9 行的修改及理由；AC16 加写文件阶段的长任务观察（CPU 降速、longtask 不超过 200 毫秒、进度中翻页）并让 xlsx 写入工作量摊到每批；如实说明会话到期经 next 回到原地址、不改 safeNext（新增风险 RS-5）；写定直接导出页去掉 page、pageSize、其余参数原样交接口校验（D-15）并补用例。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/004-v1/plan.md",
+    ".ai-delivery/features/004-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/listing.test.mjs",
+    "tests-integration/api.test.mjs",
+    "tests-integration/void-move.test.mjs",
+    "tests-integration/orders-script.test.mjs",
+    "e2e/list.spec.mjs",
+    "e2e/void.spec.mjs"
+  ]
+}

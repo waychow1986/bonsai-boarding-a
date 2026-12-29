@@ -100,9 +100,12 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 | `status` | `all`、`boarding`、`awaiting_pickup`、`custody`、`pending_disposal`、`closed`、`voided` | `all` | `not_allowed`、`empty`、`duplicated` |
 | `nursery` | 现有寄养单中出现过的苗圃代码之一（区分大小写） | 全部苗圃 | `not_found`、`empty`、`duplicated` |
 | `id` | 非空文字，按完整单号精确匹配，前后空白不去掉；与当前单号或任一曾用单号（转苗圃前的单号）相同即匹配 | 不按单号查找 | `empty`、`duplicated` |
+| `phone`（004） | 去掉首尾空白后为 11 位 ASCII 数字（按客户电话完全相等查）或 4 位数字（按客户电话最后 4 位查）；没有客户资料的单子按任何电话都查不到 | 不按电话查 | `invalid_phone`、`empty`、`duplicated` |
+| `pageSize`（004） | 字符串 `20`、`50`、`100`（不接受 `020`、`20.0`） | `20` | `not_allowed`、`empty`、`duplicated` |
+| `sort`（004） | `checkin_desc`（进园日从新到旧）、`checkin_asc`（进园日从旧到新）、`status`（按状态） | `checkin_desc` | `not_allowed`、`empty`、`duplicated` |
 | `page` | 十进制正整数，1 到总页数（没有结果时只有第 1 页） | `1` | `not_integer`、`out_of_range`、`empty`、`duplicated` |
 
-多个参数同时不合要求时 `params` 全部列出。`message` 写“列表条件不合要求：{参数中文名}{原因}”，参数中文名为 状态 / 苗圃 / 寄养单号 / 页码。
+多个参数同时不合要求时 `params` 全部列出，顺序为：不认识的参数在前，其余按上表从上到下。`message` 写“列表条件不合要求：{参数中文名}{原因}”，参数中文名为 状态 / 苗圃 / 寄养单号 / 客户电话 / 每页条数 / 排序 / 页码；`invalid_phone` 的原因文字为“须为 11 位手机号或手机号后四位数字”。页码超出总页数要等查出结果才判断，只在其他条件都合要求时报，这时 `params` 为 `[{ "name": "page", "reason": "out_of_range", "totalPages": n }]`（004 起带 `totalPages`）。错误体不回显任何参数的原值。
 
 200 响应：
 
@@ -117,11 +120,16 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 }
 ```
 
-- 排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废；同一状态内未结束的按约定取回日升序，已结束的按出园日降序，已作废的按作废日期降序；再按单号升序。
-- `counts` 按苗圃、单号条件计算，不受状态条件影响；已作废的单子只计入 `voided` 与 `all`。
+- 排序（作用于全部筛选结果，再分页）：
+  - `checkin_desc`（缺省，004 起）：进园日从晚到早，进园日相同按单号升序；`checkin_asc`：进园日从早到晚，进园日相同按单号升序；
+  - `status`（004 前的缺省排序）：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废；同一状态内未结束的按约定取回日升序，已结束的按出园日降序，已作废的按作废日期降序；再按单号升序。
+- `pageSize` 为所选的每页条数。
+- `counts` 按苗圃、单号、电话条件计算，不受状态条件影响；已作废的单子只计入 `voided` 与 `all`。
 - `rules`：今天适用的口径版本（见第 3.0 节），状态、筛选、计数、排序都按这一版算出。
 
-`OrderRow = { "id", "nursery", "checkIn", "pickupDate", "checkOut": string|null, "potCount": number, "renewedFrom": string|null, "status": StatusView, "lastNoticeDate": string|null, "noticeCount": number, "idSource": "system"|"legacy", "activePause": { "startsOn", "returnsOn" }|null, "foundBy": { "formerId", "movedOn", "currentId" }|null }`
+`OrderRow = { "id", "nursery", "checkIn", "pickupDate", "checkOut": string|null, "potCount": number, "renewedFrom": string|null, "status": StatusView, "lastNoticeDate": string|null, "noticeCount": number, "idSource": "system"|"legacy", "activePause": { "startsOn", "returnsOn" }|null, "foundBy": { "formerId", "movedOn", "currentId" }|null, "customerName": string|null, "customerPhone": string|null }`
+
+- `customerName`、`customerPhone`（004）：客户姓名（去掉首尾空白后）与完整 11 位电话（不脱敏）；没有客户资料时都为 `null`。
 
 - `idSource`：`system` 为系统给号，`legacy` 为本次上线前已有的单子（旧单号）。
 - `activePause`：今天落在某次有效暂停（开始日到回园日，首尾都算）中时给出；已结束、已作废的单子为 `null`。
@@ -157,7 +165,8 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
     "pauseCounts": { "2027": 1 },
     "activePause": null | { "startsOn", "returnsOn" },
     "voidInfo": null | { "on": "2027-07-02", "byName": "李建国", "reason": "…" },
-    "moveTargets": [ "HQ", "QS" ]
+    "moveTargets": [ "HQ", "QS" ],
+    "customer": null | { "name": "王小明", "phone": "13812345678" }
   },
   "permissions": {
     "canCheckout": true, "canRenew": true, "canNote": true, "canTransfer": false, "transferDeniedReason": "role" | "status" | null,
@@ -172,6 +181,7 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 `Pause = { "seq", "startsOn", "returnsOn", "days", "state": "upcoming"|"active"|"returned"|"revoked", "registeredOn", "registeredByName", "modifiedOn", "modifiedByName", "revokedOn", "revokedByName", "editDeniedReason": null|"voided"|"closed"|"revoked"|"returned" }`——`pauses` 按开始日、序号排序，含已撤销的；`editDeniedReason` 为 `null` 时可修改回园日、可撤销。
 
 - 单号不存在但是曾用单号时：404 `not_found`，错误体另带 `currentId`、`movedOn`；都不是时照旧 404。
+- `customer`（004）：客户姓名与完整 11 位电话；没有客户资料时 `null`。续寄出的新单沿用原单的客户资料；续寄请求体中带客户资料也忽略。
 - `pauseCounts`：有效暂停按开始日所在年份计数（不含已撤销）。
 - `moveTargets`：现有寄养单中出现过的苗圃代码，去掉当前苗圃，升序。
 - `timeline` 各项可带 `postponedDays`（代管项被暂停顺延的天数，只在大于 0 时出现）；在养、待取的单子，代管项（`state` 为 `future`、`since` 为 `null`）另带只读字段 `expectedOn`（预计代管开始日，已按有效暂停顺延），页面显示为“预计 {日期}”；作废的单子五项都为 `{ "state": "inactive", "since": null }`。
@@ -266,6 +276,28 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 
 没有修改单号的接口：`PATCH`、`PUT`、`DELETE /api/v1/orders/{id}` 返回 405。
 
+### 3.13 `GET /api/v1/exports/orders` 导出（004，只有主管）
+
+- 判断顺序：未登录 401 `unauthenticated`“请先登录。登录后才能查看寄养单。” → 不是主管 403 `forbidden`“只有主管可以导出寄养单。”（不查库、不返回任何寄养单数据） → 查询参数不合要求 400 `invalid_query`（错误体与列表相同） → 200。
+- 查询参数：`status`、`nursery`、`id`、`phone`、`sort`，取值、缺省与原因同第 3.1 节；`page`、`pageSize` 不属于导出条件，出现时与其他未列出的参数名一样为 `unknown`。
+- 数据：一条 SQL（一个语句快照）按苗圃、单号、电话条件取出全部行，按状态筛选，再按 `sort` 排序（与列表同一套规则），不分页、不设数量上限。
+
+200 响应：
+
+```text
+{
+  "exportedOn": "YYYY-MM-DD",            // 业务时钟的今天（苗圃所在地）
+  "fileName": "寄养单_YYYY-MM-DD.xlsx",
+  "sheetName": "寄养单",
+  "total": number,                       // = items.length；为 0 时页面不生成文件
+  "items": [ ExportRow ]                 // 与列表同序
+}
+ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|null /* 如 "138****1234" */, "nursery", "checkIn", "pickupDate", "potCount": number }
+```
+
+- 电话在服务端写入响应前脱敏（公用函数 `maskPhone`），响应中不含完整手机号；没有客户资料时姓名、电话都为 `null`。
+- 日志只有 `http.request`（路由模板，不含查询串）。
+
 ## 4. `Settlement` 结算对象
 
 ```json
@@ -304,6 +336,7 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 | `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
 | `/orders`、`/orders/{id}`、`/orders/{id}/checkout`、`/orders/{id}/settlement`、`/orders/{id}/renew`、`/orders/{id}/transfer` | 列表、详情、登记出园、结算、续寄、转待处置确认 | 302 到 `/login?reason=required&next=…` |
 | `/orders/{id}/pauses/new`、`/orders/{id}/pauses/{seq}/edit`、`/orders/{id}/pauses/{seq}/revoke`、`/orders/{id}/void`、`/orders/{id}/move` | 登记参展暂停、修改回园日、撤销确认、作废、转苗圃 | 同上 |
+| `/exports/orders`（004） | 直接请求导出：页面检查地址上的 `page`、`pageSize`（合要求的去掉、不合要求的逐条提示且不导出），其余参数原样转给 `GET /api/v1/exports/orders`；主管就地导出并下载，前台显示“不能导出” | 同上 |
 | `/assets/*` | CSS、JS、图标（不含数据，不要求登录） | — |
 | `/healthz` | 200 `{"status":"ok"}`（能执行 `SELECT 1`），否则 503 `{"status":"unavailable"}` | — |
 
@@ -315,7 +348,9 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 | --- | --- | --- |
 | `POST /api/test/accounts` | `{ "login", "name", "role", "password" }` | 新建 201 / 更新 200 `{ "account": Account }`；`login` 必须以 `test-` 开头，否则 422；不改连续输错次数与锁定 |
 | `DELETE /api/test/accounts/{login}` | — | 204；只删 `test-e2e-` 开头的账号，其他 422 |
-| `POST /api/test/orders` | 与运维登记相同的字段；可带 `id` | 不带 `id`：与运维登记同一个给号规则，系统给号（`idSource: "system"`），流水编满 409 `serial_exhausted`；带 `id`：按给定单号建“本次上线前已有的单子”（`idSource: "legacy"`）。201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$` |
+| `POST /api/test/orders` | 与运维登记相同的字段；可带 `id`；可带 `customerName`、`customerPhone` 与 `requireCustomer`（布尔，缺省 `false`） | 不带 `id`：与运维登记同一个给号规则，系统给号（`idSource: "system"`），流水编满 409 `serial_exhausted`；带 `id`：按给定单号建“本次上线前已有的单子”（`idSource: "legacy"`）。201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$`。`requireCustomer: true` 时按登记脚本的规则校验客户资料，422 的 `message` 即脚本的那一行（如“没有登记：缺少客户电话（customerPhone）”）；为 `false` 时两项都不带即建“没有客户资料”的单子，只带一项时按同样规则校验两项；`requireCustomer` 不是布尔值时 422“requireCustomer 须为 true 或 false。” |
+| `POST /api/test/order-batches`（004） | `{ "nursery", "count", "checkIn", "pickupDate", "customerName"?, "customerPhone"? }` | 一个事务内建 `count`（1～10000）张 `legacy` 单：单号 `{nursery}-00001` 起，下单日期与进园日为 `checkIn`，每单一盆（盆径 25、日单价 4.00），客户资料都相同或都没有。201 `{ "count", "firstId", "lastId" }`；输入不合要求 422；苗圃中已有其中任一单号时 422“这个测试苗圃中已有同号的单子。”，不建任何单 |
+| `POST /api/test/customer-backfills`（004） | `{ "csv": string }` | 与补录脚本 `backfill-customers` 同一套判断与写入；200 `{ "exitCode", "lines" }`，`lines` 与脚本标准输出逐行相同。有一行的单号（或停用单号对应的当前单号）属于非测试苗圃时 422“只能补录测试苗圃中的单子，没有写入任何单子。”，不写入任何单子 |
 | `PUT /api/test/serials/{nursery}/{year}` | `{ "last" }` | 把该测试苗圃该年已用到的流水设为 `last`（0～9999 的整数）；`year` 为 1～9999 的整数、`nursery` 须是测试苗圃，否则 422。200 `{ "nursery", "year", "last" }` |
 | `DELETE /api/test/nurseries/{code}` | — | 一个事务内删该测试苗圃的单子及沿续寄关系续出去的单子（可能已转到别的测试苗圃），并清该苗圃的流水；200 `{ "deletedOrders": n }`。要删的单子中有非测试苗圃的单子时整个不删，409 `cleanup_blocked`（带 `blockedCount`）。`code` 必须是测试苗圃 |
 

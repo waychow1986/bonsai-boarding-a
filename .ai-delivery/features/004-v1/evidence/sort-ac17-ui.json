@@ -1,0 +1,273 @@
+{
+ "cur": "asc",
+ "ac10": {
+  "desc": {
+   "n": 45,
+   "first": {
+    "id": "JY26TQEGQYC0045",
+    "checkIn": "2026-12-14",
+    "pickup": "2027-03-14",
+    "out": "—",
+    "status": "在养"
+   },
+   "maxCheckIn": "2026-12-14",
+   "nonIncreasing": true,
+   "equalsExpected": true,
+   "tiesIdAsc": true,
+   "seq": [
+    "2026-12-14 JY26TQEGQYC0045",
+    "2026-12-13 JY26TQEGQYC0044",
+    "2026-12-11 JY26TQEGQYC0043",
+    "2026-12-09 JY26TQEGQYC0042",
+    "2026-12-08 JY26TQEGQYC0041",
+    "2026-12-06 JY26TQEGQYC0040",
+    "2026-12-04 JY26TQEGQYC0039",
+    "2026-12-02 JY26TQEGQYC0038",
+    "2026-12-01 JY26TQEGQYC0037",
+    "2026-11-29 JY26TQEGQYC0036",
+    "2026-11-27 JY26TQEGQYC0035",
+    "2026-11-26 JY26TQEGQYC0034",
+    "2026-11-24 JY26TQEGQYC0033",
+    "2026-11-22 JY26TQEGQYC0032",
+    "2026-11-21 JY26TQEGQYC0031",
+    "2026-11-19 JY26TQEGQYC0030",
+    "2026-11-17 JY26TQEGQYC0029",
+    "2026-11-15 JY26TQEGQYC0028",
+    "2026-11-14 JY26TQEGQYC0027",
+    "2026-11-12 JY26TQEGQYC0026",
+    "2026-11-10 JY26TQEGQYC0025",
+    "2026-11-09 JY26TQEGQYC0024",
+    "2026-11-07 JY26TQEGQYC0023",
+    "2026-11-05 JY26TQEGQYC0022",
+    "2026-11-04 JY26TQEGQYC0021",
+    "2026-11-02 JY26TQEGQYC0020",
+    "2026-10-31 JY26TQEGQYC0019",
+    "2026-10-29 JY26TQEGQYC0018",
+    "2026-10-28 JY26TQEGQYC0017",
+    "2026-10-26 JY26TQEGQYC0016",
+    "2026-10-24 JY26TQEGQYC0015",
+    "2026-10-23 JY26TQEGQYC0014",
+    "2026-10-21 JY26TQEGQYC0013",
+    "2026-10-19 JY26TQEGQYC0012",
+    "2026-10-18 JY26TQEGQYC0011",
+    "2026-10-16 JY26TQEGQYC0010",
+    "2026-10-14 JY26TQEGQYC0009",
+    "2026-10-12 JY26TQEGQYC0008",
+    "2026-10-11 JY26TQEGQYC0007",
+    "2026-10-09 JY26TQEGQYC0006",
+    "2026-10-07 JY26TQEGQYC0005",
+    "2026-10-06 JY26TQEGQYC0004",
+    "2026-10-04 JY26TQEGQYC0003",
+    "2026-10-02 JY26TQEGQYC0002",
+    "2026-10-01 JY26TQEGQYC0001"
+   ]
+  },
+  "asc": {
+   "n": 45,
+   "first": {
+    "id": "JY26TQEGQYC0001",
+    "checkIn": "2026-10-01",
+    "pickup": "2026-12-30",
+    "out": "—",
+    "status": "在养"
+   },
+   "minCheckIn": "2026-10-01",
+   "nonDecreasing": true,
+   "equalsExpected": true,
+   "tiesIdAsc": true,
+   "seq": [
+    "2026-10-01 JY26TQEGQYC0001",
+    "2026-10-02 JY26TQEGQYC0002",
+    "2026-10-04 JY26TQEGQYC0003",
+    "2026-10-06 JY26TQEGQYC0004",
+    "2026-10-07 JY26TQEGQYC0005",
+    "2026-10-09 JY26TQEGQYC0006",
+    "2026-10-11 JY26TQEGQYC0007",
+    "2026-10-12 JY26TQEGQYC0008",
+    "2026-10-14 JY26TQEGQYC0009",
+    "2026-10-16 JY26TQEGQYC0010",
+    "2026-10-18 JY26TQEGQYC0011",
+    "2026-10-19 JY26TQEGQYC0012",
+    "2026-10-21 JY26TQEGQYC0013",
+    "2026-10-23 JY26TQEGQYC0014",
+    "2026-10-24 JY26TQEGQYC0015",
+    "2026-10-26 JY26TQEGQYC0016",
+    "2026-10-28 JY26TQEGQYC0017",
+    "2026-10-29 JY26TQEGQYC0018",
+    "2026-10-31 JY26TQEGQYC0019",
+    "2026-11-02 JY26TQEGQYC0020",
+    "2026-11-04 JY26TQEGQYC0021",
+    "2026-11-05 JY26TQEGQYC0022",
+    "2026-11-07 JY26TQEGQYC0023",
+    "2026-11-09 JY26TQEGQYC0024",
+    "2026-11-10 JY26TQEGQYC0025",
+    "2026-11-12 JY26TQEGQYC0026",
+    "2026-11-14 JY26TQEGQYC0027",
+    "2026-11-15 JY26TQEGQYC0028",
+    "2026-11-17 JY26TQEGQYC0029",
+    "2026-11-19 JY26TQEGQYC0030",
+    "2026-11-21 JY26TQEGQYC0031",
+    "2026-11-22 JY26TQEGQYC0032",
+    "2026-11-24 JY26TQEGQYC0033",
+    "2026-11-26 JY26TQEGQYC0034",
+    "2026-11-27 JY26TQEGQYC0035",
+    "2026-11-29 JY26TQEGQYC0036",
+    "2026-12-01 JY26TQEGQYC0037",
+    "2026-12-02 JY26TQEGQYC0038",
+    "2026-12-04 JY26TQEGQYC0039",
+    "2026-12-06 JY26TQEGQYC0040",
+    "2026-12-08 JY26TQEGQYC0041",
+    "2026-12-09 JY26TQEGQYC0042",
+    "2026-12-11 JY26TQEGQYC0043",
+    "2026-12-13 JY26TQEGQYC0044",
+    "2026-12-14 JY26TQEGQYC0045"
+   ]
+  }
+ },
+ "ac112": {
+  "stableAcrossReloads": true,
+  "dupDates": []
+ },
+ "ac11": {
+  "url": "/orders?nursery=TQAVXQ2&sort=status",
+  "rows": [
+   "待处置 JY26TQAVXQ20006 取回 2026-10-01 出园 —",
+   "代管 JY26TQAVXQ20005 取回 2026-12-01 出园 —",
+   "待取 JY26TQAVXQ20002 取回 2026-12-25 出园 —",
+   "待取 TQAVXQ2-OLD1 取回 2026-12-26 出园 —",
+   "待取 JY26TQAVXQ20011 取回 2026-12-27 出园 —",
+   "待取 JY26TQAVXQ20010 取回 2026-12-28 出园 —",
+   "在养 JY26TQAVXQ20008 取回 2027-01-15 出园 —",
+   "在养 JY26TQAVXQ20001 取回 2027-01-20 出园 —",
+   "在养 JY26TQAVXQ20004 取回 2027-02-01 出园 —",
+   "已结束 JY26TQAVXQ20003 取回 2026-11-01 出园 2026-12-10",
+   "已作废 JY26TQAVXQ20007 取回 2027-01-30 出园 —"
+  ],
+  "explain": "排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废，同一状态按约定取回日从早到晚（已结束按出园日、已作废按作废日期从近到远）"
+ },
+ "ac17": {
+  "pageSize=30": {
+   "q": "pageSize=30",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n每页条数只能是 20、50、100（条件：每页条数）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "sort=pickup": {
+   "q": "sort=pickup",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n排序只能是“进园日从新到旧”“进园日从旧到新”“按状态”（条件：排序）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "page=0": {
+   "q": "page=0",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n页码须为正整数（条件：页码）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "page=9 (超出)": {
+   "q": "nursery=TQAVXQ2&page=9",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n页码超出总页数（共 1 页）（条件：页码）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "combo": {
+   "q": "phone=123&pageSize=30&sort=pickup&page=0",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）\n每页条数只能是 20、50、100（条件：每页条数）\n排序只能是“进园日从新到旧”“进园日从旧到新”“按状态”（条件：排序）\n页码须为正整数（条件：页码）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "pageSize=020": {
+   "q": "pageSize=020",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n每页条数只能是 20、50、100（条件：每页条数）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "pageSize dup": {
+   "q": "pageSize=20&pageSize=50",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n每页条数重复出现（条件：每页条数）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "sort empty": {
+   "q": "sort=",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n排序为空（条件：排序）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "unknown foo": {
+   "q": "foo=1",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n有不认识的条件 foo\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "page=abc": {
+   "q": "page=abc",
+   "table": 0,
+   "tabs": 0,
+   "alert": [
+    "列表条件不合要求，列表没有显示：\n页码须为正整数（条件：页码）\n请改正上面的条件后重新查找，或 查看全部寄养单。"
+   ]
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "列表条件不合要求：客户电话须为 11 位手机号或手机号后四位数字；每页条数不在允许的取值中；排序不在允许的取值中；页码超出范围。",
+     "params": [
+      {
+       "name": "phone",
+       "reason": "invalid_phone"
+      },
+      {
+       "name": "pageSize",
+       "reason": "not_allowed"
+      },
+      {
+       "name": "sort",
+       "reason": "not_allowed"
+      },
+      {
+       "name": "page",
+       "reason": "out_of_range"
+      }
+     ]
+    }
+   }
+  },
+  "apiPage9": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "列表条件不合要求：页码超出范围。",
+     "params": [
+      {
+       "name": "page",
+       "reason": "out_of_range",
+       "totalPages": 1
+      }
+     ]
+    }
+   }
+  }
+ }
+}

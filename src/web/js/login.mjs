@@ -3,6 +3,9 @@
 import { h, clear } from './dom.mjs';
 import { api } from './api.mjs';
 import { safeNext } from './redirect.mjs';
+import { forgetListSearch } from './list-memory.mjs';
+
+forgetListSearch(); // 不跨登录记住列表条件（004 A3、D-4）
 
 const params = new URLSearchParams(location.search);
 const alertBox = document.getElementById('login-alert');

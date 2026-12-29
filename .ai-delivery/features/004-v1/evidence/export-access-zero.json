@@ -1,0 +1,222 @@
+{
+ "ac13": {
+  "btnDisabled": true,
+  "describedBy": "export-why",
+  "note": "只有主管可以导出",
+  "directPage": {
+   "url": "/exports/orders?nursery=TQAVXQ2",
+   "text": "不能导出\n只有主管可以导出寄养单。当前登录的是前台账号，没有生成文件。\n回到寄养单列表",
+   "backHref": "/orders?nursery=TQAVXQ2"
+  },
+  "api": {
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "只有主管可以导出寄养单。"
+    }
+   }
+  },
+  "downloads": 0
+ },
+ "ac18": {
+  "orders": {
+   "url": "/login?reason=required&next=%2Forders%3Fnursery%3DTQAVXQ2",
+   "alert": [
+    "请先登录。登录后才能查看寄养单。"
+   ]
+  },
+  "exports": {
+   "url": "/login?reason=required&next=%2Fexports%2Forders%3Fnursery%3DTQAVXQ2",
+   "alert": [
+    "请先登录。登录后才能查看寄养单。"
+   ]
+  },
+  "apiExport": {
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "unauthenticated",
+     "message": "请先登录。登录后才能查看寄养单。"
+    }
+   }
+  },
+  "apiList": {
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "unauthenticated",
+     "message": "请先登录。登录后才能查看寄养单。"
+    }
+   }
+  },
+  "rawPage": {
+   "status": 302,
+   "location": "/login?reason=required&next=%2Fexports%2Forders%3Fnursery%3DTQAVXQ2",
+   "bodyLen": 0
+  },
+  "rawOrders": {
+   "status": 302,
+   "location": "/login?reason=required&next=%2Forders"
+  },
+  "downloads": 0,
+  "apiCallsInBrowser": []
+ },
+ "ac101": {
+  "listText": "寄养单\n状态按“今天”的日期自动算出；转待处置只能由主管操作。\n导出 Excel\n导出当前查询结果的全部 0 张单，不只是这一页\n\n状态按 老口径（第 1 版） 判断：约定取回日之后第 1～7 个养护日待取，第 8 个起代管。\n\n全部 0\n在养 0\n待取 0\n代管 0\n待处置 0\n已结束 0\n已作废 0\n全部苗圃\nTQAVXQ2\nTQBTJ5K\nTQC8P9V\nTQDGMEX\nTQEGQYC\nTQPAIN6\n查找\n清除条件\n共 0 张\n查找条件：电话后四位：8888\n排序\n进园日：从新到旧\n进园日：从旧到新\n按状态\n每页\n20\n50\n100\n条\n🪴\n\n没有客户电话后四位为 8888 的寄养单。\n\n还没有补录客户资料的单子按电话查不到，可以改用寄养单号查找。\n\n查看全部寄养单\n共 0 条，第 0–0 条，每页 20 条\n上一页\n1\n下一页\n\n“全部”包含已结束和已作废的单子；已作废的单子不计入其他状态的数量。新寄养单由运维登记，网页中新单只通过续寄产生，单号由系统给出。",
+  "status": "没有可导出的单子：按当前条件（全部状态；全部苗圃；客户电话后四位 8888；排序：进园日从新到旧）查出 0 张寄养单，没有生成文件。",
+  "downloads": 0,
+  "btn": true
+ },
+ "ac14status": {
+  "screen": [
+   "JY26TQAVXQ20006",
+   "JY26TQAVXQ20005",
+   "JY26TQAVXQ20002",
+   "TQAVXQ2-OLD1",
+   "JY26TQAVXQ20011",
+   "JY26TQAVXQ20010",
+   "JY26TQAVXQ20008",
+   "JY26TQAVXQ20001",
+   "JY26TQAVXQ20004",
+   "JY26TQAVXQ20003",
+   "JY26TQAVXQ20007"
+  ],
+  "file": [
+   "JY26TQAVXQ20006",
+   "JY26TQAVXQ20005",
+   "JY26TQAVXQ20002",
+   "TQAVXQ2-OLD1",
+   "JY26TQAVXQ20011",
+   "JY26TQAVXQ20010",
+   "JY26TQAVXQ20008",
+   "JY26TQAVXQ20001",
+   "JY26TQAVXQ20004",
+   "JY26TQAVXQ20003",
+   "JY26TQAVXQ20007"
+  ],
+  "same": true,
+  "rows": [
+   [
+    "单号",
+    "客户姓名",
+    "客户电话",
+    "苗圃",
+    "进园日",
+    "约定取回日",
+    "盆数",
+    null
+   ],
+   [
+    "JY26TQAVXQ20006",
+    "王芳",
+    "150****5678",
+    "TQAVXQ2",
+    "2026-09-01",
+    "2026-10-01",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20005",
+    "李明",
+    "139****5678",
+    "TQAVXQ2",
+    "2026-11-01",
+    "2026-12-01",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20002",
+    "张丽华",
+    "138****5678",
+    "TQAVXQ2",
+    "2026-11-15",
+    "2026-12-25",
+    "NUM:2",
+    null
+   ],
+   [
+    "TQAVXQ2-OLD1",
+    "旧客户",
+    "135****1111",
+    "TQAVXQ2",
+    "2025-06-01",
+    "2026-12-26",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20011",
+    null,
+    null,
+    "TQAVXQ2",
+    "2026-12-02",
+    "2026-12-27",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20010",
+    "周敏",
+    "137****6666",
+    "TQAVXQ2",
+    "2026-12-01",
+    "2026-12-28",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20008",
+    null,
+    null,
+    "TQAVXQ2",
+    "2026-12-10",
+    "2027-01-15",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20001",
+    "张丽华",
+    "138****5678",
+    "TQAVXQ2",
+    "2026-12-20",
+    "2027-01-20",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20004",
+    "李明",
+    "139****5678",
+    "TQAVXQ2",
+    "2026-12-05",
+    "2027-02-01",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20003",
+    "陈静",
+    "136****9999",
+    "TQAVXQ2",
+    "2026-10-01",
+    "2026-11-01",
+    "NUM:1",
+    null
+   ],
+   [
+    "JY26TQAVXQ20007",
+    "赵强",
+    "137****1234",
+    "TQAVXQ2",
+    "2026-12-10",
+    "2027-01-30",
+    "NUM:1",
+    null
+   ]
+  ]
+ }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>已有单子补录客户资料（脚本输出） · 苗圃寄养</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div>
+<main>
+<div class="page-head"><div><h1>已有单子一次性补录客户资料 · 脚本示意</h1><span class="muted">没有网页界面：运维把“单号—客户姓名—客户电话”表格交给补录脚本（AC4）。</span></div></div>
+<div class="card"><h2>补录表格 <span class="tbd" title="R6：补录表格的文件格式。推荐：CSV（UTF-8），三列，第一行表头。备选：.xlsx，第一个工作表。">待定 R6</span> <span class="tbd" title="R7：问题清单里的行号怎么数。推荐：按表格里的行号，表头是第 1 行，第一条数据是第 2 行。备选：数据行从第 1 行数起。">待定 R7</span></h2>
+<p class="small muted">10 行数据：8 行正确、1 行单号不存在（第 6 行）、1 行电话不是 11 位数字（第 9 行）。左边灰色数字是用 Excel 打开时的行号。</p>
+<div class="excel-chrome" style="max-width:560px"><div class="excel-title">customers.csv</div><table class="sheet"><thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr class="hdr"><td class="rn">1</td><td>单号</td><td>客户姓名</td><td>客户电话</td></tr>
+<tr><td class="rn">2</td><td>JY27LS0002</td><td>孙玉兰</td><td>13511112222</td></tr>
+<tr><td class="rn">3</td><td>JY27LS0003</td><td>何志强</td><td>18623456789</td></tr>
+<tr><td class="rn">4</td><td>JY27QS0004</td><td>林文静</td><td>15098761234</td></tr>
+<tr><td class="rn">5</td><td>JY27HQ0002</td><td>马国平</td><td>13300001111</td></tr>
+<tr><td class="rn">6</td><td>JY27LS9999</td><td>郑海燕</td><td>17712345678</td></tr>
+<tr><td class="rn">7</td><td>JY26QS0031</td><td>高红梅</td><td>18900002222</td></tr>
+<tr><td class="rn">8</td><td>JY26LS0044</td><td>罗晓东</td><td>13788889999</td></tr>
+<tr><td class="rn">9</td><td>JY26HQ0012</td><td>宋春生</td><td>1391234567</td></tr>
+<tr><td class="rn">10</td><td>JY27QS0007</td><td>唐雅琴</td><td>15212345678</td></tr>
+<tr><td class="rn">11</td><td>JY27LS0009</td><td>冯德明</td><td>18812340000</td></tr>
+</tbody></table></div></div>
+<div class="card"><h2>补录结果：正确的行写入，有问题的行列出来、不写入</h2>
+<pre class="term"><span class="p">$</span> node scripts/orders.mjs backfill-customers &lt; customers.csv
+共 10 行数据：已写入 8 张单，未写入 2 行。
+未写入的行：
+  第 6 行   JY27LS9999   单号不存在
+  第 9 行   JY26HQ0012   客户电话须为 11 位数字</pre>
+<p class="small muted">问题清单只列行号、单号与原因，不回显姓名和电话。写入的 8 张单之后在列表和详情显示客户资料，能按电话查到。</p></div>
+<div class="card"><h2>其他会列出、不写入的情况</h2>
+<pre class="term"><span class="p">$</span> node scripts/orders.mjs backfill-customers &lt; customers-2.csv
+共 4 行数据：已写入 0 张单，未写入 4 行。
+未写入的行：
+  第 2 行   JY27LS0012   这张单已有客户资料，不覆盖
+  第 3 行   JY27QS0008   同一单号在表格中出现多次（第 3、5 行），都不写入
+  第 4 行   JY27HQ0003   客户姓名为空或超过 50 个字
+  第 5 行   JY27QS0008   同一单号在表格中出现多次（第 3、5 行），都不写入</pre></div>
+</main>
+</body>
+</html>

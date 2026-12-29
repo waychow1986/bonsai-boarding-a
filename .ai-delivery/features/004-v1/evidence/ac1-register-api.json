@@ -1,0 +1,371 @@
+[
+  {
+    "title": "缺少客户姓名",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerPhone": "13822220001"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：缺少客户姓名（customerName）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：缺少客户姓名（customerName）",
+    "pass": true
+  },
+  {
+    "title": "姓名只有空白",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "   ",
+      "customerPhone": "13822220001"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：客户姓名去掉首尾空白后不能为空，最多 50 个字（customerName）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：客户姓名去掉首尾空白后不能为空，最多 50 个字（customerName）",
+    "pass": true
+  },
+  {
+    "title": "姓名 51 个字",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "51 个字",
+      "customerPhone": "13822220001"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：客户姓名去掉首尾空白后不能为空，最多 50 个字（customerName）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：客户姓名去掉首尾空白后不能为空，最多 50 个字（customerName）",
+    "pass": true
+  },
+  {
+    "title": "缺少客户电话",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "吴越"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：缺少客户电话（customerPhone）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：缺少客户电话（customerPhone）",
+    "pass": true
+  },
+  {
+    "title": "电话 10 位",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "吴越",
+      "customerPhone": "1382222000"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：客户电话须为 11 位数字（customerPhone）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：客户电话须为 11 位数字（customerPhone）",
+    "pass": true
+  },
+  {
+    "title": "电话 12 位",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "吴越",
+      "customerPhone": "138222200011"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：客户电话须为 11 位数字（customerPhone）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：客户电话须为 11 位数字（customerPhone）",
+    "pass": true
+  },
+  {
+    "title": "电话含字母",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "吴越",
+      "customerPhone": "1382222abcd"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：客户电话须为 11 位数字（customerPhone）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：客户电话须为 11 位数字（customerPhone）",
+    "pass": true
+  },
+  {
+    "title": "电话带连字符",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "吴越",
+      "customerPhone": "138-2222-0001"
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：客户电话须为 11 位数字（customerPhone）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：客户电话须为 11 位数字（customerPhone）",
+    "pass": true
+  },
+  {
+    "title": "都缺",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "没有登记：缺少客户姓名（customerName）"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": "没有登记：缺少客户姓名（customerName）",
+    "pass": true
+  },
+  {
+    "title": "原有字段错（缺 checkIn）+ 缺客户资料",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true
+    },
+    "status": 422,
+    "response": {
+      "error": {
+        "code": "validation_failed",
+        "message": "缺少 checkIn"
+      }
+    },
+    "expectedStatus": 422,
+    "expectedMessage": null,
+    "pass": true
+  },
+  {
+    "title": "成功：姓名 50 个字",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "50 个字",
+      "customerPhone": "13822220050"
+    },
+    "status": 201,
+    "response": {
+      "order": {
+        "id": "JY26TQC8P9V0001"
+      }
+    },
+    "expectedStatus": 201,
+    "expectedMessage": null,
+    "pass": true
+  },
+  {
+    "title": "成功：吴越 + 前后空格",
+    "request": {
+      "nursery": "TQC8P9V",
+      "orderedOn": "2026-12-20",
+      "checkIn": "2026-12-20",
+      "pickupDate": "2027-01-20",
+      "pots": [
+        {
+          "diameterCm": 20,
+          "dailyPrice": "3.00"
+        }
+      ],
+      "requireCustomer": true,
+      "customerName": "  吴越  ",
+      "customerPhone": " 13822220001 "
+    },
+    "status": 201,
+    "response": {
+      "order": {
+        "id": "JY26TQC8P9V0002"
+      }
+    },
+    "expectedStatus": 201,
+    "expectedMessage": null,
+    "pass": true
+  },
+  {
+    "note": "失败的请求没有建单：苗圃中的单子",
+    "before": {
+      "error": {
+        "code": "invalid_query",
+        "message": "列表条件不合要求：苗圃不存在。",
+        "params": [
+          {
+            "name": "nursery",
+            "reason": "not_found"
+          }
+        ]
+      }
+    },
+    "after": 2,
+    "items": [
+      {
+        "id": "JY26TQC8P9V0001",
+        "customerName": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+        "customerPhone": "13822220050"
+      },
+      {
+        "id": "JY26TQC8P9V0002",
+        "customerName": "吴越",
+        "customerPhone": "13822220001"
+      }
+    ]
+  },
+  {
+    "detail": "JY26TQC8P9V0001",
+    "customer": {
+      "name": "甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲甲",
+      "phone": "13822220050"
+    }
+  },
+  {
+    "detail": "JY26TQC8P9V0002",
+    "customer": {
+      "name": "吴越",
+      "phone": "13822220001"
+    }
+  }
+]

@@ -8,6 +8,7 @@ import { loadTopbar, pageError } from './topbar.mjs';
 import { badge, progressNodes, timelineList } from './progress.mjs';
 import { dash, monthDay, yearOf } from './format.mjs';
 import { transferCard, noticesTable } from './order-parts.mjs';
+import { listHref } from './list-memory.mjs';
 import {
   activePauseLabel, pauseDenyText, pauseEditDenyText, voidDenyText, moveDenyText, actionsDenyText, retiredText,
   PAUSE_RULES, PAUSE_EFFECT, MAX_PAUSES_PER_YEAR,
@@ -99,6 +100,15 @@ function infoCard(order) {
         h('span', { class: 'muted small kv-link' }, `（原单在 ${order.checkIn} 续寄结算）`))] : null,
       order.renewedTo ? [h('dt', {}, '续成'), h('dd', {}, h('a', { href: `/orders/${enc(order.renewedTo)}` }, `续成 ${order.renewedTo}`),
         h('span', { class: 'muted small kv-link' }, `（本单在 ${order.checkOut} 办理续寄）`))] : null));
+}
+
+/** “客户”一块（004 FR-006、FR-007、LF-009）：只读；没有客户资料时两项为“—”并说明。 */
+export function customerCard(customer) {
+  return h('section', { class: 'card cust-card', 'aria-label': '客户' }, h('h2', {}, '客户'),
+    h('dl', { class: 'kv' },
+      h('dt', {}, '客户姓名'), h('dd', {}, customer ? customer.name : h('span', { class: 'cust-none' }, '—')),
+      h('dt', {}, '客户电话'), h('dd', {}, customer ? h('span', { class: 'ono' }, customer.phone) : h('span', { class: 'cust-none' }, '—'))),
+    customer ? null : h('p', { class: 'muted small', id: 'customer-note' }, '这张单还没有补录客户资料，按客户电话查不到。客户资料由运维补录，网页上不能填写。'));
 }
 
 function potsCard(order) {
@@ -246,7 +256,7 @@ async function render() {
   const blocked = takeBlocked();
   clear(main);
   append(main, [
-    h('nav', { class: 'crumb', 'aria-label': '面包屑' }, h('a', { href: '/orders' }, '寄养单'), ' › ', order.id),
+    h('nav', { class: 'crumb', 'aria-label': '面包屑' }, h('a', { href: listHref() }, '寄养单'), ' › ', order.id),
     h('div', { class: 'page-head' },
       h('div', { class: 'big' }, h('h1', {}, h('span', { class: 'ono' }, order.id), ' ', badge(order.status)),
         h('span', { class: 'muted' }, progressNodes(order.status), renamedLines(order).map((n) => [' · ', n]))),
@@ -255,6 +265,7 @@ async function render() {
     flashBar(takeFlash()),
     pauseBanner(order),
     voidBanner(order),
+    customerCard(order.customer),
     h('div', { class: 'card', 'aria-label': '状态进度' }, timelineList(order.timeline), statusRulesLines(order)),
     h('div', { class: 'grid2' }, infoCard(order), potsCard(order)),
     h('div', { class: 'spacer' }),

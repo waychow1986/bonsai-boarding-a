@@ -5,8 +5,8 @@
 ## 已有功能
 
 - `src/orders.mjs`：寄养单的登记与查询（`createOrder`、`findOrder`、`listOrders`），数据存在调用方传入的存储对象里（`createStore()`）。行为不变；另把内部校验函数以 `validateOrderInput` 导出，供持久化登记复用同一套规则与消息。
-- 网页服务 `src/server/main.mjs`：登录；寄养单列表（状态筛选含“已作废”、苗圃筛选、单号查找（原单号也能查到）、分页）；单子详情；记录取回通知；参展暂停（登记、修改回园日、撤销）；登记出园与结算；续寄（新单系统给号）；主管转待处置；主管作废；转苗圃。接口见 `docs/api.md`。
-  - 页面：`/orders`、`/orders/{id}`、`…/checkout`、`…/settlement`、`…/renew`、`…/transfer`、`…/pauses/new`、`…/pauses/{seq}/edit`、`…/pauses/{seq}/revoke`、`…/void`、`…/move`。
+- 网页服务 `src/server/main.mjs`：登录；寄养单列表（状态筛选含“已作废”、苗圃筛选、单号查找（原单号也能查到）、按客户电话查（完整 11 位或后四位）、每页 20／50／100 条、按进园日（缺省从新到旧）或按状态排序，列表与详情显示客户姓名与电话）；主管导出当前查询结果为 Excel（.xlsx，电话脱敏）；单子详情；记录取回通知；参展暂停（登记、修改回园日、撤销）；登记出园与结算；续寄（新单系统给号）；主管转待处置；主管作废；转苗圃。接口见 `docs/api.md`。
+  - 页面：`/orders`、`/orders/{id}`、`…/checkout`、`…/settlement`、`…/renew`、`…/transfer`、`…/pauses/new`、`…/pauses/{seq}/edit`、`…/pauses/{seq}/revoke`、`…/void`、`…/move`、`/exports/orders`（直接请求导出）。
   - 计费、状态、转待处置条件、日期校验在 `src/domain/`（纯函数，金额用 BigInt 定点计算）。
   - 两版计费与代管口径（`src/domain/rule-versions.mjs`）只按日期选用：2027-03-01 起为第 2 版（盆径 35 厘米及以上为大盆、约定取回日之后第 6 个养护日起代管），此前为第 1 版（40 厘米、第 8 个）。结算按出园日（续寄时按续寄日），已结束的单子按出园日，未结束的按今天；没有切换口径的配置或选项。
   - 数据存 PostgreSQL（`src/db/`），启动时自动建表（只建不删）。
@@ -21,7 +21,9 @@
   checkIn: '2026-04-02',     // 进园日
   pickupDate: '2026-04-20',  // 约定取回日
   checkOut: null,            // 出园日，取走前为 null
-  pots: [{ diameterCm: 32, dailyPrice: 4.5 }]  // 每盆的盆径（厘米）和日单价（元，两位小数）
+  pots: [{ diameterCm: 32, dailyPrice: 4.5 }], // 每盆的盆径（厘米）和日单价（元，两位小数）
+  customerName: '王小明',     // 客户姓名（004 起；库中列 customer_name），去掉首尾空白后 1～50 个字
+  customerPhone: '13812345678' // 客户电话（004 起；库中列 customer_phone），11 位数字；两项同时有或同时没有（补录前的旧单没有）
 }
 ```
 
@@ -72,7 +74,9 @@ node scripts/orders.mjs create < order.json
   "orderedOn": "2027-07-08",
   "checkIn": "2027-07-09",
   "pickupDate": "2027-07-30",
-  "pots": [ { "diameterCm": 32, "dailyPrice": "4.50" }, { "diameterCm": 42, "dailyPrice": "6.00" } ]
+  "pots": [ { "diameterCm": 32, "dailyPrice": "4.50" }, { "diameterCm": 42, "dailyPrice": "6.00" } ],
+  "customerName": "王小明",
+  "customerPhone": "13812345678"
 }
 ```
 
@@ -80,6 +84,22 @@ node scripts/orders.mjs create < order.json
 
 - 传入了单号（输入中有 `id`）：`单号由系统给出，不能传入单号（请去掉 id）。`，不登记；
 - 该苗圃该年的流水已编到 9999：`苗圃 {苗圃} {年份} 年的流水已编到 JY{yy}{苗圃}9999，不能再给号。请联系运维处理。`，不登记。
+- 客户姓名、客户电话必填（004 交付），在其他字段都合要求后检查，只提示遇到的第一项：`没有登记：缺少客户姓名（customerName）`、`没有登记：客户姓名去掉首尾空白后不能为空，最多 50 个字（customerName）`、`没有登记：缺少客户电话（customerPhone）`、`没有登记：客户电话须为 11 位数字（customerPhone）`。输出中不出现所填的姓名与电话。
+
+续寄产生的新单沿用原单的客户姓名与电话；网页上没有填写或修改客户资料的入口。
+
+### 一次性补录已有单子的客户资料
+
+```
+node scripts/orders.mjs backfill-customers < customers.csv
+```
+
+`customers.csv`：UTF-8（Excel“CSV UTF-8”另存的带 BOM 也可以），第一行表头 `单号,客户姓名,客户电话`，之后每行一张单。行号按表格行号数（表头第 1 行）。
+
+- 只给还没有客户资料的单子写入；已结束、已作废的单子同样写入。一个事务，库出错时什么都不写。
+- 逐行判断，每行只报第一个问题：列数不是 3、同一单号在表格中出现多次（这些行都不写）、单号是转苗圃停用的原单号（给出当前单号）、单号不存在、电话不是 11 位数字、姓名为空或超过 50 个字、这张单已有客户资料（不覆盖）。完全空白的行不算数据行。
+- 第一行不是上面的表头、文件不是 UTF-8 文字或引号没有配对时，整个文件不处理。
+- 输出 `共 {n} 行数据：已写入 {x} 张单，未写入 {y} 行。`，有未写入的行时逐行列出 `第 {行号} 行　{单号}　{原因}`（不回显姓名与电话）。全部写入时退出码 0；有未写入的行或整个文件不处理时 1；用法不对时 2。
 
 注意：如果苗圃另有程序直接调用 `src/orders.mjs` 的 `createOrder` 登记，那样登记的单只在该程序的内存里，不会出现在网页上，需要以后另行接通。
 

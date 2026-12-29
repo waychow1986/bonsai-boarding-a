@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：orders 加客户姓名、电话两列（可空、成对、格式约束），登记脚本必填、续寄沿用、新增补录子命令；列表接口加 phone/pageSize/sort，缺省改为进园日从新到旧，页面改为页内切换；新增主管专用导出接口（服务端判断角色、单次快照、脱敏）由浏览器分批写 .xlsx 并显示逐行进度；扩展一个、新增两个只在测试环境开放的造数入口；不新增依赖；写明回退方式、测试缺口与 6 个需修改的已有测试。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/004-v1/plan.md",
+    ".ai-delivery/features/004-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/listing.test.mjs",
+    "tests-integration/api.test.mjs",
+    "tests-integration/void-move.test.mjs",
+    "tests-integration/orders-script.test.mjs",
+    "e2e/list.spec.mjs",
+    "e2e/void.spec.mjs"
+  ]
+}

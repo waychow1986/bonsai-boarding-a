@@ -1,0 +1,186 @@
+{
+ "plain": {
+  "label": "plain",
+  "throttle": 1,
+  "delayMs": 0,
+  "before": "共 5000 条，第 1–20 条，每页 20 条\n上一页\n1\n2\n3\n…\n250\n下一页\n跳到第\n页\n跳转",
+  "btnDuring": {
+   "text": "正在导出…",
+   "disabled": true
+  },
+  "statusEarly": "正在导出 5000 张寄养单\n已写入 4500 / 5000 行。导出的是点“导出 Excel”那一刻的条件（全部状态；苗圃 TQDGMEX；排序：进园日从新到旧）查出的全部单子；在列表里滚动、翻页、换条件不影响这次导出；离开寄养单列表（打开单子详情、退出）会取消这次导出。",
+  "events": [
+   {
+    "act": "scroll",
+    "scrollY": 882,
+    "ms": 124,
+    "sinceClick": 309
+   },
+   {
+    "act": "下一页",
+    "ms": 129,
+    "sinceClick": 438,
+    "pager": "共 5000 条，第 21–40 条，每页 20 条\n上一页\n1\n2\n3\n4\n…\n250\n下一页\n跳到第\n页\n跳转"
+   },
+   {
+    "act": "切换到已结束",
+    "ms": 30,
+    "sinceClick": 472,
+    "url": "/orders?nursery=TQDGMEX&status=closed"
+   },
+   {
+    "act": "换条件 电话 0000",
+    "ms": 34,
+    "sinceClick": 506
+   }
+  ],
+  "statusMid": "导出完成：寄养单_2026-12-29.xlsx，共 5000 行数据\n文件已开始下载。条件：全部状态；苗圃 TQDGMEX；排序：进园日从新到旧。文件中的客户电话已脱敏（如 138****5678），页面上的显示不受影响。 关闭提示",
+  "btnStill": {
+   "text": "导出 Excel",
+   "disabled": false
+  },
+  "statusMid2": "导出完成：寄养单_2026-12-29.xlsx，共 5000 行数据\n文件已开始下载。条件：全部状态；苗圃 TQDGMEX；排序：进园日从新到旧。文件中的客户电话已脱敏（如 138****5678），页面上的显示不受影响。 关闭提示",
+  "msToDownload": 513,
+  "statusDone": "导出完成：寄养单_2026-12-29.xlsx，共 5000 行数据\n文件已开始下载。条件：全部状态；苗圃 TQDGMEX；排序：进园日从新到旧。文件中的客户电话已脱敏（如 138****5678），页面上的显示不受影响。 关闭提示",
+  "longTasks": [],
+  "maxLongTask": 0,
+  "file": {
+   "name": "export-5000-plain-寄养单_2026-12-29.xlsx",
+   "sheets": [
+    "寄养单"
+   ],
+   "header": [
+    "单号",
+    "客户姓名",
+    "客户电话",
+    "苗圃",
+    "进园日",
+    "约定取回日",
+    "盆数",
+    null
+   ],
+   "dataRows": 5000,
+   "allInND": true,
+   "unique": 5000,
+   "firstLast": [
+    "TQDGMEX-00001",
+    "TQDGMEX-05000"
+   ],
+   "elevenDigit": [],
+   "sample": [
+    [
+     "TQDGMEX-00001",
+     "大批客户",
+     "135****5678",
+     "TQDGMEX",
+     "2026-12-01",
+     "2027-02-01",
+     "NUM:1",
+     null
+    ],
+    [
+     "TQDGMEX-00002",
+     "大批客户",
+     "135****5678",
+     "TQDGMEX",
+     "2026-12-01",
+     "2027-02-01",
+     "NUM:1",
+     null
+    ]
+   ]
+  }
+ },
+ "throttled": {
+  "label": "throttled-delayed",
+  "throttle": 4,
+  "delayMs": 4000,
+  "before": "共 5000 条，第 1–20 条，每页 20 条\n上一页\n1\n2\n3\n…\n250\n下一页\n跳到第\n页\n跳转",
+  "btnDuring": {
+   "text": "正在导出…",
+   "disabled": true
+  },
+  "statusEarly": "正在查询要导出的寄养单…",
+  "events": [
+   {
+    "act": "scroll",
+    "scrollY": 863,
+    "ms": 105,
+    "sinceClick": 348
+   },
+   {
+    "act": "下一页",
+    "ms": 160,
+    "sinceClick": 508,
+    "pager": "共 5000 条，第 21–40 条，每页 20 条\n上一页\n1\n2\n3\n4\n…\n250\n下一页\n跳到第\n页\n跳转"
+   },
+   {
+    "act": "切换到已结束",
+    "ms": 35,
+    "sinceClick": 611,
+    "url": "/orders?nursery=TQDGMEX&status=closed"
+   },
+   {
+    "act": "换条件 电话 0000",
+    "ms": 67,
+    "sinceClick": 678
+   }
+  ],
+  "statusMid": "正在查询要导出的寄养单…",
+  "btnStill": {
+   "text": "正在导出…",
+   "disabled": true
+  },
+  "statusMid2": "正在查询要导出的寄养单…",
+  "msToDownload": 4439,
+  "statusDone": "导出完成：寄养单_2026-12-29.xlsx，共 5000 行数据\n文件已开始下载。条件：全部状态；苗圃 TQDGMEX；排序：进园日从新到旧。文件中的客户电话已脱敏（如 138****5678），页面上的显示不受影响。 关闭提示",
+  "longTasks": [],
+  "maxLongTask": 0,
+  "file": {
+   "name": "export-5000-throttled-delayed-寄养单_2026-12-29.xlsx",
+   "sheets": [
+    "寄养单"
+   ],
+   "header": [
+    "单号",
+    "客户姓名",
+    "客户电话",
+    "苗圃",
+    "进园日",
+    "约定取回日",
+    "盆数",
+    null
+   ],
+   "dataRows": 5000,
+   "allInND": true,
+   "unique": 5000,
+   "firstLast": [
+    "TQDGMEX-00001",
+    "TQDGMEX-05000"
+   ],
+   "elevenDigit": [],
+   "sample": [
+    [
+     "TQDGMEX-00001",
+     "大批客户",
+     "135****5678",
+     "TQDGMEX",
+     "2026-12-01",
+     "2027-02-01",
+     "NUM:1",
+     null
+    ],
+    [
+     "TQDGMEX-00002",
+     "大批客户",
+     "135****5678",
+     "TQDGMEX",
+     "2026-12-01",
+     "2027-02-01",
+     "NUM:1",
+     null
+    ]
+   ]
+  }
+ }
+}

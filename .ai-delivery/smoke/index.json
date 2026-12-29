@@ -15,7 +15,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : 11
+    "lastSeconds" : 10
   }, {
     "id" : "SMK-003",
     "title" : "作废主流程",
@@ -23,7 +23,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-E4F04189F92F"
     },
-    "lastSeconds" : 5
+    "lastSeconds" : 7
   }, {
     "id" : "SMK-004",
     "title" : "转苗圃主流程",
@@ -31,7 +31,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-E4F04189F92F"
     },
-    "lastSeconds" : 3
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-005",
     "title" : "新口径出园结算主流程（AC1、AC2、AC9）",
@@ -39,13 +39,29 @@
     "source" : {
       "deliveryId" : "DLV-20261229-39A812193A87"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 3
   }, {
     "id" : "SMK-006",
     "title" : "未结束单子按“今天”切换口径（AC12、AC-101、AC-104）",
     "command" : "npm ci && npx playwright test e2e/rules-version.spec.mjs -g \"AC12、AC-101、AC-104\"",
     "source" : {
       "deliveryId" : "DLV-20261229-39A812193A87"
+    },
+    "lastSeconds" : 2
+  }, {
+    "id" : "SMK-007",
+    "title" : "按客户电话查询（完整号码与后四位、命中标记、计数）",
+    "command" : "npm ci && npx playwright test e2e/list-query.spec.mjs -g \"AC5、AC6、AC-114、AC-113\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-B7922FA2B9D1"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-008",
+    "title" : "主管导出 45 张（整份、顺序、表头、脱敏、无资料两格为空）",
+    "command" : "npm ci && npx playwright test e2e/export.spec.mjs -g \"AC12、AC14、AC15、AC-102\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-B7922FA2B9D1"
     },
     "lastSeconds" : null
   } ]

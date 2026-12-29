@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原型目录 · 寄养单查询、分页和导出</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= 2027-06-15 · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div>
+<header class="topbar"><span class="brand">苗圃寄养</span><nav aria-label="主导航"><a class="on" href="qt-orders.html">寄养单</a></nav><span class="user">原型目录</span></header>
+<main>
+<div class="page-head"><div><h1>原型目录 · 寄养单查询、分页和导出</h1>
+<span class="muted">第 1 轮 · 只画本次改动的画面（寄养单列表、单子详情的客户一块、续寄沿用客户资料、导出、运维脚本提示）；其他页面与现有系统一致</span></div></div>
+
+<div class="card"><h2>从这里开始</h2>
+<p class="actions"><a class="btn primary" href="qt-orders.html">前台账号打开寄养单列表</a><a class="btn primary" href="zg-orders.html">主管账号打开寄养单列表（能导出）</a><a class="btn" href="login.html">未登录时打开列表</a></p>
+<ul>
+<li>列表页可以直接操作：输入客户电话点“查找”、切状态标签、选苗圃、选排序与每页条数、翻页、点单号进详情；主管可以点“导出 Excel”。</li>
+<li>浅绿底的两列“客户姓名”“客户电话”是本次新增的；按电话查到的号码会把匹配的部分标黄。</li>
+<li>演示数据共 120 张单：在养 45、待取 12、代管 8、待处置 3、已结束 46、已作废 6。客户张丽华（13812345678）有 3 张单；电话后四位 5678 的有 3 位客户、6 张单；6 张 2026 年的旧单没有补录客户资料。</li>
+<li>原型把列表条件放在地址的 <code>#</code> 后面（例如 <code>#phone=5678&amp;per=50</code>），刷新、复制地址后条件不丢；实际系统放在查询参数里。<code>demo=5000</code> 是原型专用的演示开关。</li>
+<li>页面上日期用浏览器自带的 Intl.DateTimeFormat 显示。</li>
+</ul></div>
+
+<div class="card"><h2>按验收标准</h2><table class="idx-table"><thead><tr><th>编号</th><th>要看的</th><th>页面</th></tr></thead><tbody>
+<tr><td><b>AC1</b></td><td>运维登记新单必须填客户姓名与 11 位手机号，不合要求的提示原因、不登记</td><td><a href="ops-register.html">登记脚本输出</a></td></tr>
+<tr><td><b>AC2</b></td><td>续寄产生的新单沿用原单客户姓名与电话</td><td><a href="qt-renew.html#id=JY27LS0028">办理续寄（JY27LS0028）</a> → 点“确认续寄”看新单详情；已有的一对：<a href="qt-order.html#id=JY27LS0012">原单 JY27LS0012</a> <a href="qt-order.html#id=JY27LS0028">续成 JY27LS0028</a></td></tr>
+<tr><td><b>AC3</b></td><td>列表每行显示客户姓名与完整电话；详情页显示客户一块</td><td><a href="qt-orders.html">列表</a> <a href="qt-order.html#id=JY27QS0039">详情（有客户资料）</a> <a href="qt-order.html#id=JY26LS0004">详情（没有补录）</a></td></tr>
+<tr><td><b>AC4</b></td><td>10 行补录表格：8 行写入，单号不存在、电话不对的 2 行列出行号与原因</td><td><a href="ops-backfill.html">补录脚本输出</a></td></tr>
+<tr><td><b>AC5</b></td><td>输入完整手机号：张丽华 3 张单都列出，没有别人的单</td><td><a href="qt-orders.html#phone=13812345678">电话 13812345678</a></td></tr>
+<tr><td><b>AC6</b></td><td>只输后四位：3 位客户的 6 张单，按姓名、电话能区分</td><td><a href="qt-orders.html#phone=5678">后四位 5678</a> <a href="qt-orders.html#phone=8888">后四位 8888（没有结果）</a></td></tr>
+<tr><td><b>AC7</b></td><td>电话既不是 11 位也不是 4 位：提示客户电话不合要求，不显示列表</td><td><a href="qt-orders.html#phone=123">输入“123”</a> <a href="qt-orders.html#phone=13800">输入“13800”</a> <a href="qt-orders.html#phone=abcd">输入“abcd”</a></td></tr>
+<tr><td><b>AC8</b></td><td>120 张单：每页 20 共 6 页；选 50 共 3 页；选 100 共 2 页</td><td><a href="qt-orders.html">每页 20</a> <a href="qt-orders.html#per=50">每页 50</a> <a href="qt-orders.html#per=100">每页 100</a></td></tr>
+<tr><td><b>AC9</b></td><td>选好状态、苗圃、电话、每页条数、排序后翻页，条件都保持</td><td><a href="qt-orders.html#status=boarding&amp;nursery=LS&amp;per=20&amp;sort=checkin_asc">在养 + LS + 从旧到新</a>（点第 2 页再回第 1 页）</td></tr>
+<tr><td><b>AC10</b></td><td>默认按进园日从新到旧；可切换为从旧到新</td><td><a href="qt-orders.html">默认</a> <a href="qt-orders.html#sort=checkin_asc">从旧到新</a></td></tr>
+<tr><td><b>AC11</b></td><td>排序选“按状态”：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废</td><td><a href="qt-orders.html#sort=status">按状态</a></td></tr>
+<tr><td><b>AC12</b></td><td>主管有导出；文件第一行表头七列</td><td><a href="zg-orders.html">主管列表</a> <a href="export-preview.html">文件内容（全部 120 张）</a></td></tr>
+<tr><td><b>AC13</b></td><td>前台的导出不可用并说明；前台直接请求导出拿不到文件</td><td><a href="qt-orders.html">前台列表</a> <a href="export-denied.html">前台直接请求导出</a></td></tr>
+<tr><td><b>AC14</b></td><td>结果 45 张、每页 20、在第 1 页时导出：文件 45 行，顺序与屏幕一致</td><td><a href="zg-orders.html#status=boarding">主管 · 在养（45 张）</a> → 点“导出 Excel” → “看文件内容”</td></tr>
+<tr><td><b>AC15</b></td><td>文件中电话为 138****5678，页面上仍是完整号码</td><td><a href="zg-orders.html#phone=13812345678">页面</a> <a href="export-preview.html#phone=13812345678">文件内容</a></td></tr>
+<tr><td><b>AC16</b></td><td>5000 张时导出：进度显示，进行中照常滚动、翻页、切换标签</td><td><a href="zg-orders.html#demo=5000">主管 · 5000 张</a>（点导出后去翻页、切标签） <a href="export-preview.html#demo=5000">文件内容</a></td></tr>
+<tr><td><b>AC17</b></td><td>地址上每页条数、排序不合要求：提示并指明条件，不显示列表</td><td><a href="qt-orders.html#per=30">每页 30</a> <a href="qt-orders.html#sort=pickup">排序 pickup</a> <a href="qt-orders.html#per=30&amp;sort=pickup&amp;page=0">多个条件都不对</a> <a href="qt-orders.html#page=9">页码超出</a></td></tr>
+<tr><td><b>AC18</b></td><td>未登录打开列表或请求导出：跳到登录页并提示</td><td><a href="login.html">登录页（被跳转过来）</a></td></tr>
+<tr><td><b>AC19</b></td><td>状态、苗圃、单号（含曾用单号）照常；与电话同时用时同时满足</td><td><a href="qt-orders.html#nursery=LS&amp;phone=5678">LS + 后四位 5678</a> <a href="qt-orders.html#status=custody&amp;phone=5678">代管 + 5678</a> <a href="qt-orders.html#id=JY27LS0004">按原单号 JY27LS0004</a> <a href="qt-orders.html#id=JY27LS0028&amp;phone=13812345678">单号 + 电话</a></td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>其他状态</h2><table class="idx-table"><tbody>
+<tr><td>没有结果</td><td><a href="qt-orders.html#phone=8888">电话后四位 8888</a> <a href="qt-orders.html#status=pending_disposal&amp;phone=13812345678">待处置 + 张丽华的电话</a> <a href="zg-orders.html#phone=8888">主管点导出 → 没有可导出的单子</a></td></tr>
+<tr><td>数据很多</td><td><a href="qt-orders.html#demo=5000">前台 · 5000 张，每页 20（250 页，可“跳到第 n 页”）</a> <a href="qt-orders.html#demo=5000&amp;per=100&amp;page=17">每页 100 · 第 17 页</a></td></tr>
+<tr><td>行内标记照旧</td><td><a href="qt-orders.html#id=JY27LS0004">按原单号找到</a> <a href="qt-orders.html#sort=checkin_asc">旧单号、没有客户资料（从旧到新第 1 页）</a> <a href="qt-orders.html#phone=13812345678">续自</a> <a href="qt-orders.html#nursery=LS&amp;status=boarding">参展中（JY27LS0023）</a> <a href="qt-orders.html#phone=5678">作废行淡化</a></td></tr>
+<tr><td>主管详情</td><td><a href="zg-order.html#id=JY27HQ0004">JY27HQ0004（代管）</a></td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>待定规则（原型里出现、意图没有写，等产品负责人决定）</h2>
+<table class="idx-table"><thead><tr><th>编号</th><th>规则</th><th>推荐（原型已按推荐画出）</th><th>备选</th><th>在哪看</th></tr></thead><tbody>
+<tr><td><b>R1</b></td><td>没有客户资料的单子，列表与详情的姓名、电话处怎么显示</td><td>显示“—”</td><td>留白；显示“未登记”</td><td><a href="qt-order.html#id=JY26LS0004">详情</a> <a href="qt-orders.html#sort=checkin_asc">列表</a></td></tr>
+<tr><td><b>R2</b></td><td>导出文件的格式与名字</td><td>.xlsx，文件名“寄养单_导出日期.xlsx”，工作表名“寄养单”</td><td>.csv（UTF-8 带 BOM，Excel 能直接打开）</td><td><a href="export-preview.html">文件内容</a></td></tr>
+<tr><td><b>R3</b></td><td>导出进行中的行为</td><td>按钮显示“正在导出…”，不能同时再发起；列表里翻页、换条件不影响导出；离开列表页（打开详情、退出）会取消导出</td><td>离开列表页也继续，回到列表时提供下载</td><td><a href="zg-orders.html#demo=5000">主管 · 5000 张</a></td></tr>
+<tr><td><b>R4</b></td><td>一次导出的数量上限</td><td>不设上限（5000 张须 60 秒内完成）</td><td>上限 10000 张，超过时提示缩小条件</td><td><a href="zg-orders.html#demo=5000">主管 · 5000 张</a></td></tr>
+<tr><td><b>R5</b></td><td>页面上客户电话的写法</td><td>11 位连写（13812345678），与前台输入的一致</td><td>分成 3-4-4 段（138 1234 5678）</td><td><a href="qt-orders.html">列表</a></td></tr>
+<tr><td><b>R6</b></td><td>补录表格的文件格式</td><td>CSV（UTF-8），三列，第一行表头“单号,客户姓名,客户电话”</td><td>.xlsx，第一个工作表</td><td><a href="ops-backfill.html">补录</a></td></tr>
+<tr><td><b>R7</b></td><td>补录问题清单里的行号怎么数</td><td>按表格里的行号：表头第 1 行，第一条数据第 2 行</td><td>数据行从第 1 行数起</td><td><a href="ops-backfill.html">补录</a></td></tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

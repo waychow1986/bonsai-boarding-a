@@ -1,7 +1,9 @@
 // 寄养单的只读接口：列表、详情、结算明细、出园预览、续寄预览（计划 5.3）。
 
 import * as repo from '../../db/repo.mjs';
-import { parseListQuery, checkPage, sortOrders, paginate, listQueryMessage, LIST_STATUSES } from '../../domain/listing.mjs';
+import {
+  parseListQuery, parseExportQuery, checkPage, sortOrders, paginate, listQueryMessage, LIST_STATUSES,
+} from '../../domain/listing.mjs';
 import { settle, settlementRules } from '../../domain/billing.mjs';
 import { rulesOn } from '../../domain/rule-versions.mjs';
 import { checkOutDateErrors, inPauseMessage } from '../../domain/rules.mjs';
@@ -9,7 +11,7 @@ import { blockingPause } from '../../domain/pauses.mjs';
 import { orderYear } from '../../domain/numbering.mjs';
 import { readQuery } from '../query.mjs';
 import { sendJson, sendError } from '../http.mjs';
-import { orderRowView, orderDetailView, potView, listRulesView } from '../views.mjs';
+import { orderRowView, orderDetailView, potView, listRulesView, exportRowView } from '../views.mjs';
 
 /** 单号不存在时 404；是已停用的单号时错误体另带 currentId（计划 5.2、D-8）。 */
 export async function sendNotFound(pool, res, id) {
@@ -37,6 +39,17 @@ export async function loadOpenOrder(pool, res, id) {
     return null;
   }
   return order;
+}
+
+/**
+ * 按苗圃、单号、电话条件取行（一条 SQL），在 JS 中算状态；计数用按状态筛选之前的行（FR-022、A1），items 为按状态筛选后的行（未排序）。
+ */
+async function queryRows(pool, { status, nursery, id, phone }, today, read = repo.listOrderRows) {
+  const rows = (await read(pool, { nursery, id, phone })).map((r) => orderRowView(r, today));
+  const counts = Object.fromEntries(LIST_STATUSES.map((s) => [s, 0]));
+  for (const r of rows) counts[r.status.code] += 1;
+  counts.all = rows.length;
+  return { counts, items: status === 'all' ? rows : rows.filter((r) => r.status.code === status) };
 }
 
 const PREVIEW_TEXT = {
@@ -87,17 +100,32 @@ export const orderRoutes = [
       const nurseries = await repo.listNurseries(pool);
       const parsed = parseListQuery(url.searchParams, nurseries);
       if (!parsed.ok) return sendError(res, 400, 'invalid_query', parsed.message, { params: parsed.params });
-      const { status, nursery, id, page } = parsed.value;
+      const { page, pageSize, sort } = parsed.value;
       const today = clock.today;
-      const rows = (await repo.listOrderRows(pool, { nursery, id })).map((r) => orderRowView(r, today));
-      const counts = Object.fromEntries(LIST_STATUSES.map((s) => [s, 0]));
-      for (const r of rows) counts[r.status.code] += 1;
-      counts.all = rows.length;
-      const filtered = status === 'all' ? rows : rows.filter((r) => r.status.code === status);
-      const paged = paginate(sortOrders(filtered), page);
+      const { counts, items } = await queryRows(pool, parsed.value, today);
+      const paged = paginate(sortOrders(items, sort), page, pageSize);
       const pageError = checkPage(page, paged.totalPages);
-      if (pageError) return sendError(res, 400, 'invalid_query', listQueryMessage([pageError]), { params: [pageError] });
+      if (pageError) {
+        const param = { ...pageError, totalPages: paged.totalPages };
+        return sendError(res, 400, 'invalid_query', listQueryMessage([pageError]), { params: [param] });
+      }
       return sendJson(res, 200, { today, rules: listRulesView(today), counts, nurseries, ...paged });
+    },
+  },
+  {
+    // 导出（004 计划 5.3）：401 → 403（不查库）→ 400 → 200；按点导出那一刻的条件一次查出全部行，与列表同序，电话已脱敏。
+    method: 'GET', path: '/api/v1/exports/orders', auth: 'api', query: null,
+    async handler({ url, res, pool, clock, account }) {
+      if (account.role !== 'supervisor') return sendError(res, 403, 'forbidden', '只有主管可以导出寄养单。');
+      const nurseries = await repo.listNurseries(pool);
+      const parsed = parseExportQuery(url.searchParams, nurseries);
+      if (!parsed.ok) return sendError(res, 400, 'invalid_query', parsed.message, { params: parsed.params });
+      const today = clock.today;
+      const { items } = await queryRows(pool, parsed.value, today, repo.listExportRows);
+      const rows = sortOrders(items, parsed.value.sort).map(exportRowView);
+      return sendJson(res, 200, {
+        exportedOn: today, fileName: `寄养单_${today}.xlsx`, sheetName: '寄养单', total: rows.length, items: rows,
+      });
     },
   },
   {

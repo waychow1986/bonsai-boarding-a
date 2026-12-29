@@ -1,0 +1,20 @@
+{
+ "TQRBA": {
+  "status": 200,
+  "body": {
+   "deletedOrders": 4
+  }
+ },
+ "TQRBB": {
+  "status": 200,
+  "body": {
+   "deletedOrders": 3
+  }
+ },
+ "TQRBC": {
+  "status": 200,
+  "body": {
+   "deletedOrders": 62
+  }
+ }
+}

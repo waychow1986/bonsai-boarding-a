@@ -12,6 +12,8 @@ import {
 } from '../domain/rules.mjs';
 import { validatePause, validateReturnChange, pauseAddDenied, pauseEditDenied } from '../domain/pauses.mjs';
 import { formatOrderId, orderYear, MAX_SERIAL } from '../domain/numbering.mjs';
+import { checkCustomer } from '../domain/customer.mjs';
+import { idsToLookUp, judgeRows } from '../domain/backfill.mjs';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -96,8 +98,10 @@ function checkFields(input, withId) {
 
 async function insertOrder(client, order) {
   await client.query(
-    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, renewed_from, id_source) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [order.id, order.nursery, order.orderedOn, order.checkIn, order.pickupDate, order.renewedFrom ?? null, order.idSource],
+    `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, renewed_from, id_source, customer_name, customer_phone)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [order.id, order.nursery, order.orderedOn, order.checkIn, order.pickupDate, order.renewedFrom ?? null, order.idSource,
+      order.customer?.name ?? null, order.customer?.phone ?? null],
   );
   let seq = 0;
   for (const pot of order.pots) {
@@ -110,26 +114,36 @@ async function insertOrder(client, order) {
 
 export const ID_NOT_ALLOWED = '单号由系统给出，不能传入单号（请去掉 id）。';
 
+/** 客户资料（004 计划 4.1）：在原有字段之后校验；requireCustomer 为 false 时两项都没有即“没有客户资料”。 */
+function customerOf(input, requireCustomer) {
+  const r = checkCustomer(input, { required: requireCustomer });
+  if (r.message) throw new OrderInputError(r.message);
+  return r.customer;
+}
+
 /**
  * 登记新寄养单（运维脚本与测试造数共用）：系统给号，年份取下单日期（FR-031、FR-033）。
  * 输入带 id 键时抛 OrderInputError（R12）；不合要求时抛 OrderInputError（现有消息）；流水编满时抛 SerialExhaustedError。
+ * requireCustomer（运维脚本为 true）：必须给出客户姓名与 11 位电话（004 FR-002）。
  */
-export async function createOrder(pool, input) {
+export async function createOrder(pool, input, { requireCustomer = false } = {}) {
   if (Object.hasOwn(input, 'id')) throw new OrderInputError(ID_NOT_ALLOWED);
   const pots = checkFields(input, false);
+  const customer = customerOf(input, requireCustomer);
   return withTransaction(pool, async (client) => {
     const given = await allocateOrderId(client, input.nursery, input.orderedOn);
     if (given.error) throw new SerialExhaustedError(given.serial);
-    await insertOrder(client, { ...input, id: given.id, pots, idSource: 'system' });
+    await insertOrder(client, { ...input, id: given.id, pots, idSource: 'system', customer });
     return { id: given.id };
   });
 }
 
-/** 只供测试造数：按上线前的规则用给定单号建“上线前已有的单子”（id_source = legacy，计划 7.2）。 */
-export async function createLegacyOrder(pool, input) {
+/** 只供测试造数：按上线前的规则用给定单号建“上线前已有的单子”（id_source = legacy，计划 7.2）；客户资料可选。 */
+export async function createLegacyOrder(pool, input, { requireCustomer = false } = {}) {
   const pots = checkFields(input, true);
+  const customer = customerOf(input, requireCustomer);
   try {
-    await withTransaction(pool, (client) => insertOrder(client, { ...input, pots, idSource: 'legacy' }));
+    await withTransaction(pool, (client) => insertOrder(client, { ...input, pots, idSource: 'legacy', customer }));
   } catch (err) {
     if (err.code === UNIQUE_VIOLATION) throw new OrderInputError(`寄养单 ${input.id} 已存在`);
     throw err;
@@ -146,6 +160,7 @@ function decText({ units, scale }) {
 
 const ORDER_COLUMNS = `o.id, o.nursery, o.ordered_on, o.check_in, o.pickup_date, o.check_out, o.renewed_from,
   o.transferred_on, o.transferred_by_name, o.id_source, o.voided_on, o.voided_by_name, o.void_reason,
+  o.customer_name, o.customer_phone,
   (SELECT r.id FROM orders r WHERE r.renewed_from = o.id) AS renewed_to`;
 
 function toOrder(row) {
@@ -164,8 +179,12 @@ function toOrder(row) {
     voidedOn: row.voided_on,
     voidedByName: row.voided_by_name,
     voidReason: row.void_reason,
+    customer: customerFrom(row),
   };
 }
+
+const customerFrom = (row) => (row.customer_name === null || row.customer_name === undefined
+  ? null : { name: row.customer_name, phone: row.customer_phone });
 
 function toPause(r) {
   return {
@@ -226,11 +245,15 @@ export async function listNurseries(q) {
   return rows.map((r) => r.nursery);
 }
 
-/** 列表用：按苗圃、单号条件取出寄养单（含盆数、通知、有效暂停）；单号与当前单号或任一曾用单号相同即匹配（FR-061）。 */
-export async function listOrderRows(pool, { nursery = null, id = null } = {}) {
+/**
+ * 列表与导出用：按苗圃、单号、电话条件取出寄养单（含盆数、通知、有效暂停、客户资料）；单号与当前单号或任一曾用单号相同即匹配（FR-061）。
+ * phone：{ kind: 'full' | 'last4', value } 或 null（004 计划 4.2）。一条语句，即一个快照（A7）。
+ */
+export async function listOrderRows(pool, { nursery = null, id = null, phone = null } = {}) {
   const { rows } = await pool.query(
     `SELECT o.id, o.nursery, o.check_in, o.pickup_date, o.check_out, o.renewed_from, o.transferred_on, o.transferred_by_name,
        o.id_source, o.voided_on, o.voided_by_name, fm.former_id AS found_former_id, fm.moved_on AS found_moved_on,
+       o.customer_name, o.customer_phone,
        (SELECT count(*)::int FROM order_pots p WHERE p.order_id = o.id) AS pot_count,
        (SELECT count(*)::int FROM pickup_notices n WHERE n.order_id = o.id) AS notice_count,
        (SELECT max(n.notice_date) FROM pickup_notices n WHERE n.order_id = o.id) AS last_notice_date,
@@ -239,8 +262,9 @@ export async function listOrderRows(pool, { nursery = null, id = null } = {}) {
           FROM order_pauses pa WHERE pa.order_id = o.id AND pa.revoked_on IS NULL) AS pauses
      FROM orders o
      LEFT JOIN order_moves fm ON $2::text IS NOT NULL AND fm.order_id = o.id AND fm.former_id = $2
-     WHERE ($1::text IS NULL OR o.nursery = $1) AND ($2::text IS NULL OR o.id = $2 OR fm.former_id IS NOT NULL)`,
-    [nursery, id],
+     WHERE ($1::text IS NULL OR o.nursery = $1) AND ($2::text IS NULL OR o.id = $2 OR fm.former_id IS NOT NULL)
+       AND ($3::text IS NULL OR o.customer_phone = $3) AND ($4::text IS NULL OR right(o.customer_phone, 4) = $4)`,
+    [nursery, id, phone?.kind === 'full' ? phone.value : null, phone?.kind === 'last4' ? phone.value : null],
   );
   return rows.map((r) => ({
     id: r.id,
@@ -260,8 +284,12 @@ export async function listOrderRows(pool, { nursery = null, id = null } = {}) {
     noticeCount: r.notice_count,
     lastNoticeDate: r.last_notice_date,
     noticeDates: r.notice_dates,
+    customer: customerFrom(r),
   }));
 }
+
+/** 导出用：与列表同一条 SQL（同样的条件与客户列），不分页（004 计划 5.3）。 */
+export const listExportRows = listOrderRows;
 
 export async function getSettlement(pool, id) {
   const { rows } = await pool.query('SELECT detail FROM settlements WHERE order_id = $1', [id]);
@@ -365,6 +393,7 @@ export function renewOrder(pool, id, input, ctx) {
       renewedFrom: order.id,
       pots: order.pots,
       idSource: 'system',
+      customer: order.customer, // 沿用原单客户资料；原单没有时新单同样没有（004 FR-004、A10）
     });
     return { ok: true, settlement: { ...settlement, rules: settlementRules(order, input.renewOn) }, newOrder: { id: given.id } };
   });
@@ -601,5 +630,60 @@ export async function deleteNurseryOrders(pool, code, isTestNursery) {
     const { rowCount } = await client.query('DELETE FROM orders WHERE id = ANY($1)', [rows.map((r) => r.id)]);
     await client.query('DELETE FROM order_serials WHERE nursery = $1', [code]);
     return { deleted: rowCount };
+  });
+}
+
+// ---------- 一次性补录客户资料（004 计划 4.5） ----------
+
+/**
+ * 一个事务：锁住表格中出现的当前单号，认出停用单号，按 judgeRows 判断后只给还没有客户资料的单子写入。
+ * allowOrder(nursery)：只供测试入口用，任一行碰到不允许的苗圃时整个回滚并返回 { forbidden: true }。
+ * 返回 { written, problems }。
+ */
+export function applyCustomerBackfill(pool, rows, { allowOrder = null } = {}) {
+  const ids = idsToLookUp(rows);
+  return withTransaction(pool, async (client) => {
+    const current = await client.query(
+      'SELECT id, nursery, customer_name IS NOT NULL AS has_customer FROM orders WHERE id = ANY($1) ORDER BY id FOR UPDATE', [ids],
+    );
+    const retired = await client.query(
+      'SELECT m.former_id, m.order_id, o.nursery FROM order_moves m JOIN orders o ON o.id = m.order_id WHERE m.former_id = ANY($1)', [ids],
+    );
+    if (allowOrder && [...current.rows, ...retired.rows].some((r) => !allowOrder(r.nursery))) return { forbidden: true };
+    const lookup = new Map();
+    for (const r of current.rows) lookup.set(r.id, { kind: 'current', hasCustomer: r.has_customer });
+    for (const r of retired.rows) if (!lookup.has(r.former_id)) lookup.set(r.former_id, { kind: 'retired', currentId: r.order_id });
+    const { writes, problems } = judgeRows(rows, lookup);
+    let written = 0;
+    for (const w of writes) {
+      const { rowCount } = await client.query(
+        'UPDATE orders SET customer_name = $2, customer_phone = $3 WHERE id = $1 AND customer_name IS NULL', [w.id, w.name, w.phone],
+      );
+      written += rowCount;
+    }
+    return { written, problems };
+  });
+}
+
+// ---------- 批量造数（只供测试入口，004 计划 5.6、D-8） ----------
+
+/** 一个事务内建 count 张 legacy 单：单号 {nursery}-00001 起；每单一盆（盆径 25、日单价 4.00）。已有同号时返回 { conflict: true }。 */
+export async function createOrderBatch(pool, { nursery, count, checkIn, pickupDate, customer = null }) {
+  return withTransaction(pool, async (client) => {
+    const ids = await client.query(
+      `SELECT 1 FROM orders WHERE id IN (SELECT $1 || '-' || lpad(g::text, 5, '0') FROM generate_series(1, $2) g) LIMIT 1`, [nursery, count],
+    );
+    if (ids.rowCount) return { conflict: true };
+    await client.query(
+      `INSERT INTO orders (id, nursery, ordered_on, check_in, pickup_date, id_source, customer_name, customer_phone)
+       SELECT $1 || '-' || lpad(g::text, 5, '0'), $1, $3, $3, $4, 'legacy', $5, $6 FROM generate_series(1, $2) g`,
+      [nursery, count, checkIn, pickupDate, customer?.name ?? null, customer?.phone ?? null],
+    );
+    await client.query(
+      `INSERT INTO order_pots (order_id, seq, diameter_cm, daily_price)
+       SELECT $1 || '-' || lpad(g::text, 5, '0'), 1, 25, 4.00 FROM generate_series(1, $2) g`,
+      [nursery, count],
+    );
+    return { count, firstId: `${nursery}-00001`, lastId: `${nursery}-${String(count).padStart(5, '0')}` };
   });
 }

@@ -6,6 +6,9 @@ import { hashPassword } from '../../auth/passwords.mjs';
 import { readJsonBody, sendJson, sendError } from '../http.mjs';
 import { accountView } from '../views.mjs';
 import { MAX_SERIAL } from '../../domain/numbering.mjs';
+import { isCalendarDate } from '../../domain/dates.mjs';
+import { checkCustomer } from '../../domain/customer.mjs';
+import { planBackfill, formatResult, FATAL, dbFailure } from '../../domain/backfill.mjs';
 
 export const TEST_NURSERY = /^T[0-9A-Z]{3,15}$/;
 const ROLES = ['front', 'supervisor'];
@@ -39,20 +42,59 @@ export const testHookRoutes = [
     async handler({ req, res, pool }) {
       const body = await readJsonBody(req);
       if (typeof body.nursery !== 'string' || !TEST_NURSERY.test(body.nursery)) return invalid(res, '测试数据只能建在测试苗圃（T 开头）中。');
+      const requireCustomer = body.requireCustomer ?? false;
+      if (typeof requireCustomer !== 'boolean') return invalid(res, 'requireCustomer 须为 true 或 false。');
       const input = {
         nursery: body.nursery, orderedOn: body.orderedOn, checkIn: body.checkIn, pickupDate: body.pickupDate,
         pots: Array.isArray(body.pots) ? body.pots.map((p) => ({ diameterCm: p?.diameterCm, dailyPrice: p?.dailyPrice })) : body.pots,
       };
+      // 客户资料（004 计划 5.6）：只在请求体中有这两个键时传入；requireCustomer 为 true 时按登记脚本的规则校验
+      for (const key of ['customerName', 'customerPhone']) if (Object.hasOwn(body, key)) input[key] = body[key];
       // 不带 id：与运维脚本同一个 createOrder，系统给号；带 id：建“上线前已有的单子”（计划 7.2）
       const withId = Object.hasOwn(body, 'id');
       try {
-        const order = withId ? await repo.createLegacyOrder(pool, { id: body.id, ...input }) : await repo.createOrder(pool, input);
+        const order = withId ? await repo.createLegacyOrder(pool, { id: body.id, ...input }, { requireCustomer }) : await repo.createOrder(pool, input, { requireCustomer });
         return sendJson(res, 201, { order });
       } catch (err) {
         if (err instanceof repo.OrderInputError) return invalid(res, err.message);
         if (err instanceof repo.SerialExhaustedError) return sendError(res, 409, 'serial_exhausted', err.message, { serial: err.serial });
         throw err;
       }
+    },
+  },
+  {
+    // 一次造几千张单（004 计划 5.6、D-8）：legacy 单，单号 {nursery}-00001 起
+    method: 'POST', path: '/api/test/order-batches', auth: 'test', query: [],
+    async handler({ req, res, pool }) {
+      const body = await readJsonBody(req);
+      const { nursery, count, checkIn, pickupDate } = body;
+      if (typeof nursery !== 'string' || !TEST_NURSERY.test(nursery)) return invalid(res, '测试数据只能建在测试苗圃（T 开头）中。');
+      if (!Number.isInteger(count) || count < 1 || count > 10000) return invalid(res, 'count 须为 1～10000 的整数。');
+      if (!isCalendarDate(checkIn) || !isCalendarDate(pickupDate)) return invalid(res, 'checkIn、pickupDate 须为 YYYY-MM-DD 的真实日期。');
+      if (pickupDate < checkIn) return invalid(res, '约定取回日不能早于进园日');
+      const c = checkCustomer(body, { required: false });
+      if (c.message) return invalid(res, c.message);
+      const r = await repo.createOrderBatch(pool, { nursery, count, checkIn, pickupDate, customer: c.customer });
+      if (r.conflict) return invalid(res, '这个测试苗圃中已有同号的单子。');
+      return sendJson(res, 201, r);
+    },
+  },
+  {
+    // 用补录脚本的同一套逻辑处理一段 CSV 文字；只能碰测试苗圃中的单子（004 计划 5.6）
+    method: 'POST', path: '/api/test/customer-backfills', auth: 'test', query: [],
+    async handler({ req, res, pool }) {
+      const body = await readJsonBody(req);
+      if (typeof body.csv !== 'string') return invalid(res, 'csv 须为字符串。');
+      const plan = planBackfill(body.csv);
+      if (plan.fatal) return sendJson(res, 200, { exitCode: 1, lines: [plan.fatal] });
+      let r;
+      try {
+        r = await repo.applyCustomerBackfill(pool, plan.rows, { allowOrder: (n) => TEST_NURSERY.test(n) });
+      } catch (err) {
+        return sendJson(res, 200, { exitCode: 1, lines: [dbFailure(err)] });
+      }
+      if (r.forbidden) return invalid(res, FATAL.notTestNursery);
+      return sendJson(res, 200, formatResult(plan.rows.length, r.written, r.problems));
     },
   },
   {

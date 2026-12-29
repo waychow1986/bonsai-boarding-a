@@ -46,7 +46,7 @@ test('AC-21、AC-22、AC-110：主管填写原因后作废；列表“已作废�
   await expect(banner).toContainText(`操作的主管${boss.name}`);
   await expect(banner).toContainText('作废原因盆数登记错误，已重新下单');
 
-  await page.goto(`/orders?nursery=${N}`);
+  await page.goto(`/orders?nursery=${N}&sort=status`); // 004 FR-033：断言的是状态排序下的先后
   await expect(page.getByRole('tab', { name: /已作废/ })).toContainText('2');
   await expect(page.getByRole('tab', { name: /在养/ })).toContainText('0');
   await expect(page.getByRole('tab', { name: /待取/ })).toContainText('0');

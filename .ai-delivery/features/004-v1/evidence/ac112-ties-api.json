@@ -1,0 +1,48 @@
+{
+  "checkin_desc": {
+    "NA_2026_12_10_runs": [
+      [
+        "JY26TQAVXQ20007",
+        "JY26TQAVXQ20008"
+      ],
+      [
+        "JY26TQAVXQ20007",
+        "JY26TQAVXQ20008"
+      ],
+      [
+        "JY26TQAVXQ20007",
+        "JY26TQAVXQ20008"
+      ]
+    ],
+    "NP_first5": [
+      "2026-12-05 JY26TQPAIN60002",
+      "2026-12-01 TQPAIN6-00001",
+      "2026-12-01 TQPAIN6-00002",
+      "2026-12-01 TQPAIN6-00003",
+      "2026-12-01 TQPAIN6-00004"
+    ]
+  },
+  "checkin_asc": {
+    "NA_2026_12_10_runs": [
+      [
+        "JY26TQAVXQ20007",
+        "JY26TQAVXQ20008"
+      ],
+      [
+        "JY26TQAVXQ20007",
+        "JY26TQAVXQ20008"
+      ],
+      [
+        "JY26TQAVXQ20007",
+        "JY26TQAVXQ20008"
+      ]
+    ],
+    "NP_first5": [
+      "2026-11-01 JY26TQPAIN60001",
+      "2026-12-01 TQPAIN6-00001",
+      "2026-12-01 TQPAIN6-00002",
+      "2026-12-01 TQPAIN6-00003",
+      "2026-12-01 TQPAIN6-00004"
+    ]
+  }
+}
