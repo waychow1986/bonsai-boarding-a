@@ -1,4 +1,99 @@
-# 测试报告：寄养单查询、分页和导出（004-v1）· 第 1 轮独立核验
+# 测试报告：寄养单查询、分页和导出（004-v1）
+
+## 第 2 轮复验（recheck round 2，basis = affected）
+
+- 测试环境：`https://cand-b7922fa2b9d1.eastus2.cloudapp.azure.com`（服务 web，候选 `b538b3e1ec16`），业务“今天”= 2026-12-29（真实时钟）。身份：前台 `test-verify-qiantai`。Playwright + Chromium，1440×900 与 390×844，脚本放在仓库外，用完已丢弃。操作步骤见 `evidence/r2-steps.md`。
+- 起因：AI 评审意见——列表条件不合要求时，查询条件一行的“苗圃”框只剩“全部苗圃”，改正电话再查后苗圃条件被悄悄去掉（违背规格 FR-023“保留所输内容”、组织约定“不合要求的条件不当作没有传”）。实现报告“修复说明”：只改了列表页 `orders.mjs` 查询条件一行的重画（用最近一次取到的苗圃清单，并始终保留、选中地址上的苗圃），新增自定事项一条。
+- **范围与理由**：修复只影响列表页查询条件一行在“条件不合要求 / 接口出错”时怎么画，以及之后从这一行再提交时带上哪些条件。据此重验：
+  - AC7（电话不合要求 → 改正再查，评审意见的原路径）、AC17（地址条件不合要求时的提示与查询条件一行）、LF-002（查询条件一行）、LF-004（错误提示块）——直接受影响；
+  - AC9、AC-111、AC-115（条件在翻页、改条件、从详情返回时的保持）——同一行的重画逻辑，拿不准，一并重验；
+  - AC5、AC6、AC19、AC-113（经查询条件一行提交电话，与苗圃、状态、单号叠加）——同一提交路径，一并重验。
+  - 不重验：导出（AC12～AC16、AC18、AC-101～AC-104、AC-118、LF-007、LF-008、LF-011、LF-012）、登记与补录（AC1、AC2、AC4、AC-105～AC-110、AC-116、LF-010）、详情（AC3、LF-006、LF-009）、排序本身（AC10、AC11、AC-112）、分页条数（AC8）、AC-114、LF-001、LF-003、LF-005、AC-117：修复没有碰这些页面、接口与数据；结论沿用第 1 轮。
+- 造数：苗圃 TQRBA、TQRBB、TQRBC（见 `evidence/r2-steps.md`），测完已清理（`evidence/r2-cleanup.json`）。
+
+### 第 2 轮进度
+
+- 已验：AC5、AC6、AC7、AC9、AC17、AC19、AC-111、AC-113、AC-115、LF-002、LF-004（11 条），结论见下。
+- 剩余：无。
+- 下一步：无（已提交结果信封）。
+
+### 第 2 轮结果
+
+#### AC7 电话不合要求时提示、不显示列表；改正后再查其他条件不丢（评审意见原路径）
+- 预期：前台在 `/orders` 选苗圃 TQRBA，输入“123”查找 → 地址 `?nursery=TQRBA&phone=123`，提示“列表条件不合要求”与“客户电话须为 11 位手机号或手机号后四位数字（条件：客户电话）”，不显示状态标签与表格，电话框保留“123”并标红，**苗圃框仍为 TQRBA**；改为“5678”再查 → 地址 `?nursery=TQRBA&phone=5678`，只列 TQRBA 中后四位 5678 的 JY26TQRBA0001（张三）、JY26TQRBA0003（王五），不出现 TQRBB 的 0001、0003。
+- 实际：完全一致。不合要求时苗圃框 `value=TQRBA`，清单中仍有 TQRBA、TQRBB、TQRBC 三项；电话框 `aria-invalid="true"`、旁边红字原因；改正后 2 行、计数“全部 2 在养 1 待取 1”，查找条件标签“苗圃：TQRBA、电话后四位：5678”。直接打开 `?nursery=TQRBA&status=boarding&sort=checkin_asc&pageSize=50&phone=123` 再改正为 5678：地址保留状态、苗圃、排序、每页条数，只列 JY26TQRBA0001，“在养”标签选中、排序“进园日：从旧到新”、每页 50。在页内切换到不合要求的状态后再改苗圃，苗圃框也照选中。手机宽 390 下同样（页面无横向滚动）。
+- 结论：**达标**
+- 证据：`evidence/r2-t1-invalid-123-nursery-A.png`、`evidence/r2-t1-fixed-5678-nursery-A.png`、`evidence/r2-t2-invalid-multi.png`、`evidence/r2-t2-fixed-multi.png`、`evidence/r2-t5b-inpage-invalid-full-list.png`、`evidence/r2-m390-invalid-nursery-A.png`、`evidence/r2-m390-fixed-5678.png`、`evidence/r2-condition-keep-ui.json`（`t1_*`、`t2_*`、`t5b_*`）、`evidence/r2-regression-ui.json`（`m390_*`）
+
+#### AC17 地址上的每页条数、排序（及页码等）不合要求时提示并指明条件
+- 预期：不显示状态标签与表格，提示“列表条件不合要求”并逐条“{原因}（条件：{条件名}）”；地址上带的苗圃在苗圃框中保持选中。
+- 实际：`nursery=TQRBA&pageSize=30`、`nursery=TQRBB&sort=`、`nursery=TQRBA&page=9`（“页码超出总页数（共 1 页）”）、`pageSize=20&pageSize=50`（“每页条数重复出现”）、`nursery=TQRBA&foo=1`、四项同时不对（电话、每页条数、排序、页码逐条列出）都如预期，苗圃框都选中地址上的苗圃；地址上的苗圃不存在（`TQZZZ9`）时另列“没有这个苗圃（条件：苗圃）”，框中保留并选中这个代码。电话改正但每页条数仍为 30 时，地址保留 `pageSize=30`，继续提示“每页条数只能是 20、50、100”，没有当作没传。
+- 结论：**达标**
+- 证据：`evidence/r2-t3-pageSize30.png`、`evidence/r2-t3-combo.png`、`evidence/r2-t3-sortEmpty.png`、`evidence/r2-t3-page9.png`、`evidence/r2-t3-dupPageSize.png`、`evidence/r2-t3-unknown.png`、`evidence/r2-t3b-fix-phone-pageSize30-still.png`、`evidence/r2-t4-unknown-nursery.png`、`evidence/r2-m390-combo.png`、`evidence/r2-condition-keep-ui.json`（`t3_*`、`t3b_*`、`t4`）
+
+#### LF-002 查询条件一行；电话不合要求时标红并写原因
+- 实际：依次为苗圃下拉框、寄养单号输入框、客户电话输入框、“查找”、“清除条件”；`phone=123` 时电话框红框、下方红字原因；带苗圃条件时苗圃框显示所选苗圃。390 宽下电话框与“查找”换行，均可见可点。
+- 结论：**达标**
+- 证据：`evidence/r2-t1-invalid-123-nursery-A.png`、`evidence/r2-m390-invalid-nursery-A.png`
+
+#### LF-004 条件不合要求时的错误提示块
+- 实际：表格位置为红色提示块，标题“列表条件不合要求”，逐条“{原因}（条件：{条件名}）”，不显示状态标签与表格（与第 1 轮相同；状态口径说明行不显示，仍列在“未申报的自定事项”第 1 条）。
+- 结论：**达标**
+- 证据：`evidence/r2-t3-combo.png`、`evidence/r2-t3-pageSize30.png`
+
+#### AC5 输入完整手机号查到这位客户的全部单子
+- 预期：13800005678 → 张三在两个苗圃的 JY26TQRBA0001、JY26TQRBB0001，没有别的电话。
+- 实际：恰好这 2 张，“全部 2”。
+- 结论：**达标**
+- 证据：`evidence/r2-ac5-13800005678.png`、`evidence/r2-regression-ui.json`（`ac5`）
+
+#### AC6 只输后四位
+- 预期：5678 → 孙八 13711115678、张三 2 张、王五 13600005678，共 4 张；不出现 1234、9999、2222、3333。
+- 实际：恰好这 4 张，姓名、电话可区分，后四位黄色标记。
+- 结论：**达标**
+- 证据：`evidence/r2-ac6-5678.png`、`evidence/r2-regression-ui.json`（`ac6`）
+
+#### AC19 现有条件照常，与电话叠加同时满足
+- 预期：TQRBA + 5678 → 0001、0003（计数 全部 2、在养 1、待取 1）；再点“待取” → 只有 0003，计数不变；单号 JY26TQRBA0001 + 5678 → 1 张，+ 1234 → 0 张。
+- 实际：一致。
+- 结论：**达标**（“与改动前相同”同第 1 轮，按现状规则口径推算核对）
+- 证据：`evidence/r2-ac19-A-5678-awaiting.png`、`evidence/r2-ac19-id-1234-zero.png`、`evidence/r2-regression-ui.json`（`ac19_*`）
+
+#### AC-113 计数按电话条件统计、切换标签时不变
+- 实际：phone=5678 时“全部 4、在养 3、待取 1”；TQRBA+5678 切到“待取”后计数仍为“全部 2、在养 1、待取 1”，列表 1 行。
+- 结论：**达标**
+- 证据：`evidence/r2-ac6-5678.png`、`evidence/r2-ac19-A-5678-awaiting.png`、`evidence/r2-regression-ui.json`（`ac6`、`ac19_A5678_pickup`）
+
+#### AC9 翻页不丢条件
+- 做法：`/orders` → 选苗圃 TQRBC → 电话 2222 点“查找” → 点“在养” → 排序选“进园日：从旧到新” → 每页选 50 → 点第 2 页 → 点第 1 页。
+- 预期：三次画面控件都是 `TQRBC / 2222 / 在养 / 从旧到新 / 50`；第 1 页 50 行、第 2 页 10 行，全是 TQRBC、13600002222、在养（代管的 JY26TQRBC0001 与 3333 那张都不出现）。
+- 实际：一致，地址 `?nursery=TQRBC&phone=2222&status=boarding&sort=checkin_asc&pageSize=50(&page=2)`。
+- 结论：**达标**
+- 证据：`evidence/r2-ac9-page1-before.png`、`evidence/r2-ac9-page2.png`、`evidence/r2-ac9-page1-after.png`、`evidence/r2-regression-ui.json`（`ac9_*`）
+
+#### AC-111 改任一条件回到第 1 页；刷新保持；退出再登录为缺省
+- 实际：在 `?nursery=TQRBC&phone=2222&page=3`（第 41–60 条）分别改状态、苗圃、寄养单号、客户电话、每页条数、排序，六次地址都没有 `page`，其余条件保留；第 3 页刷新后仍为第 41–60 条；点“退出”再登录后 `/orders` 为全部苗圃、进园日从新到旧、每页 20。
+- 结论：**达标**
+- 证据：`evidence/r2-ac111-after-reload.png`、`evidence/r2-regression-ui.json`（`ac111`、`ac111_reload`、`ac111_relogin`）
+
+#### AC-115 从详情页“寄养单”返回保留条件
+- 实际：在 AC9 的第 2 页点第一行进入 `/orders/TQRBC-00051`，点面包屑“寄养单”，回到完全相同的地址，控件与“第 51–60 条”相同。
+- 结论：**达标**
+- 证据：`evidence/r2-ac115-back.png`、`evidence/r2-regression-ui.json`（`ac115_*`）
+
+### 第 2 轮观察（不影响判定）
+- 直接打开不合要求的地址（之前没有取到过苗圃清单）时，苗圃框中只有“全部苗圃”与地址上的苗圃两项，要换别的苗圃须先改正条件；已在自定事项中申报（“用最近一次取到的苗圃清单”）（`evidence/r2-t2-invalid-multi.png`）。
+- 列表接口出错（测试一侧让 `/api/v1/orders` 返回 500）时，苗圃框保留并选中 TQRBB、清单完整，提示块显示接口返回的消息与“查看全部寄养单”；之后条件不变再点“查找”不会重新请求（0 次请求），需改条件或刷新页面才重试。规格没写出错后的重试方式，只记录（`evidence/r2-t5-api-500-nursery-B.png`、`evidence/r2-condition-keep-ui.json` 的 `t5_*`、`evidence/r2-regression-ui.json` 的 `sameUrlSubmitRequests`）。
+
+### 第 2 轮汇总
+- 本轮重验 11 条全部**达标**：AC5、AC6、AC7、AC9、AC17、AC19、AC-111、AC-113、AC-115、LF-002、LF-004。评审意见指出的问题在测试环境上已不再出现。
+- 其余条目沿用第 1 轮结论（下文）：达标 34 条；无法验证（测试缺口）4 条：AC1、AC4、AC12、LF-012。
+- 未申报的自定事项：沿用下文第 1 轮两条（第 1 条本轮再次看到，证据 `evidence/r2-t3-combo.png`）；本轮修复的行为已列在输入 `implementation` 的自定事项中，没有新增。
+- 冒烟：沿用第 1 轮的挑选与确认（下文）。
+
+---
+
+## 第 1 轮独立核验（记录）
 
 - 测试环境：`https://cand-b7922fa2b9d1.eastus2.cloudapp.azure.com`（服务 web，候选 `1ea54560e3e5`），业务“今天”= 2026-12-29（服务端真实时钟，核验没有改业务时钟）。
 - 身份：前台 `test-verify-qiantai`、主管 `test-verify-zhuguan`（机密 `VERIFY_FRONT_PASSWORD`、`VERIFY_SUPERVISOR_PASSWORD` 已注入）。
