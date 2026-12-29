@@ -1,0 +1,40 @@
+status.json:
+{"status":"ok","readAt":"2026-12-29T05:51:21.646825055Z","reason":null,"logsReadAt":"2026-12-29T05:51:21.646825055Z","lines":7175,"droppedOldest":0,"pending":false,"refreshSeconds":30,"gaps":[]}
+void POST log lines (all):
+{"time":"2026-12-29T05:33:51.800901483Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:51.800Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":9}"}
+{"time":"2026-12-29T05:33:55.821543774Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:55.821Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":7}"}
+{"time":"2026-12-29T05:33:56.405394879Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:56.405Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":422,\"ms\":13}"}
+{"time":"2026-12-29T05:33:56.523627229Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:56.523Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":422,\"ms\":5}"}
+{"time":"2026-12-29T05:33:56.641270257Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:56.641Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-29T05:33:56.815476478Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:56.815Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":15}"}
+{"time":"2026-12-29T05:33:57.808989369Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:57.808Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":403,\"ms\":5}"}
+{"time":"2026-12-29T05:33:58.436693095Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:58.436Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":409,\"ms\":6}"}
+{"time":"2026-12-29T05:33:58.740844134Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:58.740Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":409,\"ms\":6}"}
+{"time":"2026-12-29T05:33:58.894699626Z","service":"web","text":"{\"time\":\"2026-12-29T05:33:58.894Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-29T05:41:52.628589807Z","service":"web","text":"{\"time\":\"2026-12-29T05:41:52.628Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-29T05:42:49.755002439Z","service":"web","text":"{\"time\":\"2026-12-29T05:42:49.754Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":6}"}
+{"time":"2026-12-29T05:44:38.093134960Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:38.093Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-29T05:44:41.609723996Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:41.609Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":403,\"ms\":6}"}
+{"time":"2026-12-29T05:44:43.886383540Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:43.886Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":422,\"ms\":9}"}
+{"time":"2026-12-29T05:44:45.781908672Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:45.781Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":422,\"ms\":6}"}
+{"time":"2026-12-29T05:44:47.647439052Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:47.647Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":422,\"ms\":7}"}
+{"time":"2026-12-29T05:44:47.698449041Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:47.698Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":6}"}
+{"time":"2026-12-29T05:44:50.799244411Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:50.799Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":6}"}
+{"time":"2026-12-29T05:44:53.004709840Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:53.004Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-29T05:44:53.018609901Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:53.018Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-29T05:44:55.898337485Z","service":"web","text":"{\"time\":\"2026-12-29T05:44:55.898Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":409,\"ms\":5}"}
+{"time":"2026-12-29T05:45:10.797066748Z","service":"web","text":"{\"time\":\"2026-12-29T05:45:10.796Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":409,\"ms\":5}"}
+{"time":"2026-12-29T05:45:13.038955403Z","service":"web","text":"{\"time\":\"2026-12-29T05:45:13.038Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":409,\"ms\":5}"}
+{"time":"2026-12-29T05:47:13.150228707Z","service":"web","text":"{\"time\":\"2026-12-29T05:47:13.150Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-29T05:49:19.335223578Z","service":"web","text":"{\"time\":\"2026-12-29T05:49:19.335Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/orders/:id/void\",\"status\":200,\"ms\":4}"}
+
+search counts for reason texts used in this session:
+核验：重复下单 => 0
+核验：待处置单下错 => 0
+展展展 => 0
+盆数登记错误 => 0
+核验：早期作废 => 0
+核验：下错单 => 0
+核验：代管单下错 => 0
+前台试作废 => 0
+核验：待取单下错 => 0

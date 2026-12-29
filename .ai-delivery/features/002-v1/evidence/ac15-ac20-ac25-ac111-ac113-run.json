@@ -1,0 +1,267 @@
+{
+  "nurs": {
+    "A": "TLN40D04",
+    "B": "TQ3VHIVD",
+    "C": "TVVIG2IS",
+    "D": "TRSCGZNC",
+    "E": "TOQF3ANN",
+    "F": "TXQ6NV9E",
+    "G": "TYBCAZ2I"
+  },
+  "ac15": {
+    "a1": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY27TLN40D040001"
+        }
+      }
+    },
+    "a2": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY27TLN40D040002"
+        }
+      }
+    },
+    "b1": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY27TQ3VHIVD0001"
+        }
+      }
+    },
+    "a2028": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY28TLN40D040001"
+        }
+      }
+    }
+  },
+  "ac16": {
+    "status": 201,
+    "body": {
+      "order": {
+        "id": "JY27TLN40D040003"
+      }
+    }
+  },
+  "ac25": {
+    "c1": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY27TVVIG2IS0001"
+        }
+      }
+    },
+    "c2": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY27TVVIG2IS0002"
+        }
+      }
+    },
+    "c3": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY27TVVIG2IS0003"
+        }
+      }
+    },
+    "c2status": {
+      "code": "voided",
+      "label": "已作废",
+      "voidedOn": "2027-02-03",
+      "voidedByName": "核验主管"
+    }
+  },
+  "ac17": {
+    "d1": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY26TRSCGZNC0001"
+        }
+      }
+    },
+    "serial": {
+      "status": 200,
+      "body": {
+        "nursery": "TRSCGZNC",
+        "year": 2027,
+        "last": 5
+      }
+    },
+    "inputs": [
+      {
+        "id": "renew-on",
+        "type": "date",
+        "ro": false,
+        "dis": false,
+        "val": "2027-01-05"
+      },
+      {
+        "id": "new-pickup",
+        "type": "date",
+        "ro": false,
+        "dis": false,
+        "val": ""
+      },
+      {
+        "id": "",
+        "type": "text",
+        "ro": true,
+        "dis": false,
+        "val": "TRSCGZNC"
+      },
+      {
+        "id": "new-ordered-on",
+        "type": "text",
+        "ro": true,
+        "dis": false,
+        "val": "2027-01-05（取续寄当天）"
+      },
+      {
+        "id": "",
+        "type": "text",
+        "ro": true,
+        "dis": false,
+        "val": "1 盆：25 厘米 / 3.15 元"
+      }
+    ],
+    "pageHasDigits": null,
+    "textBefore": [
+      "JY26TRSCGZNC0001",
+      "JY26TRSCGZNC0001",
+      "JY26TRSCGZNC0001"
+    ],
+    "newUrl": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TRSCGZNC0006",
+    "withId": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "填写的内容不合要求。",
+          "fields": [
+            {
+              "name": "newOrderId",
+              "code": "not_allowed",
+              "message": "新寄养单号由系统给出，不能填写。"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ac20": {
+    "leg": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "20268688"
+        }
+      }
+    },
+    "leg2": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "TO-73050"
+        }
+      }
+    },
+    "search": [
+      [
+        "20268688",
+        "legacy"
+      ]
+    ],
+    "note": 201,
+    "pause": {
+      "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/20268688",
+      "err": null
+    },
+    "preview": 200
+  },
+  "ac113": {
+    "newUrl": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TOQF3ANN0001",
+    "orig": {
+      "id": "TO-73050",
+      "renewedTo": "JY27TOQF3ANN0001",
+      "idSource": "legacy",
+      "status": "closed"
+    }
+  },
+  "ac111": {
+    "f1": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY26TXQ6NV9E0001"
+        }
+      }
+    },
+    "serial": {
+      "status": 200,
+      "body": {
+        "nursery": "TXQ6NV9E",
+        "year": 2027,
+        "last": 9999
+      }
+    },
+    "create2027": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "serial_exhausted",
+          "message": "苗圃 TXQ6NV9E 2027 年的流水已编到 JY27TXQ6NV9E9999，不能再给号。请联系运维处理。",
+          "serial": {
+            "nursery": "TXQ6NV9E",
+            "year": 2027,
+            "lastId": "JY27TXQ6NV9E9999"
+          }
+        }
+      }
+    },
+    "renewUrl": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY26TXQ6NV9E0001/renew",
+    "f1After": {
+      "status": "boarding",
+      "checkOut": null,
+      "renewedTo": null
+    },
+    "moveUrl": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TYBCAZ2I0001/move",
+    "gAfter": {
+      "id": "JY27TYBCAZ2I0001",
+      "nursery": "TYBCAZ2I"
+    },
+    "moveApi": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "serial_exhausted",
+          "message": "苗圃 TXQ6NV9E 2027 年的流水已编到 JY27TXQ6NV9E9999，不能再给新单号，转苗圃没有办理。请联系运维处理。",
+          "serial": {
+            "nursery": "TXQ6NV9E",
+            "year": 2027,
+            "lastId": "JY27TXQ6NV9E9999"
+          }
+        }
+      }
+    },
+    "create2028": {
+      "status": 201,
+      "body": {
+        "order": {
+          "id": "JY28TXQ6NV9E0001"
+        }
+      }
+    }
+  }
+}

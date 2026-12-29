@@ -1,0 +1,389 @@
+{
+  "n": {
+    "Ls": "TSY1CGIU",
+    "Q": "TKPQBM9I",
+    "H": "THNPBEW9"
+  },
+  "o": "JY27TSY1CGIU0005",
+  "pause": 201,
+  "notice": 201,
+  "ac108": {
+    "options": [
+      "|请选择",
+      "TAB3S983|TAB3S983",
+      "TBPZ4B4X|TBPZ4B4X",
+      "TCM97ZQ2|TCM97ZQ2",
+      "TDNUNDNY|TDNUNDNY",
+      "TELKHVOK|TELKHVOK",
+      "TFNEM33L|TFNEM33L",
+      "TGA6BOTB|TGA6BOTB",
+      "THNPBEW9|THNPBEW9",
+      "THWJ089J|THWJ089J",
+      "TKPQBM9I|TKPQBM9I",
+      "TLN40D04|TLN40D04",
+      "TOQF3ANN|TOQF3ANN",
+      "TQ3VHIVD|TQ3VHIVD",
+      "TRSCGZNC|TRSCGZNC",
+      "TVVIG2IS|TVVIG2IS",
+      "TW936QRF|TW936QRF",
+      "TXQ6NV9E|TXQ6NV9E",
+      "TYBCAZ2I|TYBCAZ2I"
+    ],
+    "inputs": [],
+    "bodyIds": [
+      "JY27TSY1CGIU0005",
+      "JY27TSY1CGIU0005",
+      "JY27TSY1CGIU0005",
+      "JY27○○○○○○。原单号",
+      "JY27TSY1CGIU0005"
+    ],
+    "noSelectErr": "没有转苗圃：\n请选择转入苗圃。",
+    "apiSame": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "填写的内容不合要求。",
+          "fields": [
+            {
+              "name": "toNursery",
+              "code": "same_nursery",
+              "message": "转入苗圃不能是当前苗圃。"
+            }
+          ]
+        }
+      }
+    },
+    "apiUnknown": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "填写的内容不合要求。",
+          "fields": [
+            {
+              "name": "toNursery",
+              "code": "not_allowed",
+              "message": "只能选择系统中已有的苗圃。"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ac27": {
+    "textBeforeConfirm": [
+      "JY27TSY1CGIU0005",
+      "JY27TSY1CGIU0005",
+      "JY27TSY1CGIU0005",
+      "JY27TKPQBM9I○○○○。原单号",
+      "JY27TSY1CGIU0005"
+    ],
+    "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/JY27TKPQBM9I0013",
+    "newId": "JY27TKPQBM9I0013",
+    "compare": {
+      "before": {
+        "checkIn": "2027-03-01",
+        "orderedOn": "2027-03-01",
+        "pickup": "2028-03-31",
+        "pots": [
+          {
+            "seq": 1,
+            "diameterCm": "40",
+            "dailyPrice": "6.35",
+            "isLarge": true
+          },
+          {
+            "seq": 2,
+            "diameterCm": "25",
+            "dailyPrice": "3.15",
+            "isLarge": false
+          }
+        ],
+        "notices": [
+          {
+            "date": "2027-04-01",
+            "counted": false,
+            "recordedByName": "核验前台"
+          }
+        ],
+        "pauses": [
+          [
+            "2027-03-10",
+            "2027-03-12",
+            "returned"
+          ]
+        ]
+      },
+      "after": {
+        "nursery": "TKPQBM9I",
+        "checkIn": "2027-03-01",
+        "orderedOn": "2027-03-01",
+        "pickup": "2028-03-31",
+        "pots": [
+          {
+            "seq": 1,
+            "diameterCm": "40",
+            "dailyPrice": "6.35",
+            "isLarge": true
+          },
+          {
+            "seq": 2,
+            "diameterCm": "25",
+            "dailyPrice": "3.15",
+            "isLarge": false
+          }
+        ],
+        "notices": [
+          {
+            "date": "2027-04-01",
+            "counted": false,
+            "recordedByName": "核验前台"
+          }
+        ],
+        "pauses": [
+          [
+            "2027-03-10",
+            "2027-03-12",
+            "returned"
+          ]
+        ],
+        "formerIds": [
+          {
+            "id": "JY27TSY1CGIU0005",
+            "movedOn": "2028-01-05"
+          }
+        ],
+        "moves": [
+          {
+            "seq": 1,
+            "on": "2028-01-05",
+            "byName": "核验前台",
+            "fromNursery": "TSY1CGIU",
+            "toNursery": "TKPQBM9I",
+            "formerId": "JY27TSY1CGIU0005",
+            "newId": "JY27TKPQBM9I0013"
+          }
+        ],
+        "idSource": "system"
+      }
+    },
+    "checkout": {
+      "checkIn": "2027-03-01",
+      "careDays": 307,
+      "pauseDays": 3,
+      "surchargeDays": 0,
+      "total": "3891.2",
+      "ranges": [
+        {
+          "from": "2027-03-02",
+          "to": "2027-03-09",
+          "days": 8,
+          "type": "normal"
+        },
+        {
+          "from": "2027-03-10",
+          "to": "2027-03-12",
+          "days": 3,
+          "type": "pause"
+        },
+        {
+          "from": "2027-03-13",
+          "to": "2028-01-05",
+          "days": 299,
+          "type": "normal"
+        }
+      ]
+    }
+  },
+  "ac28": {
+    "newLs": "JY27TSY1CGIU0006",
+    "listQ": [
+      "JY27TKPQBM9I0001",
+      "JY27TKPQBM9I0013"
+    ],
+    "listLs": [
+      "JY27TSY1CGIU0006"
+    ]
+  },
+  "ac30": [
+    [
+      "JY27TKPQBM9I0013",
+      {
+        "formerId": "JY27TSY1CGIU0005",
+        "movedOn": "2028-01-05",
+        "currentId": "JY27TKPQBM9I0013"
+      }
+    ]
+  ],
+  "ac30retiredWrite": {
+    "status": 409,
+    "body": {
+      "error": {
+        "code": "number_retired",
+        "message": "单号 JY27TSY1CGIU0005 已于 2028-01-05 转苗圃改为 JY27TKPQBM9I0013，请按新单号办理。",
+        "currentId": "JY27TKPQBM9I0013"
+      }
+    }
+  },
+  "ac109": {
+    "id3": "JY27THNPBEW90010",
+    "formerIds": [
+      {
+        "id": "JY27TSY1CGIU0005",
+        "movedOn": "2028-01-05"
+      },
+      {
+        "id": "JY27TKPQBM9I0013",
+        "movedOn": "2028-01-05"
+      }
+    ],
+    "moves": [
+      {
+        "seq": 1,
+        "on": "2028-01-05",
+        "byName": "核验前台",
+        "fromNursery": "TSY1CGIU",
+        "toNursery": "TKPQBM9I",
+        "formerId": "JY27TSY1CGIU0005",
+        "newId": "JY27TKPQBM9I0013"
+      },
+      {
+        "seq": 2,
+        "on": "2028-01-05",
+        "byName": "核验前台",
+        "fromNursery": "TKPQBM9I",
+        "toNursery": "THNPBEW9",
+        "formerId": "JY27TKPQBM9I0013",
+        "newId": "JY27THNPBEW90010"
+      }
+    ],
+    "s1": [
+      [
+        "JY27THNPBEW90010",
+        {
+          "formerId": "JY27TSY1CGIU0005",
+          "movedOn": "2028-01-05",
+          "currentId": "JY27THNPBEW90010"
+        }
+      ]
+    ],
+    "s2": [
+      [
+        "JY27THNPBEW90010",
+        {
+          "formerId": "JY27TKPQBM9I0013",
+          "movedOn": "2028-01-05",
+          "currentId": "JY27THNPBEW90010"
+        }
+      ]
+    ],
+    "newQ": "JY27TKPQBM9I0014"
+  },
+  "ac29": {
+    "legId": "TSY1CGIU-LEG70",
+    "url": "https://cand-e4f04189f92f.eastus2.cloudapp.azure.com/orders/TSY1CGIU-LEG70",
+    "detail": {
+      "id": "TSY1CGIU-LEG70",
+      "nursery": "TKPQBM9I",
+      "formerIds": [],
+      "moves": [
+        {
+          "seq": 1,
+          "on": "2028-01-05",
+          "byName": "核验前台",
+          "fromNursery": "TSY1CGIU",
+          "toNursery": "TKPQBM9I",
+          "formerId": null,
+          "newId": null
+        }
+      ]
+    },
+    "listQ": [
+      [
+        "JY27TKPQBM9I0001",
+        "TKPQBM9I"
+      ],
+      [
+        "JY27TKPQBM9I0014",
+        "TKPQBM9I"
+      ],
+      [
+        "TSY1CGIU-LEG70",
+        "TKPQBM9I"
+      ]
+    ]
+  },
+  "tP": 200,
+  "coX": 201,
+  "vV": 200,
+  "ac31": {
+    "awaiting": {
+      "st": "awaiting_pickup",
+      "r": [
+        200,
+        {
+          "id": "JY27THNPBEW90011",
+          "nursery": "THNPBEW9",
+          "formerId": "JY27TSY1CGIU0007"
+        }
+      ]
+    },
+    "custody": {
+      "st": "custody",
+      "r": [
+        200,
+        {
+          "id": "JY27THNPBEW90012",
+          "nursery": "THNPBEW9",
+          "formerId": "JY27TSY1CGIU0008"
+        }
+      ]
+    },
+    "pending": {
+      "st": "pending_disposal",
+      "select": 0,
+      "text": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 寄养单 › JY27TSY1CGIU0009 › 转苗圃 转苗圃 · JY27TSY1CGIU0009 待处置 苗圃 TSY1CGIU · 进园 2027-05-01 · 约定取回 2027-11-01 单子当前为“待处置”，不能转苗圃（只有在养、待取、代管的单子可以转）。 返回单子详情",
+      "api": [
+        409,
+        "move_not_allowed",
+        "单子当前为“待处置”，不能转苗圃（只有在养、待取、代管的单子可以转）。"
+      ],
+      "after": [
+        "JY27TSY1CGIU0009",
+        "TSY1CGIU"
+      ],
+      "perm": "status"
+    },
+    "closed": {
+      "st": "closed",
+      "select": 0,
+      "text": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 寄养单 › JY27TSY1CGIU0010 › 转苗圃 转苗圃 · JY27TSY1CGIU0010 已结束 苗圃 TSY1CGIU · 进园 2027-05-01 · 约定取回 2028-03-31 单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。 返回单子详情",
+      "api": [
+        409,
+        "move_not_allowed",
+        "单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。"
+      ],
+      "after": [
+        "JY27TSY1CGIU0010",
+        "TSY1CGIU"
+      ],
+      "perm": "status"
+    },
+    "voided": {
+      "st": "voided",
+      "select": 0,
+      "text": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 寄养单 › JY27TSY1CGIU0011 › 转苗圃 转苗圃 · JY27TSY1CGIU0011 已作废 苗圃 TSY1CGIU · 进园 2027-05-01 · 约定取回 2028-03-31 单子已作废，不能转苗圃。 返回单子详情",
+      "api": [
+        409,
+        "order_voided",
+        "这张单子已作废，不能再办理任何业务。"
+      ],
+      "after": [
+        "JY27TSY1CGIU0011",
+        "TSY1CGIU"
+      ],
+      "perm": "voided"
+    }
+  }
+}
