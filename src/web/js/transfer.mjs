@@ -23,6 +23,12 @@ async function render(notice = null) {
   const card = h('div', { class: 'card narrow' });
   main.append(card);
 
+  if (permissions.transferDeniedReason === 'finance') {
+    card.append(h('h1', {}, `${order.id} 不能转为待处置`),
+      h('div', { class: 'alert warn', role: 'alert' }, '财务账号不能办理寄养单业务。'),
+      h('div', { class: 'actions' }, h('a', { class: 'btn', href: base }, '返回单子详情')));
+    return;
+  }
   if (order.status.code !== 'custody') {
     card.append(h('h1', {}, `${order.id} 不能转为待处置`),
       ...(notice ? [h('div', { class: 'alert err', role: 'alert' }, notice)] : []),

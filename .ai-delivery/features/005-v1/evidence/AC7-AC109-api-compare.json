@@ -1,0 +1,181 @@
+{
+ "note": "previews taken via GET /api/v1/orders/{id}/checkout-preview?checkOut=2027-06-20 before the group confirmation; settlement after",
+ "compare": {
+  "JY27TVQS0015": {
+   "previewTotal": "76.0",
+   "settlementTotal": "76.0",
+   "settlementKind": "checkout",
+   "identicalExceptKind": true,
+   "group": {
+    "id": "HJ270620TVQS01",
+    "total": "188.5",
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0016"
+    ]
+   },
+   "detailStatus": {
+    "code": "closed",
+    "label": "已结束",
+    "checkOut": "2027-06-20"
+   },
+   "detailCheckoutGroup": {
+    "id": "HJ270620TVQS01",
+    "total": "188.5",
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0016"
+    ]
+   },
+   "comparisonNote": "deep comparison with object keys sorted (saved JSON reorders keys); only field excluded: kind (preview vs checkout)"
+  },
+  "JY27TVQS0016": {
+   "previewTotal": "112.5",
+   "settlementTotal": "112.5",
+   "settlementKind": "checkout",
+   "identicalExceptKind": true,
+   "group": {
+    "id": "HJ270620TVQS01",
+    "total": "188.5",
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0016"
+    ]
+   },
+   "detailStatus": {
+    "code": "closed",
+    "label": "已结束",
+    "checkOut": "2027-06-20"
+   },
+   "detailCheckoutGroup": {
+    "id": "HJ270620TVQS01",
+    "total": "188.5",
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0016"
+    ]
+   },
+   "comparisonNote": "deep comparison with object keys sorted (saved JSON reorders keys); only field excluded: kind (preview vs checkout)"
+  },
+  "JY27TVQS0022": {
+   "previewTotal": "40.0",
+   "settlementTotal": "40.0",
+   "settlementKind": "checkout",
+   "identicalExceptKind": true,
+   "group": {
+    "id": "HJ270620TVQS02",
+    "total": "80.0",
+    "orderIds": [
+     "JY27TVQS0022",
+     "JY27TVQS0023"
+    ]
+   },
+   "detailStatus": {
+    "code": "closed",
+    "label": "已结束",
+    "checkOut": "2027-06-20"
+   },
+   "detailCheckoutGroup": {
+    "id": "HJ270620TVQS02",
+    "total": "80.0",
+    "orderIds": [
+     "JY27TVQS0022",
+     "JY27TVQS0023"
+    ]
+   },
+   "comparisonNote": "deep comparison with object keys sorted (saved JSON reorders keys); only field excluded: kind (preview vs checkout)"
+  },
+  "JY27TVQS0023": {
+   "previewTotal": "40.0",
+   "settlementTotal": "40.0",
+   "settlementKind": "checkout",
+   "identicalExceptKind": true,
+   "group": {
+    "id": "HJ270620TVQS02",
+    "total": "80.0",
+    "orderIds": [
+     "JY27TVQS0022",
+     "JY27TVQS0023"
+    ]
+   },
+   "detailStatus": {
+    "code": "closed",
+    "label": "已结束",
+    "checkOut": "2027-06-20"
+   },
+   "detailCheckoutGroup": {
+    "id": "HJ270620TVQS02",
+    "total": "80.0",
+    "orderIds": [
+     "JY27TVQS0022",
+     "JY27TVQS0023"
+    ]
+   },
+   "comparisonNote": "deep comparison with object keys sorted (saved JSON reorders keys); only field excluded: kind (preview vs checkout)"
+  }
+ },
+ "repeatSubmit": {
+  "request": {
+   "orderIds": [
+    "JY27TVQS0015",
+    "JY27TVQS0016"
+   ],
+   "checkOut": "2027-06-20"
+  },
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "group_checkout_rejected",
+    "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+    "orders": [
+     {
+      "id": "JY27TVQS0015",
+      "code": "order_closed",
+      "message": "这张单子已经结算，不能再一起结账。"
+     },
+     {
+      "id": "JY27TVQS0016",
+      "code": "order_closed",
+      "message": "这张单子已经结算，不能再一起结账。"
+     }
+    ]
+   }
+  }
+ },
+ "groupGet01": {
+  "status": 200,
+  "body": {
+   "group": {
+    "id": "HJ270620TVQS01",
+    "nursery": "TVQS",
+    "checkOut": "2027-06-20",
+    "total": "188.5",
+    "orders": [
+     {
+      "id": "JY27TVQS0015",
+      "customerName": "张一起",
+      "careDays": 19,
+      "total": "76.0"
+     },
+     {
+      "id": "JY27TVQS0016",
+      "customerName": "张一起",
+      "careDays": 15,
+      "total": "112.5"
+     }
+    ]
+   }
+  }
+ },
+ "groupGet03_shouldNotExist": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "not_found",
+    "message": "没有这次一起结账。"
+   }
+  }
+ },
+ "G1SettlementUnchangedAfterRepeat": true,
+ "singleCheckoutE1Group": null
+}

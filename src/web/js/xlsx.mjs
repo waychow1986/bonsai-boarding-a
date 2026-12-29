@@ -43,23 +43,54 @@ const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 
+// 单元格样式名 → styles.xml 中 cellXfs 的编号（005 计划 4.10）
+export const STYLE_IDS = { bold: 1, boldRed: 2, amount: 3, amountBold: 4, jiao: 5, jiaoBold: 6, int: 0, intBold: 7 };
+const DECIMAL_TEXT = /^-?\d+(\.\d+)?$/;
+
+/** 单元格可以是原始值（字符串写文字、数字写数值），也可以是 { v, num?, style? }：num 为真且 v 为十进制文字时原样写进 <v>。 */
+function cellXml(ref, cell, rowStyle) {
+  let v = cell;
+  let style = rowStyle;
+  let num = false;
+  if (cell !== null && typeof cell === 'object') {
+    v = cell.v;
+    num = !!cell.num;
+    if (cell.style !== undefined) style = STYLE_IDS[cell.style] ?? 0;
+  }
+  if (v === null || v === undefined || v === '') return '';
+  const s = style ? ` s="${style}"` : '';
+  if (num && typeof v === 'string' && DECIMAL_TEXT.test(v)) return `<c r="${ref}"${s}><v>${v}</v></c>`;
+  if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}"${s}><v>${v}</v></c>`;
+  return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xmlText(v)}</t></is></c>`;
+}
+
 function rowXml(r, cells, style) {
   let x = `<row r="${r}">`;
-  cells.forEach((v, i) => {
-    if (v === null || v === undefined || v === '') return;
-    const ref = `${colName(i)}${r}`;
-    const s = style ? ` s="${style}"` : '';
-    if (typeof v === 'number' && Number.isFinite(v)) x += `<c r="${ref}"${s}><v>${v}</v></c>`;
-    else x += `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xmlText(v)}</t></is></c>`;
-  });
+  cells.forEach((v, i) => { x += cellXml(`${colName(i)}${r}`, v, style); });
   return `${x}</row>`;
 }
 
+// styles.xml：各部分按 SpreadsheetML 规定的先后写，count 由实际条数算出（计划 4.10、H-1）
+const NUM_FMTS = [[164, '0.0'], [165, '0.00########']];
+const FONTS = ['<font><sz val="11"/><name val="Calibri"/></font>', '<font><b/><sz val="11"/><name val="Calibri"/></font>',
+  '<font><b/><sz val="11"/><color rgb="FFC00000"/><name val="Calibri"/></font>'];
+const FILLS = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+const BORDERS = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
+const xf = (numFmtId, fontId) => `<xf numFmtId="${numFmtId}" fontId="${fontId}" fillId="0" borderId="0" xfId="0"${fontId ? ' applyFont="1"' : ''}${numFmtId ? ' applyNumberFormat="1"' : ''}/>`;
+// 0 常规、1 加粗、2 加粗红色、3 金额、4 金额加粗、5 应收、6 应收加粗、7 整数加粗
+const CELL_XFS = [xf(0, 0), xf(0, 1), xf(0, 2), xf(165, 0), xf(165, 1), xf(164, 0), xf(164, 1), xf(1, 1)];
+const part = (name, items) => `<${name} count="${items.length}">${items.join('')}</${name}>`;
+export const STYLES_XML = `${XML_HEAD}<styleSheet xmlns="${NS}">${part('numFmts', NUM_FMTS.map(([id, code]) => `<numFmt numFmtId="${id}" formatCode="${code}"/>`))}`
+  + `${part('fonts', FONTS)}${part('fills', FILLS)}${part('borders', BORDERS)}`
+  + `${part('cellStyleXfs', ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>'])}${part('cellXfs', CELL_XFS)}`
+  + `${part('cellStyles', ['<cellStyle name="Normal" xfId="0" builtinId="0"/>'])}</styleSheet>`;
+
 /**
- * header：表头文字数组；widths：可选的列宽（字符数）。
- * 返回 { addRow(cells), rowCount, toBlobParts(sheetName) }；rowCount 为数据行数（不含表头）。
+ * header：表头文字数组；widths：可选的列宽（字符数）；preamble（005）：表头之前的几行（各为单元格数组），不传时与原来逐字相同。
+ * 返回 { addRow(cells, { style }), rowCount, toBlobParts(sheetName) }；rowCount 为数据行数（不含表头与 preamble）。
+ * addRow 的行样式只作用于没有自带样式的单元格。
  */
-export function createSheetWriter(header, { widths = [] } = {}) {
+export function createSheetWriter(header, { widths = [], preamble = [] } = {}) {
   const chunks = [];
   let crc = 0;
   let size = 0;
@@ -72,12 +103,14 @@ export function createSheetWriter(header, { widths = [] } = {}) {
   };
   const cols = widths.length
     ? `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` : '';
-  push(`${XML_HEAD}<worksheet xmlns="${NS}" xmlns:r="${RNS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>`);
-  push(rowXml(1, header, 1));
+  const k = preamble.length;
+  push(`${XML_HEAD}<worksheet xmlns="${NS}" xmlns:r="${RNS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${k + 1}" topLeftCell="A${k + 2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>`);
+  preamble.forEach((cells, i) => push(rowXml(i + 1, cells, 0)));
+  push(rowXml(k + 1, header, 1));
   return {
-    addRow(cells) {
+    addRow(cells, { style } = {}) {
       rows += 1;
-      push(rowXml(rows + 1, cells, 0));
+      push(rowXml(k + rows + 1, cells, style ? STYLE_IDS[style] ?? 0 : 0));
     },
     get rowCount() { return rows; },
     toBlobParts(sheetName) {
@@ -92,7 +125,7 @@ export function createSheetWriter(header, { widths = [] } = {}) {
         small('_rels/.rels', `${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RNS}/officeDocument" Target="xl/workbook.xml"/></Relationships>`),
         small('xl/workbook.xml', `${XML_HEAD}<workbook xmlns="${NS}" xmlns:r="${RNS}"><sheets><sheet name="${xmlText(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`),
         small('xl/_rels/workbook.xml.rels', `${XML_HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RNS}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${RNS}/styles" Target="styles.xml"/></Relationships>`),
-        small('xl/styles.xml', `${XML_HEAD}<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`),
+        small('xl/styles.xml', STYLES_XML),
         sheet,
       ];
       return zipParts(entries);

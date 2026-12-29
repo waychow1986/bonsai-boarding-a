@@ -39,10 +39,10 @@ async function hook(method, path, body) {
   return { status: res.status, body: text ? JSON.parse(text) : null };
 }
 
-/** 建一个一次性账号；密码只在内存中。 */
-export async function createAccount(suffix, role, name) {
+/** 建一个一次性账号；密码只在内存中。nursery（005）：主管的所属苗圃（只能是测试苗圃）。 */
+export async function createAccount(suffix, role, name, { nursery } = {}) {
   const account = { login: `test-e2e-${rand(6).toLowerCase()}-${suffix}`, name, role, password: rand(20) };
-  const r = await hook('POST', '/api/test/accounts', account);
+  const r = await hook('POST', '/api/test/accounts', { ...account, ...(nursery ? { nursery } : {}) });
   expect(r.status, '建测试账号').toBeLessThan(300);
   return account;
 }
@@ -188,4 +188,25 @@ export function readXlsx(buf) {
     rows.push(Array.from({ length: Math.max(row.length, 7) }, (_, i) => (row[i] === undefined ? null : row[i])));
   }
   return { files, sheetName, rows };
+}
+
+/**
+ * 读导出的 .xlsx 的单元格（005）：返回 { files, sheetName, rows }，rows[i][j] 为 { v, t, s }（v 为文字或数值文字，t 为 'n'／'s'，s 为样式编号），
+ * 没写的格子为 null。数值按文件中的原样文字返回，不经浮点。
+ */
+export function readXlsxCells(buf) {
+  const { files, sheetName } = readXlsx(buf);
+  const unescape = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const rows = [];
+  for (const [, r, inner] of (files['xl/worksheets/sheet1.xml'] ?? '').matchAll(/<row r="(\d+)"[^>]*>(.*?)<\/row>/g)) {
+    const row = [];
+    for (const [, ref, attrs, body] of inner.matchAll(/<c r="([A-Z]+)\d+"([^>]*)>(.*?)<\/c>/g)) {
+      const col = [...ref].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const t = /<t[^>]*>(.*?)<\/t>/.exec(body);
+      const s = /s="(\d+)"/.exec(attrs);
+      row[col] = t ? { v: unescape(t[1]), t: 's', s: s ? Number(s[1]) : 0 } : { v: /<v>(.*?)<\/v>/.exec(body)[1], t: 'n', s: s ? Number(s[1]) : 0 };
+    }
+    rows[Number(r) - 1] = Array.from({ length: 17 }, (_, i) => row[i] ?? null);
+  }
+  return { files, sheetName, rows: Array.from(rows, (x) => x ?? Array(17).fill(null)) };
 }

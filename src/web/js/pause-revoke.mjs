@@ -4,7 +4,7 @@ import { h, setFlash } from './dom.mjs';
 import { post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { dateRange, yearOf } from './format.mjs';
-import { pauseEditDenyText, MAX_PAUSES_PER_YEAR } from './pause-text.mjs';
+import { pauseEditDenyText, MAX_PAUSES_PER_YEAR, FINANCE_DENIED_TEXT } from './pause-text.mjs';
 import { orderId, orderBase, loadDetail, subHead, deniedCard, errorBox } from './sub-page.mjs';
 
 const main = document.getElementById('main');
@@ -20,6 +20,10 @@ async function render(me) {
     return;
   }
   subHead(main, order, '撤销参展暂停');
+  if (data.permissions.actionsDeniedReason === 'finance') {
+    main.append(deniedCard(FINANCE_DENIED_TEXT));
+    return;
+  }
   const range = dateRange(pause.startsOn, pause.returnsOn);
   if (pause.editDeniedReason) {
     main.append(deniedCard(`${range}的暂停：${pauseEditDenyText(pause.editDeniedReason)}。`));

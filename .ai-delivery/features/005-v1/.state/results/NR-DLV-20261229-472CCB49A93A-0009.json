@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "写出月度对账规格：对账单（归月、逐单五项拆分、按年份分段与断号、一起结账标识、导出 .xlsx）、出园登记处几张单一起结账、财务角色与主管按所属苗圃查看；原型批准时定下的 R1～R16 与 R4 的回答已写入，覆盖意图 AC1～AC13，没有待定的产品问题。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/005-v1/spec.md"
+  ]
+}

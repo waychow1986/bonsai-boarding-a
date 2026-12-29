@@ -11,7 +11,7 @@ import { blockingPause } from '../../domain/pauses.mjs';
 import { orderYear } from '../../domain/numbering.mjs';
 import { readQuery } from '../query.mjs';
 import { sendJson, sendError } from '../http.mjs';
-import { orderRowView, orderDetailView, potView, listRulesView, exportRowView } from '../views.mjs';
+import { orderRowView, orderDetailView, potView, listRulesView, exportRowView, companionView } from '../views.mjs';
 
 /** 单号不存在时 404；是已停用的单号时错误体另带 currentId（计划 5.2、D-8）。 */
 export async function sendNotFound(pool, res, id) {
@@ -134,7 +134,8 @@ export const orderRoutes = [
       const order = await repo.getOrder(pool, params.id);
       if (!order) return sendNotFound(pool, res, params.id);
       const summary = order.checkOut ? await repo.getSettlementSummary(pool, order.id) : null;
-      return sendJson(res, 200, orderDetailView(order, clock.today, account, summary, await repo.listNurseries(pool)));
+      const group = order.checkOut ? await repo.groupOfOrder(pool, order.id) : null;
+      return sendJson(res, 200, orderDetailView(order, clock.today, account, summary, await repo.listNurseries(pool), group));
     },
   },
   {
@@ -144,7 +145,8 @@ export const orderRoutes = [
       if (!settlement) return sendError(res, 404, 'not_found', '这张单子还没有结算。');
       // 已保存的结算原样返回，口径版本按出园日与该单有效暂停现算，不写库（003 计划 3、5.2）
       const order = await repo.getOrder(pool, params.id);
-      return sendJson(res, 200, { settlement: { ...settlement, rules: settlementRules(order ?? settlement, settlement.checkOut) } });
+      const group = await repo.groupOfOrder(pool, params.id); // 005 计划 5.5：与 settlement 并列，settlement 本身不变
+      return sendJson(res, 200, { settlement: { ...settlement, rules: settlementRules(order ?? settlement, settlement.checkOut) }, group });
     },
   },
   {
@@ -155,6 +157,31 @@ export const orderRoutes = [
       const date = previewDate(url, res, 'checkOut', order, clock.today);
       if (!date) return undefined;
       return sendJson(res, 200, { settlement: { ...settle(order, date, 'preview'), rules: settlementRules(order, date) } });
+    },
+  },
+  {
+    // 一起结账候选（005 计划 5.2）：同一客户电话、尚未结算、没有作废的单，本单在第一行；已结算、已作废的另列在 excluded。只读。
+    method: 'GET', path: '/api/v1/orders/:id/checkout-companions', auth: 'api', query: [],
+    async handler({ res, pool, clock, params }) {
+      const order = await loadOpenOrder(pool, res, params.id);
+      if (!order) return undefined;
+      const today = clock.today;
+      const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+      if (!order.customer) {
+        const self = (await repo.listOrderRows(pool, { id: order.id })).find((r) => r.id === order.id);
+        return sendJson(res, 200, { customer: null, orders: [companionView(self, order, today)], excluded: [] });
+      }
+      const rows = await repo.listOrderRows(pool, { phone: { kind: 'full', value: order.customer.phone } });
+      const open = rows.filter((r) => !r.voidedOn && !r.checkOut);
+      const self = open.find((r) => r.id === order.id);
+      const others = open.filter((r) => r.id !== order.id).sort(byId);
+      const excluded = rows.filter((r) => r.voidedOn || r.checkOut).sort(byId)
+        .map((r) => ({ id: r.id, status: r.voidedOn ? 'voided' : 'closed' }));
+      return sendJson(res, 200, {
+        customer: { name: order.customer.name, phone: order.customer.phone },
+        orders: [self, ...others].map((r) => companionView(r, order, today)),
+        excluded,
+      });
     },
   },
   {

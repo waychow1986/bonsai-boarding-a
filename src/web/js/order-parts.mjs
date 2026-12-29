@@ -3,6 +3,18 @@
 import { h, parts } from './dom.mjs';
 import { monthDay } from './format.mjs';
 import { custodyDaysDetail, transferAwaitingParts } from './rules-text.mjs';
+import { groupBannerText } from './group-text.mjs';
+
+/**
+ * 一起结账说明条（005 计划 6.6；FR-105、LF-013）：同组其他单号链接到 hrefOf(单号)。group 为 null 时不显示。
+ */
+export function groupBanner(group, currentId, hrefOf) {
+  if (!group) return null;
+  const t = groupBannerText(group, currentId);
+  return h('section', { class: 'group-banner', id: 'group-banner', role: 'region', 'aria-label': '一起结账' },
+    t.before, t.others.map((x, i) => [i ? '、' : '', h('a', { class: 'ono', href: hrefOf(x) }, x)]), t.middle,
+    h('span', { class: 'gtag g0' }, group.id), t.after);
+}
 
 export const CONDITION_TITLES = {
   custody_days: '代管满 30 个养护日（第 31 个代管养护日起可转）',
@@ -58,6 +70,7 @@ export function transferCard(data, { blocked, onTransfer }) {
   const { order, permissions } = data;
   const t = order.transfer;
   const isSupervisor = permissions.canTransfer;
+  const finance = permissions.transferDeniedReason === 'finance'; // 财务只读：不显示“转为待处置”按钮（005 FR-112）
   // 待取时也显示条件，注明转为代管后才能转入，不给操作按钮（003 规格 FR-008、LF-007）
   const awaiting = order.status.code === 'awaiting_pickup';
   return h('section', { class: 'card', 'aria-label': '转待处置' },
@@ -65,7 +78,7 @@ export function transferCard(data, { blocked, onTransfer }) {
     awaiting ? h('p', { class: 'muted small', id: 'transfer-awaiting' }, parts(transferAwaitingParts(order.rules))) : null,
     blocked ? blockedAlert(blocked) : null,
     conditionList(t.items),
-    awaiting ? null : h('div', { class: 'actions top' },
+    awaiting || finance ? null : h('div', { class: 'actions top' },
       isSupervisor
         ? [h('button', { type: 'button', class: 'btn warn', onclick: onTransfer }, '转为待处置'),
           h('span', { class: 'muted small' }, '点击后先确认；确认时系统再校验一次条件，条件不满足不会转。')]

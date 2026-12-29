@@ -1,0 +1,529 @@
+{
+ "pages": {
+  "sup /statements": {
+   "download": null,
+   "nav": "寄养单 对账单",
+   "text": "苗圃寄养 寄养单 对账单 主管核验主管（test-verify-zhuguan）退出 对账单 月度对账单 选一个苗圃、一个月份，列出这个月结算的寄养单与应收合计。出园的按出园日归月，续寄的原单按续寄日归月；金额取确认时保存的结算，不重算。 苗圃 TVQS 只能查看本苗圃（TVQS） 月份 2027 年 7 月（本月） 2027 年 6 月 2027 年 5 月 2027 年 4 月 2027 年 3 月 2027 年 2 月 2027 年 1 月 2026 年 12 月 导出 Excel（.xlsx） TVQS · 2027 年 6 月 对账单 应收合计（元） 507.7 结算的单子 8 张 出园 8，续寄原单 0 断号 4 个 其中作废 1 一起结账 2 组 共 4 张 参展暂停扣掉 0 天 只列天数，不列金额 断号行（不计入合计） 作废的号（醒目显示） 一起结账：同一标识的几张单是一起结的，点标识可以把这一组标亮 每行应收 = 五项相加；拆开的金额不取整，按实际位数显示 对账单按单号对账，不显示客户姓名与电话；查看或导出对账单不改变任何单子的结算。一页列出全部单子，表头随滚动固定。 单号 结算 应收拆开（五项相加 = 应收） 参展暂停扣掉 应收（元） 一起结账 结算明细 普通养护费 大盆多出来的 代管和待处置加价 保底补足 取整差 2027 年系统单号（JY27TVQS0001 起）· 本月 JY27TVQS0012 ～ JY27TVQS0023 JY27TVQS0012 出园 · 2027 年 6 月 10 日 66.50 22.225 0.00 0 天 · 0.00 -0.025 0 天 88.7 结算明细 JY27TVQS0013 出园 · 2027 年 6 月 7 日 60.00 30.00 15.00 0 天 · 0.00 0.00 0 天 105.0 结算明细 JY27TVQS0014 出园 · 2027 年 6 月 9 日 3.15 0.00 0.00 2 天 · 6.30 0.05 0 天 9.5 结算明细 JY27TVQS0015 出园 · 202",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements"
+  },
+  "sup /statements?nursery=TVLS&month=2027-06": {
+   "download": null,
+   "nav": "寄养单 对账单",
+   "text": "苗圃寄养 寄养单 对账单 主管核验主管（test-verify-zhuguan）退出 对账单 月度对账单 选一个苗圃、一个月份，列出这个月结算的寄养单与应收合计。出园的按出园日归月，续寄的原单按续寄日归月；金额取确认时保存的结算，不重算。 苗圃 TVQS（只能查看本苗圃） 导出 Excel（.xlsx） 🔒 只能查看本苗圃的对账单 你是苗圃 TVQS 的主管，只能查看本苗圃的对账单，页面上不显示其他苗圃的单子与金额。 查看 TVQS 的对账单",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements?nursery=TVLS&month=2027-06"
+  },
+  "sup /statements/export?nursery=TVLS&month=2027-06": {
+   "download": null,
+   "nav": "寄养单 对账单",
+   "text": "苗圃寄养 寄养单 对账单 主管核验主管（test-verify-zhuguan）退出 对账单 › 导出 不能导出 你是苗圃 TVQS 的主管，只能查看本苗圃的对账单，页面上不显示其他苗圃的单子与金额。没有生成文件。 查看本苗圃的对账单",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements/export?nursery=TVLS&month=2027-06"
+  },
+  "sup /statements/export?nursery=TVQS&month=2027-06": {
+   "download": "对账单_TVQS_2027-06.xlsx",
+   "nav": "寄养单 对账单",
+   "text": "苗圃寄养 寄养单 对账单 主管核验主管（test-verify-zhuguan）退出 对账单 › 导出 导出对账单 苗圃 TVQS · 2027 年 6 月 已导出 对账单_TVQS_2027-06.xlsx：8 张单、4 行断号、应收合计 507.7 元。文件中没有客户姓名与电话。 查看这张对账单",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements/export?nursery=TVQS&month=2027-06"
+  },
+  "supwu /statements": {
+   "download": null,
+   "nav": "寄养单 对账单",
+   "text": "苗圃寄养 寄养单 对账单 主管核验主管（未登记苗圃）（test-verify-zhuguan-wu）退出 对账单 月度对账单 选一个苗圃、一个月份，列出这个月结算的寄养单与应收合计。出园的按出园日归月，续寄的原单按续寄日归月；金额取确认时保存的结算，不重算。 🔒 看不到任何苗圃的对账单 你的主管账号还没有登记所属苗圃，看不到任何苗圃的对账单。所属苗圃由运维设定，请联系运维。 回到寄养单列表",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements"
+  },
+  "supwu /statements?nursery=TVQS&month=2027-06": {
+   "download": null,
+   "nav": "寄养单 对账单",
+   "text": "苗圃寄养 寄养单 对账单 主管核验主管（未登记苗圃）（test-verify-zhuguan-wu）退出 对账单 月度对账单 选一个苗圃、一个月份，列出这个月结算的寄养单与应收合计。出园的按出园日归月，续寄的原单按续寄日归月；金额取确认时保存的结算，不重算。 🔒 看不到任何苗圃的对账单 你的主管账号还没有登记所属苗圃，看不到任何苗圃的对账单。所属苗圃由运维设定，请联系运维。 回到寄养单列表",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements?nursery=TVQS&month=2027-06"
+  },
+  "supwu /statements/export?nursery=TVQS&month=2027-06": {
+   "download": null,
+   "nav": "寄养单 对账单",
+   "text": "苗圃寄养 寄养单 对账单 主管核验主管（未登记苗圃）（test-verify-zhuguan-wu）退出 对账单 › 导出 不能导出 你的主管账号还没有登记所属苗圃，看不到任何苗圃的对账单。所属苗圃由运维设定，请联系运维。没有生成文件。 回到寄养单列表",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements/export?nursery=TVQS&month=2027-06"
+  },
+  "front /orders": {
+   "download": null,
+   "nav": "寄养单",
+   "text": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 寄养单 状态按“今天”的日期自动算出；转待处置只能由主管操作。 导出 Excel 只有主管可以导出 状态按 新口径（第 2 版，2027 年 3 月 1 日起） 判断：约定取回日之后第 1～5 个养护日待取，第 6 个起代管。 全部 199 在养 0 待取 4 代管 4 待处置 1 已结束 188 已作废 2 全部苗圃 TVBG TVLS TVQS 查找 共 199 张 · 第 1–20 张 没有查找条件 排序 进园日：从新到旧 进园日：从旧到新 按状态 每页 20 50 100 条 寄养单号 客户姓名 客户电话 苗圃 进园日 约定取回日 出园日 盆数 状态 进度 最近通知 操作 JY27TVQS0022 王二组 13900002222 TVQS 2027-06-10 2027-06-30 2027-06-20 1 已结束 6 月 20 日 出园结算 未记录 查看 JY27TVQS0023 王二组 13900002222 TVQS 2027-06-10 2027-06-30 2027-06-20 1 已结束 6 月 20 日 出园结算 未记录 查看 JY27TVQS0014 核验丁 13900004444 TVQS 2027-06-08 2027-06-15 2027-06-09 1 已结束 6 月 9 日 出园结算 未记录 查看 JY27TVQS0016 张一起 13900001111 TVQS 2027-06-05 2027-06-30 2027-06-20 1 已结束 6 月 20 日 出园结算 未记录 查看 JY27TVQS0012 核验丁 13900004444 TVQS 2027-06-03 2027-06-20 2027-06-10 2 已结束 6 月 10 日 出园结算 未记录 查看 JY27TVLS0004 张一起 13900001111 TVLS 2027-06-01 2027-06-30 — 1 待取 过约定取回日第 5 天，1 天后转代管 未记录 查看 JY27TVLS",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/orders"
+  },
+  "front /statements": {
+   "download": null,
+   "nav": "寄养单",
+   "text": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 🔒 不能查看对账单 对账单只有财务和苗圃主管可以查看。当前登录的账号看不到任何对账单中的单子与金额。 回到寄养单列表",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements"
+  },
+  "front /statements?nursery=TVQS&month=2027-06": {
+   "download": null,
+   "nav": "寄养单",
+   "text": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 🔒 不能查看对账单 对账单只有财务和苗圃主管可以查看。当前登录的账号看不到任何对账单中的单子与金额。 回到寄养单列表",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements?nursery=TVQS&month=2027-06"
+  },
+  "front /statements/export?nursery=TVQS&month=2027-06": {
+   "download": null,
+   "nav": "寄养单",
+   "text": "苗圃寄养 寄养单 前台核验前台（test-verify-qiantai）退出 对账单 › 导出 不能导出 对账单只有财务和苗圃主管可以查看。当前登录的账号看不到任何对账单中的单子与金额。没有生成文件。 回到寄养单列表",
+   "url": "https://cand-472ccb49a93a.eastus2.cloudapp.azure.com/statements/export?nursery=TVQS&month=2027-06"
+  }
+ },
+ "api": [
+  {
+   "who": "sup",
+   "query": "?nursery=TVLS&month=2027-06",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "只能查看本苗圃（TVQS）的对账单。",
+     "reason": "other_nursery",
+     "ownNursery": "TVQS"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "sup",
+   "query": "",
+   "status": 200,
+   "body": {
+    "today": "2027-07-05",
+    "timeZone": "Asia/Shanghai",
+    "nursery": "TVQS",
+    "month": "2027-06",
+    "isCurrentMonth": false,
+    "options": {
+     "nurseries": [
+      "TVQS"
+     ],
+     "months": {
+      "from": "2026-12",
+      "to": "2027-07"
+     }
+    },
+    "summary": {
+     "total": "507.7",
+     "count": 8,
+     "checkoutCount": 8,
+     "renewalCount": 0,
+     "gapCount": 4,
+     "voidGapCount": 1,
+     "groupCount": 2,
+     "groupOrderCount": 4,
+     "pauseDays": 0
+    },
+    "totals": {
+     "normal": "396.65",
+     "largeExtra": "89.725",
+     "surcharge": "15.00",
+     "minimumFillDays": 2,
+     "minimumFill": "6.30",
+     "rounding": "0.025",
+     "pauseDays": 0,
+     "total": "507.7"
+    },
+    "lateEntries": [],
+    "sections": [
+     {
+      "kind": "system",
+      "year": 2027,
+      "firstId": "JY27TVQS0001",
+      "minId": "JY27TVQS0012",
+      "maxId": "JY27TVQS0023",
+      "rows": [
+       {
+        "type": "order",
+        "id": "JY27TVQS0012",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-10",
+        "confirmedOn": "2027-06-10",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "66.50",
+         "largeExtra": "22.225",
+         "surcharge": "0.00",
+         "minimumFill": {
+          "days": 0,
+          "amount": "0.00"
+         },
+         "rounding": "-0.025",
+         "pauseDays": 0
+        },
+        "total": "88.7",
+        "group": null
+       },
+       {
+        "type": "order",
+        "id": "JY27TVQS0013",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-07",
+        "confirmedOn": "2027-06-07",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "60.00",
+         "largeExtra": "30.00",
+         "surcharge": "15.00",
+         "minimumFill": {
+          "days": 0,
+          "amount": "0.00"
+         },
+         "rounding": "0.00",
+         "pauseDays": 0
+        },
+        "total": "105.0",
+        "group": null
+       },
+       {
+        "type": "order",
+        "id": "JY27TVQS0014",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-09",
+        "confirmedOn": "2027-06-09",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "3.15",
+         "largeExtra": "0.00",
+         "surcharge": "0.00",
+         "minimumFill": {
+          "days": 2,
+          "amount": "6.30"
+         },
+         "rounding": "0.05",
+         "pauseDays": 0
+        },
+        "total": "9.5",
+        "group": null
+       },
+       {
+        "type": "order",
+        "id": "JY27TVQS0015",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-20",
+        "confirmedOn": "2027-06-20",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "76.00",
+         "largeExtra": "0.00",
+         "surcharge": "0.00",
+         "minimumFill": {
+          "days": 0,
+          "amount": "0.00"
+         },
+         "rounding": "0.00",
+         "pauseDays": 0
+        },
+        "total": "76.0",
+        "group": {
+         "id": "HJ270620TVQS01",
+         "size": 2,
+         "total": "188.5"
+        }
+       },
+       {
+        "type": "order",
+        "id": "JY27TVQS0016",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-20",
+        "confirmedOn": "2027-06-20",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "75.00",
+         "largeExtra": "37.50",
+         "surcharge": "0.00",
+         "minimumFill": {
+          "days": 0,
+          "amount": "0.00"
+         },
+         "rounding": "0.00",
+         "pauseDays": 0
+        },
+        "total": "112.5",
+        "group": {
+         "id": "HJ270620TVQS01",
+         "size": 2,
+         "total": "188.5"
+        }
+       },
+       {
+        "type": "gap",
+        "id": "JY27TVQS0017",
+        "reason": "unsettled",
+        "status": {
+         "code": "awaiting_pickup",
+         "label": "待取"
+        }
+       },
+       {
+        "type": "gap",
+        "id": "JY27TVQS0018",
+        "reason": "unsettled",
+        "status": {
+         "code": "awaiting_pickup",
+         "label": "待取"
+        }
+       },
+       {
+        "type": "order",
+        "id": "JY27TVQS0019",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-10",
+        "confirmedOn": "2027-06-10",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "36.00",
+         "largeExtra": "0.00",
+         "surcharge": "0.00",
+         "minimumFill": {
+          "days": 0,
+          "amount": "0.00"
+         },
+         "rounding": "0.00",
+         "pauseDays": 0
+        },
+        "total": "36.0",
+        "group": null
+       },
+       {
+        "type": "gap",
+        "id": "JY27TVQS0020",
+        "reason": "voided",
+        "voided": {
+         "on": "2027-06-02",
+         "byName": "核验主管",
+         "reason": "客户改主意"
+        }
+       },
+       {
+        "type": "gap",
+        "id": "JY27TVQS0021",
+        "reason": "unsettled",
+        "status": {
+         "code": "awaiting_pickup",
+         "label": "待取"
+        }
+       },
+       {
+        "type": "order",
+        "id": "JY27TVQS0022",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-20",
+        "confirmedOn": "2027-06-20",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "40.00",
+         "largeExtra": "0.00",
+         "surcharge": "0.00",
+         "minimumFill": {
+          "days": 0,
+          "amount": "0.00"
+         },
+         "rounding": "0.00",
+         "pauseDays": 0
+        },
+        "total": "40.0",
+        "group": {
+         "id": "HJ270620TVQS02",
+         "size": 2,
+         "total": "80.0"
+        }
+       },
+       {
+        "type": "order",
+        "id": "JY27TVQS0023",
+        "idSource": "system",
+        "formerIds": [],
+        "kind": "checkout",
+        "settledOn": "2027-06-20",
+        "confirmedOn": "2027-06-20",
+        "late": false,
+        "renewedTo": null,
+        "breakdown": {
+         "normal": "40.00",
+         "largeExtra": "0.00",
+         "surcharge": "0.00",
+         "minimumFill": {
+          "days": 0,
+          "amount": "0.00"
+         },
+         "rounding": "0.00",
+         "pauseDays": 0
+        },
+        "total": "40.0",
+        "group": {
+         "id": "HJ270620TVQS02",
+         "size": 2,
+         "total": "80.0"
+        }
+       }
+      ]
+     }
+    ],
+    "groups": [
+     {
+      "id": "HJ270620TVQS01",
+      "checkOut": "2027-06-20",
+      "orders": [
+       {
+        "id": "JY27TVQS0015",
+        "total": "76.0"
+       },
+       {
+        "id": "JY27TVQS0016",
+        "total": "112.5"
+       }
+      ],
+      "total": "188.5"
+     },
+     {
+      "id": "HJ270620TVQS02",
+      "checkOut": "2027-06-20",
+      "orders": [
+       {
+        "id": "JY27TVQS0022",
+        "total": "40.0"
+       },
+       {
+        "id": "JY27TVQS0023",
+        "total": "40.0"
+       }
+      ],
+      "total": "80.0"
+     }
+    ]
+   },
+   "containsSections": true,
+   "containsAmounts": true
+  },
+  {
+   "who": "supwu",
+   "query": "",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "你的账号还没有登记所属苗圃，看不到任何苗圃的对账单。所属苗圃由运维设定，请联系运维。",
+     "reason": "no_nursery"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "supwu",
+   "query": "?nursery=TVQS&month=2027-06",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "你的账号还没有登记所属苗圃，看不到任何苗圃的对账单。所属苗圃由运维设定，请联系运维。",
+     "reason": "no_nursery"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "front",
+   "query": "",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "对账单只有财务和苗圃主管可以查看。",
+     "reason": "role"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "front",
+   "query": "?nursery=TVQS&month=2027-06",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "对账单只有财务和苗圃主管可以查看。",
+     "reason": "role"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "front",
+   "query": "?month=2027-13",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "对账单只有财务和苗圃主管可以查看。",
+     "reason": "role"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "supwu",
+   "query": "?foo=1",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "你的账号还没有登记所属苗圃，看不到任何苗圃的对账单。所属苗圃由运维设定，请联系运维。",
+     "reason": "no_nursery"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "sup",
+   "query": "?nursery=TVLS&month=1999-01",
+   "status": 403,
+   "body": {
+    "error": {
+     "code": "forbidden",
+     "message": "只能查看本苗圃（TVQS）的对账单。",
+     "reason": "other_nursery",
+     "ownNursery": "TVQS"
+    }
+   },
+   "containsSections": false,
+   "containsAmounts": false
+  },
+  {
+   "who": "not logged in",
+   "status": 401,
+   "body": {
+    "error": {
+     "code": "unauthenticated",
+     "message": "请先登录。登录后才能查看寄养单。"
+    }
+   }
+  }
+ ]
+}

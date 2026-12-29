@@ -47,7 +47,12 @@ export function activePauseLabel(p) {
   return `参展中 · ${monthDay(p.returnsOn)}回园`;
 }
 
+/** 财务只读（005 FR-112）。 */
+export const FINANCE_DENIED_TEXT = '财务账号不能办理寄养单业务。';
+export const FINANCE_NOTE = '财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃。';
+
 export function pauseDenyText(reason, statusLabel) {
+  if (reason === 'finance') return FINANCE_DENIED_TEXT;
   if (reason === 'voided') return '单子已作废，不能再登记或修改参展暂停。';
   if (reason === 'status') return `单子当前为“${statusLabel}”，不能申请参展暂停（只有在养、待取、代管的单子可以申请）。`;
   return '';
@@ -68,6 +73,7 @@ export function voidDenyText(reason, renewedTo) {
     renewed: `这张单已续成新单 ${renewedTo}，不能作废。`,
     closed: '已出园结算的单子不能作废。',
     role: '只有主管可以作废单子。需要作废时请联系主管。',
+    finance: FINANCE_DENIED_TEXT,
   }[reason] ?? '';
 }
 
@@ -76,6 +82,7 @@ export function moveDenyText(reason, statusLabel) {
     voided: '单子已作废，不能转苗圃。',
     status: `单子当前为“${statusLabel}”，不能转苗圃（只有在养、待取、代管的单子可以转）。`,
     no_target: '系统中没有其他苗圃可以转入。',
+    finance: FINANCE_DENIED_TEXT,
   }[reason] ?? '';
 }
 
@@ -83,6 +90,7 @@ export function actionsDenyText(reason) {
   return {
     voided: '单子已作废，不能再办理任何业务；作废不可恢复。',
     closed: '已结束的单子不能再登记出园或续寄。',
+    finance: FINANCE_DENIED_TEXT,
   }[reason] ?? '';
 }
 

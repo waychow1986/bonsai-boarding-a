@@ -1,19 +1,25 @@
-// 顶栏（LF-002）：品牌、导航“寄养单”、角色标签、“姓名（账号）”、退出。
+// 顶栏（LF-002）：品牌、导航“寄养单”（财务、主管另有“对账单”，005 LF-001）、角色标签、“姓名（账号）”、退出。
 
 import { h, clear } from './dom.mjs';
 import { api, get } from './api.mjs';
 import { forgetListSearch } from './list-memory.mjs';
 
-export async function loadTopbar() {
+const ROLE_CLASS = { supervisor: ' mgr', finance: ' fin' };
+
+/** current：当前所在的导航项（'orders' 或 'statements'）。 */
+export async function loadTopbar(current = 'orders') {
   const { data } = await get('/api/v1/me');
   const me = data;
   const bar = document.getElementById('topbar');
+  const role = me.account.role;
+  const link = (key, href, text) => h('a', { class: current === key ? 'on' : null, href, 'aria-current': current === key ? 'page' : null }, text);
   clear(bar);
   bar.append(
     h('span', { class: 'brand' }, h('a', { href: '/orders' }, '苗圃寄养')),
-    h('nav', { 'aria-label': '主导航' }, h('a', { class: 'on', href: '/orders', 'aria-current': 'page' }, '寄养单')),
+    h('nav', { 'aria-label': '主导航' }, link('orders', '/orders', '寄养单'),
+      role === 'finance' || role === 'supervisor' ? [' ', link('statements', '/statements', '对账单')] : null),
     h('span', { class: 'user' },
-      h('span', { class: `role${me.account.role === 'supervisor' ? ' mgr' : ''}` }, me.account.roleLabel),
+      h('span', { class: `role${ROLE_CLASS[role] ?? ''}` }, me.account.roleLabel),
       h('span', { class: 'who' }, `${me.account.name}（${me.account.login}）`),
       h('button', {
         type: 'button',

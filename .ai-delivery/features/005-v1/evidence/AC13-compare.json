@@ -1,0 +1,6 @@
+{
+ "ordersCompared": 40,
+ "settled": 28,
+ "differences": [],
+ "note": "before = taken before the AC2 checks and all exports; after = after viewing TVQS 2026-12/2027-01/02/03/06, TVLS 01/06 and exporting TVQS 2027-01/02/03/06 (finance and supervisor). Compared GET /api/v1/orders/{id}/settlement responses with sorted keys."
+}

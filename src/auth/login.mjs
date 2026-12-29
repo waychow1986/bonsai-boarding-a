@@ -22,7 +22,7 @@ export async function attemptLogin(store, login, password, now) {
   if (await verifyPassword(password, account.password_hash)) {
     // 比对期间账号被并发的错误尝试锁定时，本次也不放行
     if (!(await store.recordSuccess(account.login, now))) return { ok: false };
-    return { ok: true, account: { login: account.login, name: account.name, role: account.role } };
+    return { ok: true, account: { login: account.login, name: account.name, role: account.role, ...(account.nursery ? { nursery: account.nursery } : {}) } };
   }
   await store.recordFailure(account.login, now, MAX_FAILURES, new Date(now.getTime() + LOCK_MINUTES * 60_000));
   return { ok: false };

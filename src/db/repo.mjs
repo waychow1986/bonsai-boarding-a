@@ -14,6 +14,7 @@ import { validatePause, validateReturnChange, pauseAddDenied, pauseEditDenied } 
 import { formatOrderId, orderYear, MAX_SERIAL } from '../domain/numbering.mjs';
 import { checkCustomer } from '../domain/customer.mjs';
 import { idsToLookUp, judgeRows } from '../domain/backfill.mjs';
+import { formatGroupId, groupOrderProblems } from '../domain/checkout-group.mjs';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -342,14 +343,15 @@ export function addNotice(pool, id, date, ctx) {
   });
 }
 
-async function saveSettlement(client, order, settlement, ctx) {
+/** groupId：一起结账的标识（005 计划 4.7）；单张出园与续寄为 null。detail 只存 settle 的结果，不写分组信息。 */
+async function saveSettlement(client, order, settlement, ctx, groupId = null) {
   await client.query('UPDATE orders SET check_out = $2 WHERE id = $1', [order.id, settlement.checkOut]);
   await client.query(
     `INSERT INTO settlements (order_id, kind, check_out, care_days, minimum_fill_days, surcharge_days, pots_sum, total, detail,
-       settled_at, settled_by_login, settled_by_name)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+       settled_at, settled_by_login, settled_by_name, group_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
     [order.id, settlement.kind, settlement.checkOut, settlement.careDays, settlement.minimumFillDays, settlement.surchargeDays,
-      settlement.potsSum, settlement.total, JSON.stringify(settlement), ctx.now, ctx.actor.login, ctx.actor.name],
+      settlement.potsSum, settlement.total, JSON.stringify(settlement), ctx.now, ctx.actor.login, ctx.actor.name, groupId],
   );
 }
 
@@ -546,19 +548,25 @@ export function moveOrder(pool, id, toNursery, ctx) {
 // ---------- 账号与会话 ----------
 
 export async function getAccount(pool, login) {
-  const { rows } = await pool.query('SELECT login, name, role, password_hash, failed_count, locked_until FROM accounts WHERE login = $1', [login]);
+  const { rows } = await pool.query('SELECT login, name, role, nursery, password_hash, failed_count, locked_until FROM accounts WHERE login = $1', [login]);
   return rows[0] ?? null;
 }
 
-/** 新建或更新账号（姓名、角色、密码）；不改连续输错次数与锁定。返回 true 表示新建。 */
-export async function upsertAccount(pool, { login, name, role, passwordHash }) {
+/**
+ * 新建或更新账号（姓名、角色、密码、主管所属苗圃）；不改连续输错次数与锁定。返回 { inserted, nursery }（保存后的所属苗圃）。
+ * nursery（005 计划 4.1）：角色不是主管时一律写 NULL；主管时 undefined 保留原值（新建为 NULL）、null 清除、字符串设定。
+ */
+export async function upsertAccount(pool, { login, name, role, passwordHash, nursery }) {
+  const keep = role === 'supervisor' && nursery === undefined;
+  const value = role === 'supervisor' && typeof nursery === 'string' ? nursery : null;
   const { rows } = await pool.query(
-    `INSERT INTO accounts (login, name, role, password_hash) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (login) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, password_hash = EXCLUDED.password_hash
-     RETURNING (xmax = 0) AS inserted`,
-    [login, name, role, passwordHash],
+    `INSERT INTO accounts (login, name, role, password_hash, nursery) VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (login) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, password_hash = EXCLUDED.password_hash,
+       nursery = CASE WHEN $6::boolean AND EXCLUDED.role = 'supervisor' AND accounts.role = 'supervisor' THEN accounts.nursery ELSE EXCLUDED.nursery END
+     RETURNING (xmax = 0) AS inserted, nursery`,
+    [login, name, role, passwordHash, value, keep],
   );
-  return rows[0].inserted;
+  return { inserted: rows[0].inserted, nursery: rows[0].nursery };
 }
 
 export async function deleteAccount(pool, login) {
@@ -595,7 +603,7 @@ export async function insertSession(pool, tokenHash, login, now) {
 
 export async function getSession(pool, tokenHash) {
   const { rows } = await pool.query(
-    `SELECT s.token_hash, s.last_seen_at, a.login, a.name, a.role FROM sessions s JOIN accounts a ON a.login = s.login WHERE s.token_hash = $1`,
+    `SELECT s.token_hash, s.last_seen_at, a.login, a.name, a.role, a.nursery FROM sessions s JOIN accounts a ON a.login = s.login WHERE s.token_hash = $1`,
     [tokenHash],
   );
   return rows[0] ?? null;
@@ -629,6 +637,10 @@ export async function deleteNurseryOrders(pool, code, isTestNursery) {
     if (blockedCount) return { blockedCount };
     const { rowCount } = await client.query('DELETE FROM orders WHERE id = ANY($1)', [rows.map((r) => r.id)]);
     await client.query('DELETE FROM order_serials WHERE nursery = $1', [code]);
+    // 005：连带删除该苗圃的一起结账标识（结算已随单子删除）；仍被别的结算引用的不删
+    await client.query(
+      'DELETE FROM checkout_groups g WHERE g.nursery = $1 AND NOT EXISTS (SELECT 1 FROM settlements s WHERE s.group_id = g.id)', [code],
+    );
     return { deleted: rowCount };
   });
 }
@@ -686,4 +698,116 @@ export async function createOrderBatch(pool, { nursery, count, checkIn, pickupDa
     );
     return { count, firstId: `${nursery}-00001`, lastId: `${nursery}-${String(count).padStart(5, '0')}` };
   });
+}
+
+// ---------- 一起结账（005 计划 4.7、4.8） ----------
+
+/**
+ * 一个事务：按单号顺序逐张锁住，逐张重新校验；任一张不满足整次不写，返回 { error: 'group_checkout_rejected', orders }。
+ * 全部满足时给标识、插入 checkout_groups，然后按请求顺序对每张单调用单张出园同一个 settle 并保存。
+ * input：{ orderIds（第一个为本单）, checkOut }；ctx：{ today, now, actor }。返回 { ok: true, group }。
+ */
+export function checkoutTogether(pool, { orderIds, checkOut }, ctx) {
+  return withTransaction(pool, async (client) => {
+    const loaded = new Map();
+    for (const id of [...orderIds].sort()) {
+      const order = await loadOrder(client, id, true);
+      loaded.set(id, { id, order, retired: order ? null : await resolveRetiredId(client, id) });
+    }
+    const entries = orderIds.map((id) => loaded.get(id));
+    const problems = groupOrderProblems(entries, { checkOut, today: ctx.today });
+    if (problems.length) return { error: 'group_checkout_rejected', orders: problems };
+    const nursery = entries[0].order.nursery;
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`checkout_group:${nursery}:${checkOut}`]);
+    const { rows } = await client.query(
+      'SELECT coalesce(max(seq), 0) + 1 AS seq FROM checkout_groups WHERE nursery = $1 AND check_out = $2', [nursery, checkOut],
+    );
+    const seq = rows[0].seq;
+    const groupId = formatGroupId(checkOut, nursery, seq);
+    await client.query(
+      `INSERT INTO checkout_groups (id, nursery, check_out, seq, created_at, created_by_login, created_by_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [groupId, nursery, checkOut, seq, ctx.now, ctx.actor.login, ctx.actor.name],
+    );
+    for (const { order } of entries) {
+      await saveSettlement(client, order, settle(order, checkOut, 'checkout'), ctx, groupId);
+    }
+    return { ok: true, group: await readGroup(client, groupId, orderIds) };
+  });
+}
+
+/** 一组：{ id, nursery, checkOut, total, orders: [{ id, customerName, careDays, total }] }；order 为单号顺序（缺省按单号排列）。 */
+async function readGroup(q, groupId, order = null) {
+  const g = await q.query('SELECT id, nursery, check_out FROM checkout_groups WHERE id = $1', [groupId]);
+  if (!g.rows.length) return null;
+  const { rows } = await q.query(
+    `SELECT s.order_id, s.care_days, s.total::text AS total, o.customer_name
+     FROM settlements s JOIN orders o ON o.id = s.order_id WHERE s.group_id = $1`, [groupId],
+  );
+  const list = rows.map((r) => ({ id: r.order_id, customerName: r.customer_name, careDays: r.care_days, total: r.total }));
+  if (order) list.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  else list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const sum = await q.query('SELECT coalesce(sum(total), 0)::numeric(12,1)::text AS total FROM settlements WHERE group_id = $1', [groupId]);
+  return { id: groupId, nursery: g.rows[0].nursery, checkOut: g.rows[0].check_out, total: sum.rows[0].total, orders: list };
+}
+
+export function getCheckoutGroup(pool, groupId) {
+  return readGroup(pool, groupId);
+}
+
+/** 这张单所在的一起结账：{ id, total, orderIds（按单号排列） }；单独结账、续寄或未结算时 null。 */
+export async function groupOfOrder(pool, orderId) {
+  const { rows } = await pool.query(
+    `SELECT g.group_id AS id, array_agg(g.order_id ORDER BY g.order_id COLLATE "C") AS order_ids, sum(g.total)::numeric(12,1)::text AS total
+     FROM settlements s JOIN settlements g ON g.group_id = s.group_id
+     WHERE s.order_id = $1 AND s.group_id IS NOT NULL GROUP BY g.group_id`, [orderId],
+  );
+  return rows.length ? { id: rows[0].id, total: rows[0].total, orderIds: rows[0].order_ids } : null;
+}
+
+// ---------- 对账单（005 计划 4.2、4.4） ----------
+
+/** 现在属于该苗圃、结算日期在 [first, last] 的全部结算（一条语句，即一个快照）。 */
+export async function listStatementRows(pool, nursery, first, last) {
+  const { rows } = await pool.query(
+    `SELECT o.id, o.id_source, s.kind, s.check_out, s.settled_at, s.total::text AS total, s.detail, s.group_id,
+       (SELECT r.id FROM orders r WHERE r.renewed_from = o.id) AS renewed_to,
+       (SELECT coalesce(json_agg(json_build_object('id', m.former_id, 'movedOn', m.moved_on::text) ORDER BY m.seq), '[]')
+          FROM order_moves m WHERE m.order_id = o.id AND m.former_id IS NOT NULL) AS former_ids,
+       (SELECT count(*)::int FROM settlements g WHERE s.group_id IS NOT NULL AND g.group_id = s.group_id) AS group_size,
+       (SELECT sum(g.total)::numeric(12,1)::text FROM settlements g WHERE s.group_id IS NOT NULL AND g.group_id = s.group_id) AS group_total
+     FROM settlements s JOIN orders o ON o.id = s.order_id
+     WHERE o.nursery = $1 AND s.check_out BETWEEN $2 AND $3`,
+    [nursery, first, last],
+  );
+  return rows.map((r) => ({
+    id: r.id, idSource: r.id_source, kind: r.kind, settledOn: r.check_out, settledAt: r.settled_at, total: r.total, detail: r.detail,
+    groupId: r.group_id, groupSize: r.group_size, groupTotal: r.group_total, renewedTo: r.renewed_to, formerIds: r.former_ids,
+  }));
+}
+
+/** 断号号码的原因所需的数据：按当前单号查单子（含结算日期、有效暂停），按停用单号查转苗圃记录。 */
+export async function lookUpGapNumbers(pool, ids) {
+  if (!ids.length) return { orders: [], moves: [] };
+  const o = await pool.query(
+    `SELECT o.id, o.check_in, o.pickup_date, o.check_out, o.transferred_on, o.voided_on, o.voided_by_name, o.void_reason,
+       s.check_out AS settled_on,
+       (SELECT coalesce(json_agg(json_build_object('startsOn', pa.starts_on::text, 'returnsOn', pa.returns_on::text) ORDER BY pa.starts_on), '[]')
+          FROM order_pauses pa WHERE pa.order_id = o.id AND pa.revoked_on IS NULL) AS pauses
+     FROM orders o LEFT JOIN settlements s ON s.order_id = o.id WHERE o.id = ANY($1)`, [ids],
+  );
+  const m = await pool.query('SELECT former_id, moved_on, order_id FROM order_moves WHERE former_id = ANY($1)', [ids]);
+  return {
+    orders: o.rows.map((r) => ({
+      id: r.id, checkIn: r.check_in, pickupDate: r.pickup_date, checkOut: r.check_out, transferredOn: r.transferred_on,
+      voidedOn: r.voided_on, voidedByName: r.voided_by_name, voidReason: r.void_reason, settledOn: r.settled_on, pauses: r.pauses,
+    })),
+    moves: m.rows.map((r) => ({ formerId: r.former_id, on: r.moved_on, currentId: r.order_id })),
+  };
+}
+
+/** 全部苗圃中最早的结算日期；还没有任何结算时 null。 */
+export async function firstSettlementDate(pool) {
+  const { rows } = await pool.query('SELECT min(check_out) AS first FROM settlements');
+  return rows[0].first ?? null;
 }

@@ -5,6 +5,7 @@ import { get } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { badge } from './progress.mjs';
 import { settlementCards } from './settlement-view.mjs';
+import { groupBanner } from './order-parts.mjs';
 
 const main = document.getElementById('main');
 const id = orderIdFromPath();
@@ -32,6 +33,7 @@ async function render() {
         h('span', { class: 'muted' }, `进园 ${s.checkIn} · 约定取回 ${s.pickupDate} · 出园 ${s.checkOut}`)),
       h('div', { class: 'actions' }, h('a', { class: 'btn', href: base }, '返回单子详情'))),
     flashBar(takeFlash()),
+    groupBanner(res.data.group, order.id, (x) => `/orders/${enc(x)}/settlement`),
     s.kind === 'renewal' && order.renewedTo
       ? h('div', { class: 'alert info' }, `本单在 ${s.checkOut} 办理续寄，按续寄日结算并结束；续成新单 `, h('a', { href: `/orders/${enc(order.renewedTo)}` }, order.renewedTo), '。')
       : null,

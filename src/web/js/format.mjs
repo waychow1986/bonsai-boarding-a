@@ -29,3 +29,28 @@ export function dateRange(from, to) {
 
 /** 2027-07-09 → 2027 */
 export const yearOf = (date) => Number(String(date).slice(0, 4));
+
+// 005（FR-115）：完整日期与年月，同样用 Intl.DateTimeFormat('zh-CN') 生成。
+const FULL_DATE = new Intl.DateTimeFormat('zh-CN', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
+const YEAR_MONTH = new Intl.DateTimeFormat('zh-CN', { timeZone: 'UTC', year: 'numeric', month: 'numeric' });
+const part = (parts, type) => parts.find((p) => p.type === type).value;
+
+/** 2027-06-10 → “2027 年 6 月 10 日” */
+export function fullDate(date) {
+  const parts = FULL_DATE.formatToParts(asDate(date));
+  return `${part(parts, 'year')} 年 ${part(parts, 'month')} 月 ${part(parts, 'day')} 日`;
+}
+
+/** 2027-06 → “2027 年 6 月” */
+export function yearMonth(month) {
+  const parts = YEAR_MONTH.formatToParts(asDate(`${month}-01`));
+  return `${part(parts, 'year')} 年 ${part(parts, 'month')} 月`;
+}
+
+/** 某一时刻在指定时区的“YYYY-MM-DD HH:mm”（导出时间，A-6）。 */
+export function localMinute(instant, timeZone) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  }).formatToParts(instant);
+  return `${part(parts, 'year')}-${part(parts, 'month')}-${part(parts, 'day')} ${part(parts, 'hour')}:${part(parts, 'minute')}`;
+}

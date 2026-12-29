@@ -43,4 +43,7 @@ export const REASON_TEXT = {
   before_check_in: '早于进园日',
   after_today: '晚于今天',
   invalid_phone: '须为 11 位手机号或手机号后四位数字',
+  invalid_month: '须为 YYYY-MM 格式的年月',
+  before_first: '早于系统中最早有结算的月份',
+  after_current: '晚于本月',
 };

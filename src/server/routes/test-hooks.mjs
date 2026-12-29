@@ -11,7 +11,7 @@ import { checkCustomer } from '../../domain/customer.mjs';
 import { planBackfill, formatResult, FATAL, dbFailure } from '../../domain/backfill.mjs';
 
 export const TEST_NURSERY = /^T[0-9A-Z]{3,15}$/;
-const ROLES = ['front', 'supervisor'];
+const ROLES = ['front', 'supervisor', 'finance'];
 
 const invalid = (res, message) => sendError(res, 422, 'validation_failed', message);
 
@@ -23,10 +23,15 @@ export const testHookRoutes = [
       const { login, name, role, password } = body;
       if (typeof login !== 'string' || !login.startsWith('test-') || login.length > 64) return invalid(res, '测试账号必须以 test- 开头。');
       if (typeof name !== 'string' || !name.trim()) return invalid(res, '请填写姓名。');
-      if (!ROLES.includes(role)) return invalid(res, '角色只能是 front 或 supervisor。');
+      if (!ROLES.includes(role)) return invalid(res, '角色只能是 front、supervisor 或 finance。');
       if (typeof password !== 'string' || !password) return invalid(res, '请填写密码。');
-      const inserted = await repo.upsertAccount(pool, { login, name, role, passwordHash: await hashPassword(password) });
-      return sendJson(res, inserted ? 201 : 200, { account: accountView({ login, name, role }) });
+      // 所属苗圃（005 计划 5.9）：只能与主管一起给，只能是测试苗圃；null 清除，不带这个键时保留原值
+      const nursery = Object.hasOwn(body, 'nursery') ? body.nursery : undefined;
+      if (nursery !== undefined && nursery !== null && (role !== 'supervisor' || typeof nursery !== 'string' || !TEST_NURSERY.test(nursery))) {
+        return invalid(res, '只有主管可以设定所属苗圃，且只能是测试苗圃（T 开头）。');
+      }
+      const saved = await repo.upsertAccount(pool, { login, name, role, passwordHash: await hashPassword(password), nursery });
+      return sendJson(res, saved.inserted ? 201 : 200, { account: accountView({ login, name, role, nursery: saved.nursery }) });
     },
   },
   {

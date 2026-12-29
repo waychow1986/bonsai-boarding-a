@@ -1,0 +1,202 @@
+{
+ "note": "as test-verify-caiwu, X-Test-Now 2027-07-05, no query parameters",
+ "writes": [
+  {
+   "label": "记通知",
+   "request": "POST /api/v1/orders/JY27TVQS0003/notices",
+   "body": {
+    "date": "2027-07-01"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "出园",
+   "request": "POST /api/v1/orders/JY27TVQS0003/checkout",
+   "body": {
+    "checkOut": "2027-07-05"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "一起结账",
+   "request": "POST /api/v1/checkout-groups",
+   "body": {
+    "orderIds": [
+     "JY27TVQS0024",
+     "JY27TVQS0025"
+    ],
+    "checkOut": "2027-07-05"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "续寄",
+   "request": "POST /api/v1/orders/JY27TVQS0003/renewal",
+   "body": {
+    "renewOn": "2027-07-05",
+    "newPickupDate": "2027-07-20"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "转待处置",
+   "request": "POST /api/v1/orders/JY27TVQS0003/transfer",
+   "body": {},
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "登记参展暂停",
+   "request": "POST /api/v1/orders/JY27TVQS0003/pauses",
+   "body": {
+    "startsOn": "2027-07-06",
+    "returnsOn": "2027-07-08"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "修改回园日",
+   "request": "PATCH /api/v1/orders/JY27TVQS0021/pauses/1",
+   "body": {
+    "returnsOn": "2027-06-23"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "撤销暂停",
+   "request": "POST /api/v1/orders/JY27TVQS0021/pauses/1/revoke",
+   "body": {},
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "作废",
+   "request": "POST /api/v1/orders/JY27TVQS0003/void",
+   "body": {
+    "reason": "测试"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "转苗圃",
+   "request": "POST /api/v1/orders/JY27TVQS0003/move",
+   "body": {
+    "toNursery": "TVLS"
+   },
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "财务账号不能办理寄养单业务。",
+     "reason": "finance_read_only"
+    }
+   }
+  },
+  {
+   "label": "导出寄养单",
+   "request": "GET /api/v1/exports/orders",
+   "status": 403,
+   "response": {
+    "error": {
+     "code": "forbidden",
+     "message": "只有主管可以导出寄养单。"
+    }
+   }
+  }
+ ],
+ "reads": [
+  {
+   "path": "/api/v1/orders",
+   "status": 200
+  },
+  {
+   "path": "/api/v1/orders/JY27TVQS0003",
+   "status": 200,
+   "permissions": {
+    "canCheckout": false,
+    "canRenew": false,
+    "canNote": false,
+    "canTransfer": false,
+    "transferDeniedReason": "finance",
+    "canPause": false,
+    "pauseDeniedReason": "finance",
+    "canVoid": false,
+    "voidDeniedReason": "finance",
+    "canMove": false,
+    "moveDeniedReason": "finance",
+    "actionsDeniedReason": "finance"
+   }
+  },
+  {
+   "path": "/api/v1/orders/JY27TVQS0012/settlement",
+   "status": 200
+  }
+ ],
+ "ordersUnchangedAfter": {
+  "JY27TVQS0003": true,
+  "JY27TVQS0021": true,
+  "JY27TVQS0024": true,
+  "JY27TVQS0025": true
+ }
+}

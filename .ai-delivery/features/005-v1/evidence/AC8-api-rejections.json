@@ -1,0 +1,271 @@
+{
+ "note": "POST /api/v1/checkout-groups as front, X-Test-Now 2027-06-20",
+ "cases": [
+  {
+   "label": "不同电话 G1+G4",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0017"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVQS0017",
+       "code": "phone_mismatch",
+       "message": "客户电话与本单不同，不能一起结。"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "不同苗圃 G1+G3",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVLS0004"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVLS0004",
+       "code": "nursery_mismatch",
+       "message": "苗圃不同（TVLS），不能一起结。",
+       "args": {
+        "nursery": "TVLS"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "没有客户资料 G1+G5",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0018"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVQS0018",
+       "code": "no_customer",
+       "message": "这张单没有客户资料，不能和其他单子一起结账。"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "本单没有客户资料 G5+G1",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0018",
+     "JY27TVQS0015"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVQS0018",
+       "code": "no_customer",
+       "message": "这张单没有客户资料，不能和其他单子一起结账。"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "已结算 G1+G6",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0019"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVQS0019",
+       "code": "order_closed",
+       "message": "这张单子已经结算，不能再一起结账。"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "已作废 G1+G7",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0020"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVQS0020",
+       "code": "order_voided",
+       "message": "这张单子已作废，不能一起结账。"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "出园日在暂停中 G1+G8",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0021"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVQS0021",
+       "code": "in_pause",
+       "message": "盆栽还在参展暂停中（2027-06-18 外出，2027-06-22 回园），2027-06-19 至 2027-06-21 不能作为出园日。请在 2027-06-22 回园当天或以后登记出园。",
+       "args": {
+        "startsOn": "2027-06-18",
+        "returnsOn": "2027-06-22"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "label": "G1+G2+G4 混合",
+   "request": {
+    "orderIds": [
+     "JY27TVQS0015",
+     "JY27TVQS0016",
+     "JY27TVQS0017"
+    ],
+    "checkOut": "2027-06-20"
+   },
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVQS0017",
+       "code": "phone_mismatch",
+       "message": "客户电话与本单不同，不能一起结。"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "ordersAfter": {
+  "JY27TVQS0015": {
+   "status": {
+    "code": "awaiting_pickup",
+    "label": "待取",
+    "overdueDays": 5,
+    "daysToCustody": 1
+   },
+   "checkOut": null,
+   "checkoutGroup": null
+  },
+  "JY27TVQS0016": {
+   "status": {
+    "code": "boarding",
+    "label": "在养",
+    "daysToPickup": 10
+   },
+   "checkOut": null,
+   "checkoutGroup": null
+  },
+  "JY27TVLS0004": {
+   "status": {
+    "code": "boarding",
+    "label": "在养",
+    "daysToPickup": 10
+   },
+   "checkOut": null,
+   "checkoutGroup": null
+  },
+  "JY27TVQS0017": {
+   "status": {
+    "code": "boarding",
+    "label": "在养",
+    "daysToPickup": 10
+   },
+   "checkOut": null,
+   "checkoutGroup": null
+  },
+  "JY27TVQS0018": {
+   "status": {
+    "code": "boarding",
+    "label": "在养",
+    "daysToPickup": 10
+   },
+   "checkOut": null,
+   "checkoutGroup": null
+  },
+  "JY27TVQS0021": {
+   "status": {
+    "code": "boarding",
+    "label": "在养",
+    "daysToPickup": 10
+   },
+   "checkOut": null,
+   "checkoutGroup": null
+  }
+ },
+ "G1SettlementAfter": {
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "not_found",
+    "message": "这张单子还没有结算。"
+   }
+  }
+ }
+}

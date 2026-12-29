@@ -40,6 +40,10 @@ async function render() {
       h('h1', {}, `办理续寄 · ${order.id} `, status.node),
       h('span', { class: 'muted' }, '客户电话说再寄放一段时间：原单在续寄当天结算并结束，盆栽不动，开一张新单从续寄当天起单独计费。'))),
   );
+  if (permissions.actionsDeniedReason === 'finance') {
+    main.append(h('div', { class: 'alert warn', role: 'alert' }, '财务账号不能办理寄养单业务。 ', h('a', { href: base }, '返回单子详情')));
+    return;
+  }
   if (!permissions.canRenew) {
     const text = order.status.code === 'voided' ? '已作废的单子不能办理续寄。 ' : '已结束的单子不能办理续寄。 ';
     main.append(h('div', { class: 'alert warn', role: 'alert' }, text, h('a', { href: base }, '返回单子详情')));

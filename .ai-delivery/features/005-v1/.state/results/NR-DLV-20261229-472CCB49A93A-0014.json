@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查的五条意见与产品负责人对一起结账序号超过 99 的回答修订编码计划第 2 版：迁移排除新约束避免每次启动重建、回退期间账号脚本的约束注意事项、styles.xml 结构单元测试、本单不存在或停用时的比较规则、财务拒绝位于查询参数检查之后。",
+  "asks": [],
+  "outputs": [".ai-delivery/features/005-v1/plan.md"],
+  "narrowings": []
+}

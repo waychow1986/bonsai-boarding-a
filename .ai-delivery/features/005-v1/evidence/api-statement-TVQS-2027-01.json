@@ -1,0 +1,343 @@
+{
+ "request": "GET /api/v1/statements?nursery=TVQS&month=2027-01 as fin X-Test-Now 2027-07-05",
+ "status": 200,
+ "body": {
+  "today": "2027-07-05",
+  "timeZone": "Asia/Shanghai",
+  "nursery": "TVQS",
+  "month": "2027-01",
+  "isCurrentMonth": false,
+  "options": {
+   "nurseries": [
+    "TVBG",
+    "TVLS",
+    "TVQS"
+   ],
+   "months": {
+    "from": "2026-12",
+    "to": "2027-07"
+   }
+  },
+  "summary": {
+   "total": "665.0",
+   "count": 9,
+   "checkoutCount": 9,
+   "renewalCount": 0,
+   "gapCount": 6,
+   "voidGapCount": 1,
+   "groupCount": 0,
+   "groupOrderCount": 0,
+   "pauseDays": 3
+  },
+  "totals": {
+   "normal": "609.00",
+   "largeExtra": "0.00",
+   "surcharge": "56.00",
+   "minimumFillDays": 0,
+   "minimumFill": "0.00",
+   "rounding": "0.00",
+   "pauseDays": 3,
+   "total": "665.0"
+  },
+  "lateEntries": [
+   {
+    "id": "JY27TVQS0004",
+    "kind": "checkout",
+    "settledOn": "2027-01-31",
+    "confirmedOn": "2027-02-02"
+   }
+  ],
+  "sections": [
+   {
+    "kind": "system",
+    "year": 2026,
+    "firstId": "JY26TVQS0001",
+    "minId": "JY26TVQS0002",
+    "maxId": "JY26TVQS0003",
+    "rows": [
+     {
+      "type": "order",
+      "id": "JY26TVQS0002",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-04",
+      "confirmedOn": "2027-01-04",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "132.00",
+       "largeExtra": "0.00",
+       "surcharge": "32.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "164.0",
+      "group": null
+     },
+     {
+      "type": "order",
+      "id": "JY26TVQS0003",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-02",
+      "confirmedOn": "2027-01-02",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "120.00",
+       "largeExtra": "0.00",
+       "surcharge": "24.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "144.0",
+      "group": null
+     }
+    ]
+   },
+   {
+    "kind": "system",
+    "year": 2027,
+    "firstId": "JY27TVQS0001",
+    "minId": "JY27TVQS0001",
+    "maxId": "JY27TVQS0011",
+    "rows": [
+     {
+      "type": "order",
+      "id": "JY27TVQS0001",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-12",
+      "confirmedOn": "2027-01-12",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "20.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 3
+      },
+      "total": "20.0",
+      "group": null
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0002",
+      "reason": "voided",
+      "voided": {
+       "on": "2027-01-08",
+       "byName": "核验主管",
+       "reason": "客户取消"
+      }
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0003",
+      "reason": "unsettled",
+      "status": {
+       "code": "custody",
+       "label": "代管"
+      }
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0004",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-31",
+      "confirmedOn": "2027-02-02",
+      "late": true,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "130.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "130.0",
+      "group": null
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0005",
+      "reason": "other_month",
+      "month": "2027-02"
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0006",
+      "reason": "other_month",
+      "month": "2027-02"
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0007",
+      "reason": "unused"
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0008",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-15",
+      "confirmedOn": "2027-01-15",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "40.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "40.0",
+      "group": null
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0009",
+      "idSource": "system",
+      "formerIds": [
+       {
+        "id": "JY27TVLS0002",
+        "movedOn": "2027-01-08"
+       }
+      ],
+      "kind": "checkout",
+      "settledOn": "2027-01-20",
+      "confirmedOn": "2027-01-20",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "45.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "45.0",
+      "group": null
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0010",
+      "reason": "unsettled",
+      "status": {
+       "code": "custody",
+       "label": "代管"
+      }
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0011",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-25",
+      "confirmedOn": "2027-01-25",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "100.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "100.0",
+      "group": null
+     }
+    ]
+   },
+   {
+    "kind": "legacy",
+    "rows": [
+     {
+      "type": "order",
+      "id": "TVQS-00901",
+      "idSource": "legacy",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-10",
+      "confirmedOn": "2027-01-10",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "10.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "10.0",
+      "group": null
+     },
+     {
+      "type": "order",
+      "id": "TVQS-00902",
+      "idSource": "legacy",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-01-11",
+      "confirmedOn": "2027-01-11",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "12.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "12.0",
+      "group": null
+     }
+    ]
+   }
+  ],
+  "groups": []
+ }
+}
