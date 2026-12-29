@@ -1,0 +1,39 @@
+{
+ "request": "POST /api/v1/session for each test identity (passwords not recorded)",
+ "responses": {
+  "front": {
+   "account": {
+    "login": "test-verify-qiantai",
+    "name": "核验前台",
+    "role": "front",
+    "roleLabel": "前台"
+   }
+  },
+  "sup": {
+   "account": {
+    "login": "test-verify-zhuguan",
+    "name": "核验主管",
+    "role": "supervisor",
+    "roleLabel": "主管",
+    "nursery": "TVQS"
+   }
+  },
+  "supwu": {
+   "account": {
+    "login": "test-verify-zhuguan-wu",
+    "name": "核验主管（未登记苗圃）",
+    "role": "supervisor",
+    "roleLabel": "主管",
+    "nursery": null
+   }
+  },
+  "fin": {
+   "account": {
+    "login": "test-verify-caiwu",
+    "name": "核验财务",
+    "role": "finance",
+    "roleLabel": "财务"
+   }
+  }
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "sameGroupConcurrent": [
+  {
+   "status": 201,
+   "body": {
+    "group": {
+     "id": "HJ270620TVLS01",
+     "nursery": "TVLS",
+     "checkOut": "2027-06-20",
+     "total": "152.0",
+     "orders": [
+      {
+       "id": "JY27TVLS0005",
+       "customerName": "并发W1",
+       "careDays": 19,
+       "total": "76.0"
+      },
+      {
+       "id": "JY27TVLS0006",
+       "customerName": "并发W2",
+       "careDays": 19,
+       "total": "76.0"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "status": 409,
+   "body": {
+    "error": {
+     "code": "group_checkout_rejected",
+     "message": "这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。",
+     "orders": [
+      {
+       "id": "JY27TVLS0005",
+       "code": "order_closed",
+       "message": "这张单子已经结算，不能再一起结账。"
+      },
+      {
+       "id": "JY27TVLS0006",
+       "code": "order_closed",
+       "message": "这张单子已经结算，不能再一起结账。"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "differentGroupsConcurrent": [
+  {
+   "status": 201,
+   "body": {
+    "group": {
+     "id": "HJ270620TVLS02",
+     "nursery": "TVLS",
+     "checkOut": "2027-06-20",
+     "total": "152.0",
+     "orders": [
+      {
+       "id": "JY27TVLS0007",
+       "customerName": "并发W3",
+       "careDays": 19,
+       "total": "76.0"
+      },
+      {
+       "id": "JY27TVLS0008",
+       "customerName": "并发W4",
+       "careDays": 19,
+       "total": "76.0"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "status": 201,
+   "body": {
+    "group": {
+     "id": "HJ270620TVLS03",
+     "nursery": "TVLS",
+     "checkOut": "2027-06-20",
+     "total": "152.0",
+     "orders": [
+      {
+       "id": "JY27TVLS0009",
+       "customerName": "并发W5",
+       "careDays": 19,
+       "total": "76.0"
+      },
+      {
+       "id": "JY27TVLS0010",
+       "customerName": "并发W6",
+       "careDays": 19,
+       "total": "76.0"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "TVLS_2027_06_groups": [
+  {
+   "id": "HJ270620TVLS01",
+   "checkOut": "2027-06-20",
+   "orders": [
+    {
+     "id": "JY27TVLS0005",
+     "total": "76.0"
+    },
+    {
+     "id": "JY27TVLS0006",
+     "total": "76.0"
+    }
+   ],
+   "total": "152.0"
+  },
+  {
+   "id": "HJ270620TVLS02",
+   "checkOut": "2027-06-20",
+   "orders": [
+    {
+     "id": "JY27TVLS0007",
+     "total": "76.0"
+    },
+    {
+     "id": "JY27TVLS0008",
+     "total": "76.0"
+    }
+   ],
+   "total": "152.0"
+  },
+  {
+   "id": "HJ270620TVLS03",
+   "checkOut": "2027-06-20",
+   "orders": [
+    {
+     "id": "JY27TVLS0009",
+     "total": "76.0"
+    },
+    {
+     "id": "JY27TVLS0010",
+     "total": "76.0"
+    }
+   ],
+   "total": "152.0"
+  }
+ ],
+ "TVLS_summary": {
+  "total": "456.0",
+  "count": 6,
+  "checkoutCount": 6,
+  "renewalCount": 0,
+  "gapCount": 0,
+  "voidGapCount": 0,
+  "groupCount": 3,
+  "groupOrderCount": 6,
+  "pauseDays": 0
+ }
+}

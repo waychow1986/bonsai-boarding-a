@@ -1,0 +1,22 @@
+{
+ "createdTVLSorder": "JY27TVLS0011",
+ "nurseryFilterOptions": [
+  "全部苗圃",
+  "TVBG",
+  "TVLS",
+  "TVQS"
+ ],
+ "ordersExportFile": "寄养单_2027-07-05.xlsx",
+ "voidResult": {
+  "on": "2027-07-05",
+  "byName": "核验主管",
+  "reason": "核验主管作废其他苗圃的单"
+ },
+ "status": {
+  "code": "voided",
+  "label": "已作废",
+  "voidedOn": "2027-07-05",
+  "voidedByName": "核验主管"
+ },
+ "note": "void/transfer by supervisor during seeding: JY27TVQS0002 void 200, JY27TVQS0020 void 200, JY27TVQS0026 transfer 200 (seed-api-log.json)"
+}

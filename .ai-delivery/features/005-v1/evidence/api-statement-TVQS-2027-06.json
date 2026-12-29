@@ -1,0 +1,332 @@
+{
+ "request": "GET /api/v1/statements?nursery=TVQS&month=2027-06 as fin X-Test-Now 2027-07-05",
+ "status": 200,
+ "body": {
+  "today": "2027-07-05",
+  "timeZone": "Asia/Shanghai",
+  "nursery": "TVQS",
+  "month": "2027-06",
+  "isCurrentMonth": false,
+  "options": {
+   "nurseries": [
+    "TVBG",
+    "TVLS",
+    "TVQS"
+   ],
+   "months": {
+    "from": "2026-12",
+    "to": "2027-07"
+   }
+  },
+  "summary": {
+   "total": "507.7",
+   "count": 8,
+   "checkoutCount": 8,
+   "renewalCount": 0,
+   "gapCount": 4,
+   "voidGapCount": 1,
+   "groupCount": 2,
+   "groupOrderCount": 4,
+   "pauseDays": 0
+  },
+  "totals": {
+   "normal": "396.65",
+   "largeExtra": "89.725",
+   "surcharge": "15.00",
+   "minimumFillDays": 2,
+   "minimumFill": "6.30",
+   "rounding": "0.025",
+   "pauseDays": 0,
+   "total": "507.7"
+  },
+  "lateEntries": [],
+  "sections": [
+   {
+    "kind": "system",
+    "year": 2027,
+    "firstId": "JY27TVQS0001",
+    "minId": "JY27TVQS0012",
+    "maxId": "JY27TVQS0023",
+    "rows": [
+     {
+      "type": "order",
+      "id": "JY27TVQS0012",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-10",
+      "confirmedOn": "2027-06-10",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "66.50",
+       "largeExtra": "22.225",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "-0.025",
+       "pauseDays": 0
+      },
+      "total": "88.7",
+      "group": null
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0013",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-07",
+      "confirmedOn": "2027-06-07",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "60.00",
+       "largeExtra": "30.00",
+       "surcharge": "15.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "105.0",
+      "group": null
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0014",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-09",
+      "confirmedOn": "2027-06-09",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "3.15",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 2,
+        "amount": "6.30"
+       },
+       "rounding": "0.05",
+       "pauseDays": 0
+      },
+      "total": "9.5",
+      "group": null
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0015",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-20",
+      "confirmedOn": "2027-06-20",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "76.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "76.0",
+      "group": {
+       "id": "HJ270620TVQS01",
+       "size": 2,
+       "total": "188.5"
+      }
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0016",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-20",
+      "confirmedOn": "2027-06-20",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "75.00",
+       "largeExtra": "37.50",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "112.5",
+      "group": {
+       "id": "HJ270620TVQS01",
+       "size": 2,
+       "total": "188.5"
+      }
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0017",
+      "reason": "unsettled",
+      "status": {
+       "code": "awaiting_pickup",
+       "label": "待取"
+      }
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0018",
+      "reason": "unsettled",
+      "status": {
+       "code": "awaiting_pickup",
+       "label": "待取"
+      }
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0019",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-10",
+      "confirmedOn": "2027-06-10",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "36.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "36.0",
+      "group": null
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0020",
+      "reason": "voided",
+      "voided": {
+       "on": "2027-06-02",
+       "byName": "核验主管",
+       "reason": "客户改主意"
+      }
+     },
+     {
+      "type": "gap",
+      "id": "JY27TVQS0021",
+      "reason": "unsettled",
+      "status": {
+       "code": "awaiting_pickup",
+       "label": "待取"
+      }
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0022",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-20",
+      "confirmedOn": "2027-06-20",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "40.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "40.0",
+      "group": {
+       "id": "HJ270620TVQS02",
+       "size": 2,
+       "total": "80.0"
+      }
+     },
+     {
+      "type": "order",
+      "id": "JY27TVQS0023",
+      "idSource": "system",
+      "formerIds": [],
+      "kind": "checkout",
+      "settledOn": "2027-06-20",
+      "confirmedOn": "2027-06-20",
+      "late": false,
+      "renewedTo": null,
+      "breakdown": {
+       "normal": "40.00",
+       "largeExtra": "0.00",
+       "surcharge": "0.00",
+       "minimumFill": {
+        "days": 0,
+        "amount": "0.00"
+       },
+       "rounding": "0.00",
+       "pauseDays": 0
+      },
+      "total": "40.0",
+      "group": {
+       "id": "HJ270620TVQS02",
+       "size": 2,
+       "total": "80.0"
+      }
+     }
+    ]
+   }
+  ],
+  "groups": [
+   {
+    "id": "HJ270620TVQS01",
+    "checkOut": "2027-06-20",
+    "orders": [
+     {
+      "id": "JY27TVQS0015",
+      "total": "76.0"
+     },
+     {
+      "id": "JY27TVQS0016",
+      "total": "112.5"
+     }
+    ],
+    "total": "188.5"
+   },
+   {
+    "id": "HJ270620TVQS02",
+    "checkOut": "2027-06-20",
+    "orders": [
+     {
+      "id": "JY27TVQS0022",
+      "total": "40.0"
+     },
+     {
+      "id": "JY27TVQS0023",
+      "total": "40.0"
+     }
+    ],
+    "total": "80.0"
+   }
+  ]
+ }
+}

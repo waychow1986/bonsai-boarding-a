@@ -1,0 +1,72 @@
+{
+ "note": "accounts created through POST /api/test/accounts (same upsert as the ops account script per plan 7.3); password generated at random and not recorded",
+ "createFin": {
+  "status": 201,
+  "body": {
+   "account": {
+    "login": "test-e2e-verify-fin",
+    "name": "核验新财务",
+    "role": "finance",
+    "roleLabel": "财务"
+   }
+  }
+ },
+ "createSup": {
+  "status": 201,
+  "body": {
+   "account": {
+    "login": "test-e2e-verify-sup",
+    "name": "核验新主管",
+    "role": "supervisor",
+    "roleLabel": "主管",
+    "nursery": null
+   }
+  }
+ },
+ "setNursery": {
+  "status": 200,
+  "body": {
+   "account": {
+    "login": "test-e2e-verify-sup",
+    "name": "核验新主管",
+    "role": "supervisor",
+    "roleLabel": "主管",
+    "nursery": "TVQS"
+   }
+  }
+ },
+ "finNurseryRejected": {
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "validation_failed",
+    "message": "只有主管可以设定所属苗圃，且只能是测试苗圃（T 开头）。"
+   }
+  }
+ },
+ "fin": {
+  "nav": "寄养单 对账单",
+  "header": "苗圃寄养 寄养单 对账单 财务核验新财务（test-e2e-verify-fin）退出",
+  "tvlsHeadings": [
+   "月度对账单",
+   "TVLS · 2027 年 6 月 对账单",
+   "本月一起结账（3 组）"
+  ]
+ },
+ "sup": {
+  "nav": "寄养单 对账单",
+  "header": "苗圃寄养 寄养单 对账单 主管核验新主管（test-e2e-verify-sup）退出",
+  "tvlsHeadings": [
+   "月度对账单",
+   "只能查看本苗圃的对账单"
+  ]
+ },
+ "deleteFin": {
+  "status": 204,
+  "body": ""
+ },
+ "deleteSup": {
+  "status": 204,
+  "body": ""
+ }
+}

@@ -1,0 +1,331 @@
+{
+ "future": {
+  "query": "?nursery=TVQS&month=2027-08",
+  "alert": "对账单条件不合要求\n月份不合要求：晚于本月（可选 2026 年 12 月至 2027 年 7 月）（条件：月份）\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：月份晚于本月。",
+     "params": [
+      {
+       "name": "month",
+       "reason": "after_current"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "before-first": {
+  "query": "?nursery=TVQS&month=1999-12",
+  "alert": "对账单条件不合要求\n月份不合要求：早于系统中最早有结算的月份（可选 2026 年 12 月至 2027 年 7 月）（条件：月份）\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：月份早于系统中最早有结算的月份。",
+     "params": [
+      {
+       "name": "month",
+       "reason": "before_first"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "month-bad-format": {
+  "query": "?nursery=TVQS&month=2027-13",
+  "alert": "对账单条件不合要求\n月份不合要求：须为 YYYY-MM 格式的年月（条件：月份）\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：月份须为 YYYY-MM 格式的年月。",
+     "params": [
+      {
+       "name": "month",
+       "reason": "invalid_month"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "nursery-unknown": {
+  "query": "?nursery=TVXX&month=2027-06",
+  "alert": "对账单条件不合要求\n苗圃不合要求：不是可选的苗圃（条件：苗圃）\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：苗圃不存在。",
+     "params": [
+      {
+       "name": "nursery",
+       "reason": "not_found"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "nursery-empty": {
+  "query": "?nursery=&month=2027-06",
+  "alert": "对账单条件不合要求\n苗圃不合要求：为空（条件：苗圃）\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：苗圃为空。",
+     "params": [
+      {
+       "name": "nursery",
+       "reason": "empty"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "nursery-twice": {
+  "query": "?nursery=TVQS&nursery=TVLS&month=2027-06",
+  "alert": "对账单条件不合要求\n苗圃不合要求：重复出现（条件：苗圃）\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：苗圃重复出现。",
+     "params": [
+      {
+       "name": "nursery",
+       "reason": "duplicated"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "unknown-param": {
+  "query": "?nursery=TVQS&month=2027-06&foo=1",
+  "alert": "对账单条件不合要求\n条件不合要求：有不认识的条件 foo\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：foo不认识。",
+     "params": [
+      {
+       "name": "foo",
+       "reason": "unknown"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "both-bad": {
+  "query": "?nursery=qs&month=abc",
+  "alert": "对账单条件不合要求\n苗圃不合要求：不是可选的苗圃（条件：苗圃）\n月份不合要求：须为 YYYY-MM 格式的年月（条件：月份）\n请重新选择苗圃与月份。没有显示任何单子与金额。",
+  "hasAmounts": true,
+  "hasTable": 0,
+  "exportDisabled": true,
+  "selects": {
+   "nursery": "",
+   "month": ""
+  },
+  "api": {
+   "status": 400,
+   "body": {
+    "error": {
+     "code": "invalid_query",
+     "message": "对账单条件不合要求：苗圃不存在；月份须为 YYYY-MM 格式的年月。",
+     "params": [
+      {
+       "name": "nursery",
+       "reason": "not_found"
+      },
+      {
+       "name": "month",
+       "reason": "invalid_month"
+      }
+     ],
+     "options": {
+      "nurseries": [
+       "TVBG",
+       "TVLS",
+       "TVQS"
+      ],
+      "months": {
+       "from": "2026-12",
+       "to": "2027-07"
+      }
+     }
+    }
+   }
+  }
+ },
+ "defaultFinance": {
+  "nursery": "TVBG",
+  "month": "2027-06",
+  "nurseryOptions": [
+   "TVBG",
+   "TVLS",
+   "TVQS"
+  ],
+  "monthOptions": [
+   "2027 年 7 月（本月）",
+   "2027 年 6 月",
+   "2027 年 5 月",
+   "2027 年 4 月",
+   "2027 年 3 月",
+   "2027 年 2 月",
+   "2027 年 1 月",
+   "2026 年 12 月"
+  ],
+  "monthValues": [
+   "2027-07",
+   "2027-06",
+   "2027-05",
+   "2027-04",
+   "2027-03",
+   "2027-02",
+   "2027-01",
+   "2026-12"
+  ]
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "status": {
+  "status": "ok",
+  "readAt": "2026-12-29T14:04:37.309677278Z",
+  "reason": null,
+  "logsReadAt": "2026-12-29T14:04:37.309677278Z",
+  "lines": 16388,
+  "droppedOldest": 0,
+  "pending": false,
+  "refreshSeconds": 30,
+  "gaps": []
+ },
+ "linesScanned": 16388,
+ "timeRange": [
+  "2026-12-29T13:46:34.562865049Z",
+  "2026-12-29T14:04:35.084726757Z"
+ ],
+ "linesMentioningStatements": 188,
+ "linesMentioningCheckoutGroups": 58,
+ "searched": [
+  "张一起",
+  "王二组",
+  "核验甲",
+  "核验乙",
+  "核验丙",
+  "核验丁",
+  "李别人",
+  "赵口径",
+  "孙待处置",
+  "并发W",
+  "13900001111",
+  "13900002222",
+  "13900003333",
+  "13900004444",
+  "13900005555",
+  "13900006666",
+  "13900007777",
+  "13900008888"
+ ],
+ "hits": [],
+ "sampleLines": [
+  {
+   "time": "2026-12-29T13:48:12.397888614Z",
+   "service": "web",
+   "instance": "web-f96bf75fc-vcbss",
+   "text": "{\"time\":\"2026-12-29T13:48:12.397Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/checkout-groups\",\"status\":201,\"ms\":14}"
+  },
+  {
+   "time": "2026-12-29T13:48:12.450271932Z",
+   "service": "web",
+   "instance": "web-f96bf75fc-vcbss",
+   "text": "{\"time\":\"2026-12-29T13:48:12.450Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/checkout-groups/:groupId\",\"status\":200,\"ms\":3}"
+  },
+  {
+   "time": "2026-12-29T13:48:12.546821814Z",
+   "service": "web",
+   "instance": "web-f96bf75fc-vcbss",
+   "text": "{\"time\":\"2026-12-29T13:48:12.546Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/api/v1/checkout-groups/:groupId\",\"status\":200,\"ms\":5}"
+  },
+  {
+   "time": "2026-12-29T13:48:12.670504946Z",
+   "service": "web",
+   "instance": "web-f96bf75fc-vcbss",
+   "text": "{\"time\":\"2026-12-29T13:48:12.670Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/checkout-groups/:groupId\",\"status\":200,\"ms\":3}"
+  },
+  {
+   "time": "2026-12-29T13:48:12.745505466Z",
+   "service": "web",
+   "instance": "web-f96bf75fc-vcbss",
+   "text": "{\"time\":\"2026-12-29T13:48:12.745Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/api/v1/checkout-groups/:groupId\",\"status\":200,\"ms\":5}"
+  },
+  {
+   "time": "2026-12-29T13:48:13.112397045Z",
+   "service": "web",
+   "instance": "web-f96bf75fc-vcbss",
+   "text": "{\"time\":\"2026-12-29T13:48:13.112Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"POST\",\"route\":\"/api/v1/checkout-groups\",\"status\":403,\"ms\":3}"
+  }
+ ]
+}

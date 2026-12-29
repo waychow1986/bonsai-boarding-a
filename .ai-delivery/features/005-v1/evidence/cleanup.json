@@ -1,0 +1,24 @@
+{
+ "TVQS": {
+  "status": 200,
+  "body": {
+   "deletedOrders": 30
+  }
+ },
+ "TVLS": {
+  "status": 200,
+  "body": {
+   "deletedOrders": 10
+  }
+ },
+ "TVBG": {
+  "status": 200,
+  "body": {
+   "deletedOrders": 160
+  }
+ },
+ "statementsAfter": {
+  "status": 200,
+  "nurseries": []
+ }
+}
