@@ -10,6 +10,8 @@ import { orderRoutes } from './routes/orders.mjs';
 import { actionRoutes } from './routes/actions.mjs';
 import { testHookRoutes } from './routes/test-hooks.mjs';
 import { pageRoutes, serveAsset, loginRedirect } from './routes/pages.mjs';
+import { statementRoutes } from './routes/statements.mjs';
+import { checkoutGroupRoutes } from './routes/checkout-groups.mjs';
 
 function compile(route) {
   const names = [];
@@ -20,7 +22,9 @@ function compile(route) {
   return { ...route, regex: new RegExp(`^${source}$`), names };
 }
 
-const ROUTES = [...sessionRoutes, ...orderRoutes, ...actionRoutes, ...testHookRoutes, ...pageRoutes].map(compile);
+const ROUTES = [
+  ...sessionRoutes, ...orderRoutes, ...actionRoutes, ...statementRoutes, ...checkoutGroupRoutes, ...testHookRoutes, ...pageRoutes,
+].map(compile);
 
 function match(method, pathname) {
   let pathMatched = false;
@@ -57,7 +61,9 @@ export function createApp({ pool, config, log, systemNow = () => new Date() }) {
       return { account: null, sessionHash: null, expired: true };
     }
     await repo.touchSession(pool, hash, clock.authNow);
-    return { account: { login: session.login, name: session.name, role: session.role }, sessionHash: hash, expired: false };
+    return {
+      account: { login: session.login, name: session.name, role: session.role, nursery: session.nursery ?? null }, sessionHash: hash, expired: false,
+    };
   }
 
   async function handle(req, res, url, meta) {

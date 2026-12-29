@@ -1,12 +1,12 @@
 # 盆栽寄养
 
-苗圃的盆栽寄养服务：客户把盆栽寄放在苗圃，按天付养护费，到期取回。本仓库包含业务核心模块和前台、主管使用的网页服务（Node.js，ES 模块）。
+苗圃的盆栽寄养服务：客户把盆栽寄放在苗圃，按天付养护费，到期取回。本仓库包含业务核心模块和前台、主管、财务使用的网页服务（Node.js，ES 模块）。
 
 ## 已有功能
 
 - `src/orders.mjs`：寄养单的登记与查询（`createOrder`、`findOrder`、`listOrders`），数据存在调用方传入的存储对象里（`createStore()`）。行为不变；另把内部校验函数以 `validateOrderInput` 导出，供持久化登记复用同一套规则与消息。
-- 网页服务 `src/server/main.mjs`：登录；寄养单列表（状态筛选含“已作废”、苗圃筛选、单号查找（原单号也能查到）、按客户电话查（完整 11 位或后四位）、每页 20／50／100 条、按进园日（缺省从新到旧）或按状态排序，列表与详情显示客户姓名与电话）；主管导出当前查询结果为 Excel（.xlsx，电话脱敏）；单子详情；记录取回通知；参展暂停（登记、修改回园日、撤销）；登记出园与结算；续寄（新单系统给号）；主管转待处置；主管作废；转苗圃。接口见 `docs/api.md`。
-  - 页面：`/orders`、`/orders/{id}`、`…/checkout`、`…/settlement`、`…/renew`、`…/transfer`、`…/pauses/new`、`…/pauses/{seq}/edit`、`…/pauses/{seq}/revoke`、`…/void`、`…/move`、`/exports/orders`（直接请求导出）。
+- 网页服务 `src/server/main.mjs`：登录；寄养单列表（状态筛选含“已作废”、苗圃筛选、单号查找（原单号也能查到）、按客户电话查（完整 11 位或后四位）、每页 20／50／100 条、按进园日（缺省从新到旧）或按状态排序，列表与详情显示客户姓名与电话）；主管导出当前查询结果为 Excel（.xlsx，电话脱敏）；单子详情；记录取回通知；参展暂停（登记、修改回园日、撤销）；登记出园与结算；续寄（新单系统给号）；主管转待处置；主管作废；转苗圃；出园时同一客户、同一苗圃的几张单一起结账（每张单各自计算，记一个一起结账标识）；财务与苗圃主管的月度对账单（按苗圃、月份列出结算的单子、逐单拆分、断号、一起结账标识与应收合计，可导出 .xlsx；财务只读，看所有苗圃；主管只看所属苗圃；前台看不到）。接口见 `docs/api.md`。
+  - 页面：`/orders`、`/orders/{id}`、`…/checkout`、`…/settlement`、`…/renew`、`…/transfer`、`…/pauses/new`、`…/pauses/{seq}/edit`、`…/pauses/{seq}/revoke`、`…/void`、`…/move`、`/exports/orders`（直接请求导出）、`/statements`（月度对账单）、`/statements/export`（直接导出对账单）、`/checkout-groups/{标识}`（一起结账结果）。
   - 计费、状态、转待处置条件、日期校验在 `src/domain/`（纯函数，金额用 BigInt 定点计算）。
   - 两版计费与代管口径（`src/domain/rule-versions.mjs`）只按日期选用：2027-03-01 起为第 2 版（盆径 35 厘米及以上为大盆、约定取回日之后第 6 个养护日起代管），此前为第 1 版（40 厘米、第 8 个）。结算按出园日（续寄时按续寄日），已结束的单子按出园日，未结束的按今天；没有切换口径的配置或选项。
   - 数据存 PostgreSQL（`src/db/`），启动时自动建表（只建不删）。
@@ -56,7 +56,14 @@ node scripts/accounts.mjs upsert --login qiantai01 --name 王敏 --role front
 node scripts/accounts.mjs upsert --login zhuguan01 --name 李建国 --role supervisor
 ```
 
-`--role` 为 `front`（前台）或 `supervisor`（主管）。对已有账号执行会更新姓名、角色和密码（不解除锁定）。
+`--role` 为 `front`（前台）、`supervisor`（主管）或 `finance`（财务）。对已有账号执行会更新姓名、角色和密码（不解除锁定）。
+
+主管的所属苗圃用 `--nursery <苗圃代码>` 设定（只用于主管）；主管只能查看所属苗圃的对账单，没有登记所属苗圃的主管看不到任何对账单。重设主管密码时不带 `--nursery`，所属苗圃保持不变；把主管改为其他角色时所属苗圃自动清除：
+
+```
+node scripts/accounts.mjs upsert --login caiwu01 --name 王芳 --role finance
+node scripts/accounts.mjs upsert --login zhuguan01 --name 李建国 --role supervisor --nursery QS
+```
 
 ### 正式环境登记新寄养单
 

@@ -29,6 +29,7 @@ let current = new URLSearchParams(location.search);
 let listCtrl = null;
 let listState = { ok: false, total: 0 };
 let isSupervisor = false;
+let isFinance = false;
 let exportButton;
 let exportHelp;
 let exporter;
@@ -300,6 +301,7 @@ function head() {
     h('div', { class: 'page-head' },
       h('div', {}, h('h1', {}, '寄养单'), h('span', { class: 'muted' }, '状态按“今天”的日期自动算出；转待处置只能由主管操作。')),
       h('div', { class: 'head-actions' }, exportButton, exportHelp)),
+    isFinance ? h('div', { class: 'alert info finance-note', id: 'finance-note', role: 'note' }, '财务账号可以查看所有苗圃的寄养单（只读），不能办理寄养单业务。') : null,
     status,
   ];
 }
@@ -345,9 +347,10 @@ async function load() {
 async function start() {
   const me = await loadTopbar();
   isSupervisor = me?.account?.role === 'supervisor';
+  isFinance = me?.account?.role === 'finance';
   clear(main);
   card = h('div', { class: 'card', id: 'list-card' });
-  main.append(...head(), card);
+  main.append(...head().filter(Boolean), card);
   window.addEventListener('popstate', load);
   await load();
 }

@@ -336,6 +336,7 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 | `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
 | `/orders`、`/orders/{id}`、`/orders/{id}/checkout`、`/orders/{id}/settlement`、`/orders/{id}/renew`、`/orders/{id}/transfer` | 列表、详情、登记出园、结算、续寄、转待处置确认 | 302 到 `/login?reason=required&next=…` |
 | `/orders/{id}/pauses/new`、`/orders/{id}/pauses/{seq}/edit`、`/orders/{id}/pauses/{seq}/revoke`、`/orders/{id}/void`、`/orders/{id}/move` | 登记参展暂停、修改回园日、撤销确认、作废、转苗圃 | 同上 |
+| `/statements`、`/statements/export`、`/checkout-groups/{groupId}`（005） | 月度对账单（地址上的 `nursery`、`month` 原样交给接口）、直接导出对账单、一起结账结果页 | 同上 |
 | `/exports/orders`（004） | 直接请求导出：页面检查地址上的 `page`、`pageSize`（合要求的去掉、不合要求的逐条提示且不导出），其余参数原样转给 `GET /api/v1/exports/orders`；主管就地导出并下载，前台显示“不能导出” | 同上 |
 | `/assets/*` | CSS、JS、图标（不含数据，不要求登录） | — |
 | `/healthz` | 200 `{"status":"ok"}`（能执行 `SELECT 1`），否则 503 `{"status":"unavailable"}` | — |
@@ -346,12 +347,87 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 
 | 方法与路径 | 请求 | 响应与限制 |
 | --- | --- | --- |
-| `POST /api/test/accounts` | `{ "login", "name", "role", "password" }` | 新建 201 / 更新 200 `{ "account": Account }`；`login` 必须以 `test-` 开头，否则 422；不改连续输错次数与锁定 |
+| `POST /api/test/accounts` | `{ "login", "name", "role", "password", "nursery"? }` | 新建 201 / 更新 200 `{ "account": Account }`；`login` 必须以 `test-` 开头，否则 422；不改连续输错次数与锁定。`role` 为 `front`、`supervisor` 或 `finance`（005），否则 422“角色只能是 front、supervisor 或 finance。”。`nursery`（005）：只能与 `supervisor` 一起给、只能是测试苗圃 `^T[0-9A-Z]{3,15}$`，否则 422“只有主管可以设定所属苗圃，且只能是测试苗圃（T 开头）。”；`null` 清除，不带这个键时保留原值 |
 | `DELETE /api/test/accounts/{login}` | — | 204；只删 `test-e2e-` 开头的账号，其他 422 |
 | `POST /api/test/orders` | 与运维登记相同的字段；可带 `id`；可带 `customerName`、`customerPhone` 与 `requireCustomer`（布尔，缺省 `false`） | 不带 `id`：与运维登记同一个给号规则，系统给号（`idSource: "system"`），流水编满 409 `serial_exhausted`；带 `id`：按给定单号建“本次上线前已有的单子”（`idSource: "legacy"`）。201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$`。`requireCustomer: true` 时按登记脚本的规则校验客户资料，422 的 `message` 即脚本的那一行（如“没有登记：缺少客户电话（customerPhone）”）；为 `false` 时两项都不带即建“没有客户资料”的单子，只带一项时按同样规则校验两项；`requireCustomer` 不是布尔值时 422“requireCustomer 须为 true 或 false。” |
 | `POST /api/test/order-batches`（004） | `{ "nursery", "count", "checkIn", "pickupDate", "customerName"?, "customerPhone"? }` | 一个事务内建 `count`（1～10000）张 `legacy` 单：单号 `{nursery}-00001` 起，下单日期与进园日为 `checkIn`，每单一盆（盆径 25、日单价 4.00），客户资料都相同或都没有。201 `{ "count", "firstId", "lastId" }`；输入不合要求 422；苗圃中已有其中任一单号时 422“这个测试苗圃中已有同号的单子。”，不建任何单 |
 | `POST /api/test/customer-backfills`（004） | `{ "csv": string }` | 与补录脚本 `backfill-customers` 同一套判断与写入；200 `{ "exitCode", "lines" }`，`lines` 与脚本标准输出逐行相同。有一行的单号（或停用单号对应的当前单号）属于非测试苗圃时 422“只能补录测试苗圃中的单子，没有写入任何单子。”，不写入任何单子 |
 | `PUT /api/test/serials/{nursery}/{year}` | `{ "last" }` | 把该测试苗圃该年已用到的流水设为 `last`（0～9999 的整数）；`year` 为 1～9999 的整数、`nursery` 须是测试苗圃，否则 422。200 `{ "nursery", "year", "last" }` |
-| `DELETE /api/test/nurseries/{code}` | — | 一个事务内删该测试苗圃的单子及沿续寄关系续出去的单子（可能已转到别的测试苗圃），并清该苗圃的流水；200 `{ "deletedOrders": n }`。要删的单子中有非测试苗圃的单子时整个不删，409 `cleanup_blocked`（带 `blockedCount`）。`code` 必须是测试苗圃 |
+| `DELETE /api/test/nurseries/{code}` | — | 一个事务内删该测试苗圃的单子及沿续寄关系续出去的单子（可能已转到别的测试苗圃），并清该苗圃的流水，连带删除该苗圃的一起结账标识（005）；200 `{ "deletedOrders": n }`。要删的单子中有非测试苗圃的单子时整个不删，409 `cleanup_blocked`（带 `blockedCount`）。`code` 必须是测试苗圃 |
 
 测试时钟：`X-Test-Now`（业务时钟：“今天”与业务记录时刻；可只写 `YYYY-MM-DD`）与 `X-Test-Auth-Now`（登录时钟：锁定与会话空闲；带时区的 ISO 8601 时刻），互不影响，不跨请求保存；取值不合格式时 400 `invalid_test_clock`，不回显取值。
+
+## 7. 月度对账单、一起结账、财务角色（005）
+
+### 7.1 账号与角色
+
+- `Account`：前台、财务为 `{ login, name, role, roleLabel }`；主管多一项 `nursery`（所属苗圃代码，没有登记时 `null`）。`role` 为 `front`／`supervisor`／`finance`，`roleLabel` 为“前台”“主管”“财务”。`POST /api/v1/session` 与 `GET /api/v1/me` 返回同样的形状。
+- 财务只读：下列写操作对财务一律 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”，在路由的查询参数检查之后、读请求体之前判断（带多余查询参数时先得到 400 `invalid_query`，同样不改任何数据）：`POST …/notices`、`POST …/checkout`、`POST …/renewal`、`POST …/transfer`、`POST …/pauses`、`PATCH …/pauses/{seq}`、`POST …/pauses/{seq}/revoke`、`POST …/void`、`POST …/move`、`POST /api/v1/checkout-groups`。前台、主管不变。
+- 详情 `permissions` 对财务全部不可用：`canCheckout`、`canRenew`、`canNote`、`canTransfer`、`canPause`、`canVoid`、`canMove` 都为 `false`，`actionsDeniedReason`、`transferDeniedReason`、`pauseDeniedReason`、`voidDeniedReason`、`moveDeniedReason` 都为 `"finance"`。寄养单导出仍只有主管可用。
+
+### 7.2 `GET /api/v1/statements` 月度对账单（只读，不写库）
+
+查询参数只认 `nursery`、`month`，都可以不传；不认识的参数名 400 `unknown`（与本服务其他接口一致）。判断顺序：
+
+1. 未登录 401；
+2. 前台 403 `forbidden`，`reason: "role"`（不读查询参数）；
+3. 没有登记所属苗圃的主管 403 `forbidden`，`reason: "no_nursery"`；
+4. 不认识的参数、同一参数出现不止一次、空值：400 `invalid_query`，`params` 全部列出（不认识的在前，其余按 `nursery`、`month`），另带 `options`；
+5. 主管给了别的苗圃：403 `forbidden`，`reason: "other_nursery"`，另带 `ownNursery`；
+6. 财务给的 `nursery` 不是现有寄养单中出现过的苗圃代码（区分大小写）：`params` 加 `{ name: "nursery", reason: "not_found" }`；
+7. `month` 不匹配 `YYYY-MM`：`invalid_month`；早于 `options.months.from`：`before_first`；晚于本月：`after_current`；
+8. 第 6、7 步有问题时 400 `invalid_query`，`params` 按 `nursery`、`month` 列出，另带 `options: { nurseries, months: { from, to } }`。
+
+错误体不回显参数原值，消息为“对账单条件不合要求：{苗圃|月份}{原因}。”。
+
+| 参数 | 允许的取值 | 不传时 | 不合要求 |
+| --- | --- | --- | --- |
+| `nursery` | 财务：现有寄养单中出现过的苗圃代码；主管：本苗圃 | 主管为本苗圃；财务为按代码排序的第一个（系统中还没有寄养单时为 `null`，返回没有单子的对账单） | 财务 400 `not_found`；主管给了别的苗圃 403 `other_nursery` |
+| `month` | `YYYY-MM`，在 `months.from`（全部苗圃最早有结算的月份，与本月取早者）与 `months.to`（本月）之间 | 上个月；上个月早于 `months.from` 时为 `months.from` | 400 `invalid_month`、`before_first`、`after_current` |
+
+200：
+
+```jsonc
+{
+  "today": "2027-07-05", "timeZone": "Asia/Shanghai", "nursery": "QS", "month": "2027-06", "isCurrentMonth": false,
+  "options": { "nurseries": ["LS", "QS"], "months": { "from": "2026-11", "to": "2027-07" } },   // 主管只有本苗圃
+  "summary": { "total": "1234.5", "count": 12, "checkoutCount": 10, "renewalCount": 2, "gapCount": 3, "voidGapCount": 1,
+               "groupCount": 1, "groupOrderCount": 2, "pauseDays": 4 },
+  "totals": { "normal": "…", "largeExtra": "…", "surcharge": "…", "minimumFillDays": 2, "minimumFill": "6.30", "rounding": "…", "pauseDays": 4, "total": "1234.5" },
+  "lateEntries": [ { "id": "JY27QS0009", "kind": "checkout", "settledOn": "2027-06-30", "confirmedOn": "2027-07-02" } ],
+  "sections": [
+    { "kind": "system", "year": 2027, "firstId": "JY27QS0001", "minId": "JY27QS0001", "maxId": "JY27QS0012", "rows": [ /* StatementRow | GapRow */ ] },
+    { "kind": "legacy", "rows": [ /* StatementRow，按单号码点顺序 */ ] }
+  ],
+  "groups": [ { "id": "HJ270620QS01", "checkOut": "2027-06-20", "orders": [ { "id": "JY27QS0004", "total": "40.5" } ], "total": "88.5" } ]
+}
+```
+
+- 收入的单：现在属于该苗圃、结算日期（出园日；续寄原单为续寄日）落在该月 1 日至月末的全部已结算单。没有结算的单（含作废的）不成为单子行。
+- `StatementRow`：`{ type: "order", id, idSource, formerIds: [{ id, movedOn }], kind: "checkout"|"renewal", settledOn, confirmedOn, late, renewedTo, breakdown, total, group }`。
+  - `confirmedOn`：确认结算那一刻（`settled_at`）在苗圃所在地时区的日期；`late` 为确认月份晚于结算月份（月底后补登）。
+  - `breakdown`：`{ normal, largeExtra, surcharge, minimumFill: { days, amount }, rounding, pauseDays }`，按保存的逐盆日单价、倍率与天数精确算出：普通养护费 Σp(N+C+D)、大盆多出来的 Σp(m−1)(N+C+D)、代管和待处置加价 Σp·m(C+D)、保底补足 Σp·m·F、取整差 = 应收 − 前四项（可为负）。金额按实际位数、至少两位小数；保存的结算缺逐盆数据时为 `null`。
+  - `total`：保存的结算合计（一位小数），不重算。`group`：一起结账的 `{ id, size, total }`，单独结账为 `null`。
+- `GapRow`：`{ type: "gap", id, reason }`，每个系统单号年份段内、本对账单最小与最大单号之间缺的号各一行；原因按先后取第一个：`voided`（带 `voided: { on, byName, reason }`）、`other_month`（带 `month`）、`unsettled`（带 `status: { code, label }`，按今天）、`moved`（带 `moved: { on, currentId }`）、`unused`。断号行不计入任何合计；旧单号不做断号判断。
+- 响应中没有客户姓名与电话。
+
+### 7.3 `GET /api/v1/orders/{id}/checkout-companions` 一起结账候选
+
+- 没有查询参数；404（停用单号带 `currentId`）→ 409 `order_voided` → 409 `order_closed`，与出园预览相同。
+- 200 `{ customer: { name, phone } | null, orders: [{ id, self, nursery, checkIn, pickupDate, potCount, status, activePause, selectable, deniedReason }], excluded: [{ id, status: "closed"|"voided" }] }`：`orders` 为同一客户电话、尚未结算、没有作废的单，本单在第一行，其余按单号；不同苗圃的 `selectable: false`、`deniedReason: "other_nursery"`。本单没有客户资料时 `customer` 为 `null`，`orders` 只有本单，`excluded` 为空。
+
+### 7.4 `POST /api/v1/checkout-groups` 一起结账
+
+- 不接受查询参数；请求体 `{ "orderIds": ["本单", "其他单", …], "checkOut": "YYYY-MM-DD" }`。判断顺序：401 → 400 `invalid_query` → 财务 403 → 415／413／400 → 422 `validation_failed`（`fields`：`orderIds` 的 `invalid`／`too_few`（少于 2 张）／`duplicate`，`checkOut` 的 `invalid_date`）→ 409 `group_checkout_rejected` → 201。不设张数上限。
+- 一个事务内按单号顺序锁住全部单，逐张判断（每张只报第一个）：`not_found`／`number_retired`（带 `args.currentId`）→ `order_voided` → `order_closed` → `no_customer` → `phone_mismatch`（与本单电话不同）→ `nursery_mismatch`（带 `args.nursery`）→ 出园日 `invalid_date`／`before_check_in`／`after_today`／`in_pause`（带 `args.startsOn`、`returnsOn`）。本单不存在或停用时其他单不比电话与苗圃；本单没有客户资料时其他单不比电话。
+- 有任一问题：409 `group_checkout_rejected`，消息“这次一起结账不能办理：任何一张单不能按这个出园日出园，整次都不生效，哪张单都不会结算。”，`orders: [{ id, code, message, args? }]` 只列有问题的单；什么都不写。
+- 全部满足：给标识 `HJ{出园日 YYMMDD}{苗圃代码}{当天序号}`（两位，第 100 次起三位），每张单按单张出园同一个计算各自结算（结算明细与单独按同一出园日出园时相同），201 `{ group }`：`{ id, nursery, checkOut, total, orders: [{ id, customerName, careDays, total }] }`（`orders` 按请求顺序）。
+
+### 7.5 `GET /api/v1/checkout-groups/{groupId}`
+
+200 `{ group }`（形状同上，`orders` 按单号排列）；不存在 404“没有这次一起结账。”。任何登录账号可读。
+
+### 7.6 改动的只读接口
+
+- `GET /api/v1/orders/{id}/settlement`：多一项与 `settlement` 并列的 `group`：一起结账的单为 `{ id, total, orderIds }`（同组全部单号，按单号排列），其余为 `null`；`settlement` 本身不变。
+- `GET /api/v1/orders/{id}`：`order` 多一项 `checkoutGroup`，形状同上。

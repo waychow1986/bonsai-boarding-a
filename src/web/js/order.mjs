@@ -7,11 +7,11 @@ import { get, post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { badge, progressNodes, timelineList } from './progress.mjs';
 import { dash, monthDay, yearOf } from './format.mjs';
-import { transferCard, noticesTable } from './order-parts.mjs';
+import { transferCard, noticesTable, groupBanner } from './order-parts.mjs';
 import { listHref } from './list-memory.mjs';
 import {
   activePauseLabel, pauseDenyText, pauseEditDenyText, voidDenyText, moveDenyText, actionsDenyText, retiredText,
-  PAUSE_RULES, PAUSE_EFFECT, MAX_PAUSES_PER_YEAR,
+  PAUSE_RULES, PAUSE_EFFECT, MAX_PAUSES_PER_YEAR, FINANCE_NOTE,
 } from './pause-text.mjs';
 
 const main = document.getElementById('main');
@@ -44,8 +44,11 @@ function headActions(data) {
       : p.canVoid ? h('a', { class: 'btn warn', href: `${base}/void` }, '作废') : disabledBtn('作废', voidDenyText(p.voidDeniedReason, p.voidRenewedTo)));
 }
 
+const isFinance = (p) => p.actionsDeniedReason === 'finance';
+
 function actionNotes(data) {
   const { order, permissions: p } = data;
+  if (isFinance(p)) return h('div', { class: 'card action-notes', id: 'action-notes' }, h('p', { class: 'muted small' }, FINANCE_NOTE));
   const notes = [];
   if (p.actionsDeniedReason) notes.push(actionsDenyText(p.actionsDeniedReason));
   if (p.moveDeniedReason && p.actionsDeniedReason !== 'voided') notes.push(moveDenyText(p.moveDeniedReason, order.status.label));
@@ -135,11 +138,11 @@ function statusRulesLines(order) {
 
 const PAUSE_STATE = { upcoming: ['tag pause', '未开始'], active: ['tag pause', '参展中'], returned: ['tag ok', '已回园'], revoked: ['tag', '已撤销'] };
 
-function pauseRow(order, p) {
+function pauseRow(order, p, readOnly) {
   const base = `/orders/${enc(order.id)}/pauses/${p.seq}`;
   const [cls, text] = PAUSE_STATE[p.state];
   let ops;
-  if (p.state === 'revoked') ops = null;
+  if (p.state === 'revoked' || readOnly) ops = null;
   else if (!p.editDeniedReason) {
     ops = [
       h('a', { href: `${base}/edit`, 'aria-label': `修改 ${monthDay(p.startsOn)}起暂停的回园日` }, '修改回园日'), ' · ',
@@ -171,9 +174,9 @@ function pauseCard(data) {
       ? h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '参展暂停记录' },
         h('thead', {}, h('tr', {}, h('th', {}, '开始日'), h('th', {}, '回园日'), h('th', { class: 'num' }, '共几天（首尾都算）'),
           h('th', {}, '登记人'), h('th', {}, '状态'), h('th', {}, '操作'))),
-        h('tbody', {}, order.pauses.map((x) => pauseRow(order, x)))))
+        h('tbody', {}, order.pauses.map((x) => pauseRow(order, x, isFinance(p))))))
       : h('p', { class: 'muted' }, '这张单还没有登记参展暂停。'),
-    h('div', { class: 'actions top' },
+    isFinance(p) ? null : h('div', { class: 'actions top' },
       p.canPause
         ? [h('a', { class: 'btn primary', href: `/orders/${enc(order.id)}/pauses/new` }, '登记参展暂停'), h('span', { class: 'muted small' }, PAUSE_RULES)]
         : [disabledBtn('登记参展暂停'), h('span', { class: 'muted small' }, pauseDenyText(p.pauseDeniedReason, order.status.label))]),
@@ -202,6 +205,7 @@ function noticeCard(data, rerender) {
   const { order, permissions, today } = data;
   const section = h('section', { class: 'card', 'aria-label': `取回通知（${order.notices.length} 次）` },
     h('h2', {}, `取回通知（${order.notices.length} 次）`), noticesTable(order));
+  if (isFinance(permissions)) return section;
   if (!permissions.canNote) {
     section.append(h('p', { class: 'muted small' }, order.status.code === 'voided' ? '单子已作废，不能再记录取回通知。' : '单子已结束，不能再记录通知。'));
     return section;
@@ -265,6 +269,7 @@ async function render() {
     flashBar(takeFlash()),
     pauseBanner(order),
     voidBanner(order),
+    groupBanner(order.checkoutGroup, order.id, (x) => `/orders/${enc(x)}`),
     customerCard(order.customer),
     h('div', { class: 'card', 'aria-label': '状态进度' }, timelineList(order.timeline), statusRulesLines(order)),
     h('div', { class: 'grid2' }, infoCard(order), potsCard(order)),

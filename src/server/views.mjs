@@ -8,10 +8,39 @@ import { activePause, pauseState, pauseDays, pauseAddDenied, pauseEditDenied, pa
 import { voidDenied } from '../domain/rules.mjs';
 import { maskPhone } from '../domain/masking.mjs';
 
-export const ROLE_LABELS = { front: '前台', supervisor: '主管' };
+export const ROLE_LABELS = { front: '前台', supervisor: '主管', finance: '财务' };
 
+/** 前台、财务为 { login, name, role, roleLabel }；主管多一项 nursery（所属苗圃，没有登记时 null；005 计划 4.1）。 */
 export function accountView(account) {
-  return { login: account.login, name: account.name, role: account.role, roleLabel: ROLE_LABELS[account.role] };
+  const view = { login: account.login, name: account.name, role: account.role, roleLabel: ROLE_LABELS[account.role] };
+  if (account.role === 'supervisor') view.nursery = account.nursery ?? null;
+  return view;
+}
+
+/** 财务账号的详情权限：全部不可用，原因都为 finance（005 计划 4.9）。 */
+const FINANCE_PERMISSIONS = Object.freeze({
+  canCheckout: false,
+  canRenew: false,
+  canNote: false,
+  canTransfer: false,
+  transferDeniedReason: 'finance',
+  canPause: false,
+  pauseDeniedReason: 'finance',
+  canVoid: false,
+  voidDeniedReason: 'finance',
+  canMove: false,
+  moveDeniedReason: 'finance',
+  actionsDeniedReason: 'finance',
+});
+
+/** 一起结账候选的一行（005 计划 5.2）：在 orderRowView 的基础上标出本单、能否勾选与原因；不带客户资料。 */
+export function companionView(row, self, today) {
+  const v = orderRowView(row, today);
+  const sameNursery = row.nursery === self.nursery;
+  return {
+    id: v.id, self: row.id === self.id, nursery: v.nursery, checkIn: v.checkIn, pickupDate: v.pickupDate, potCount: v.potCount,
+    status: v.status, activePause: v.activePause, selectable: sameNursery, deniedReason: sameNursery ? null : 'other_nursery',
+  };
 }
 
 /** 状态加上“可转待处置”（只在代管时出现）。 */
@@ -102,8 +131,8 @@ export function orderRulesView(order, today) {
   return { ...rulesView(rules), basis: order.checkOut ? 'checkOut' : 'today', custodyStart: custodyStart(order, rules) };
 }
 
-/** nurseries：系统中已有的苗圃代码（A-8）。 */
-export function orderDetailView(order, today, account, settlementSummary, nurseries = []) {
+/** nurseries：系统中已有的苗圃代码（A-8）；checkoutGroup：这张单所在的一起结账或 null（005 计划 5.6）。 */
+export function orderDetailView(order, today, account, settlementSummary, nurseries = [], checkoutGroup = null) {
   const status = statusView(order, order.notices, today);
   const transfer = transferConditions(order, order.notices, today);
   const rules = rulesForOrder(order, today);
@@ -153,8 +182,9 @@ export function orderDetailView(order, today, account, settlementSummary, nurser
       voidInfo: order.voidedOn ? { on: order.voidedOn, byName: order.voidedByName, reason: order.voidReason } : null,
       moveTargets,
       customer: order.customer ?? null,
+      checkoutGroup,
     },
-    permissions: {
+    permissions: account.role === 'finance' ? { ...FINANCE_PERMISSIONS } : {
       canCheckout: open,
       canRenew: open,
       canNote: open,

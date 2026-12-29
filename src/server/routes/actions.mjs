@@ -41,6 +41,13 @@ function sendResult(res, result, okStatus, okBody) {
   return sendError(res, status, result.error, message, extra);
 }
 
+/** 财务只读（005 计划 4.9）：在路由的查询参数检查之后、读请求体与查库之前拒绝。返回 true 表示已回 403。 */
+export function denyFinance(account, res) {
+  if (account?.role !== 'finance') return false;
+  sendError(res, 403, 'forbidden', '财务账号不能办理寄养单业务。', { reason: 'finance_read_only' });
+  return true;
+}
+
 function actor(account) {
   return { login: account.login, name: account.name };
 }
@@ -66,6 +73,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/notices', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       const body = await readJsonBody(req);
       const result = await repo.addNotice(pool, params.id, body.date, ctxOf(clock, account));
       return sendResult(res, result, 201, (r) => ({ notice: r.notice }));
@@ -78,6 +86,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/checkout', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       const body = await readJsonBody(req);
       const result = await repo.checkoutOrder(pool, params.id, body.checkOut, ctxOf(clock, account));
       return sendResult(res, result, 201, (r) => ({ settlement: r.settlement }));
@@ -86,6 +95,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/renewal', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       const body = await readJsonBody(req);
       const input = { renewOn: body.renewOn, newPickupDate: body.newPickupDate, newOrderIdGiven: Object.hasOwn(body, 'newOrderId') };
       const result = await repo.renewOrder(pool, params.id, input, ctxOf(clock, account));
@@ -95,6 +105,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/transfer', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       if (!acceptIgnoredBody(req, res)) return undefined;
       if (!(await repo.orderExists(pool, params.id)) && !(await repo.resolveRetiredId(pool, params.id))) {
         return sendError(res, 404, 'not_found', '寄养单不存在。');
@@ -107,6 +118,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/pauses', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       const body = await readJsonBody(req);
       const result = await repo.addPause(pool, params.id, { startsOn: body.startsOn, returnsOn: body.returnsOn }, ctxOf(clock, account));
       return sendResult(res, result, 201, pauseBody(clock.today));
@@ -115,6 +127,7 @@ export const actionRoutes = [
   {
     method: 'PATCH', path: '/api/v1/orders/:id/pauses/:seq', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       const body = await readJsonBody(req);
       const result = await repo.changePauseReturn(pool, params.id, seqOf(params.seq), body.returnsOn, ctxOf(clock, account));
       return sendResult(res, result, 200, pauseBody(clock.today));
@@ -123,6 +136,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/pauses/:seq/revoke', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       if (!acceptIgnoredBody(req, res)) return undefined;
       const result = await repo.revokePause(pool, params.id, seqOf(params.seq), ctxOf(clock, account));
       return sendResult(res, result, 200, pauseBody(clock.today));
@@ -131,6 +145,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/void', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       const body = await readJsonBody(req);
       const result = await repo.voidOrder(pool, params.id, body.reason, account, ctxOf(clock, account));
       return sendResult(res, result, 200, (r) => ({ order: r.order }));
@@ -139,6 +154,7 @@ export const actionRoutes = [
   {
     method: 'POST', path: '/api/v1/orders/:id/move', auth: 'api', query: [],
     async handler({ req, res, pool, clock, account, params }) {
+      if (denyFinance(account, res)) return undefined;
       const body = await readJsonBody(req);
       const result = await repo.moveOrder(pool, params.id, body.toNursery, ctxOf(clock, account));
       return sendResult(res, result, 200, (r) => ({ order: r.order }));

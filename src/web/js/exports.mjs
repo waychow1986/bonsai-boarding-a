@@ -4,6 +4,8 @@
 
 import { h, clear } from './dom.mjs';
 import { loadTopbar } from './topbar.mjs';
+
+let roleLabel = '前台';
 import { splitExportAddress, paramProblemText, conditionSummary } from './list-text.mjs';
 import { createExporter } from './export-run.mjs';
 
@@ -43,10 +45,10 @@ function render() {
     onForbidden() {
       title.textContent = '不能导出';
       clear(body);
-      body.append(h('div', { class: 'alert err', role: 'alert' }, '只有主管可以导出寄养单。当前登录的是前台账号，没有生成文件。'));
+      body.append(h('div', { class: 'alert err', role: 'alert' }, `只有主管可以导出寄养单。当前登录的是${roleLabel}账号，没有生成文件。`));
     },
   });
   exporter.run(forward, conditionSummary(forward));
 }
 
-loadTopbar().then(render);
+loadTopbar().then((me) => { roleLabel = me?.account?.roleLabel ?? '前台'; render(); });

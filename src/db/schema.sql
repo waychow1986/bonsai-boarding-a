@@ -158,3 +158,46 @@ BEGIN
     ALTER TABLE orders ADD CONSTRAINT orders_customer_name_length CHECK (char_length(customer_name) BETWEEN 1 AND 50);
   END IF;
 END $$;
+
+-- ---------- 财务角色、主管所属苗圃、一起结账（005 编码计划第 3 节）。只加不删，可重复执行。 ----------
+
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS nursery text NULL;
+
+DO $$
+DECLARE r record;
+BEGIN
+  -- 角色约束放宽为三种：按定义找出只认 front/supervisor 的那条（不依赖约束名），删掉后以固定名重加。
+  -- 本次新加的三条按约束名排除（accounts_nursery_supervisor 的定义也含 role、不含 finance）。
+  FOR r IN
+    SELECT conname FROM pg_constraint
+    WHERE conrelid = 'accounts'::regclass AND contype = 'c'
+      AND conname NOT IN ('accounts_role_allowed', 'accounts_nursery_supervisor', 'accounts_nursery_format')
+      AND pg_get_constraintdef(oid) LIKE '%role%' AND pg_get_constraintdef(oid) NOT LIKE '%finance%'
+  LOOP
+    EXECUTE format('ALTER TABLE accounts DROP CONSTRAINT %I', r.conname);
+  END LOOP;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'accounts'::regclass AND conname = 'accounts_role_allowed') THEN
+    ALTER TABLE accounts ADD CONSTRAINT accounts_role_allowed CHECK (role IN ('front', 'supervisor', 'finance'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'accounts'::regclass AND conname = 'accounts_nursery_supervisor') THEN
+    ALTER TABLE accounts ADD CONSTRAINT accounts_nursery_supervisor CHECK (nursery IS NULL OR role = 'supervisor');
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'accounts'::regclass AND conname = 'accounts_nursery_format') THEN
+    ALTER TABLE accounts ADD CONSTRAINT accounts_nursery_format CHECK (nursery ~ '^[0-9A-Z]{2,16}$');
+  END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS checkout_groups (
+  id text PRIMARY KEY,
+  nursery text NOT NULL,
+  check_out date NOT NULL,
+  seq integer NOT NULL CHECK (seq >= 1),
+  created_at timestamptz NOT NULL,
+  created_by_login text NOT NULL,
+  created_by_name text NOT NULL,
+  UNIQUE (nursery, check_out, seq)
+);
+
+ALTER TABLE settlements ADD COLUMN IF NOT EXISTS group_id text NULL REFERENCES checkout_groups(id);
+CREATE INDEX IF NOT EXISTS settlements_group_idx ON settlements (group_id) WHERE group_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS settlements_check_out_idx ON settlements (check_out);
