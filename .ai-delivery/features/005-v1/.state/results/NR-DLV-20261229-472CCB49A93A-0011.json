@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：accounts 增加财务角色与主管所属苗圃列（运维脚本 --role finance、--nursery）；新表 checkout_groups 加 settlements.group_id 实现同一客户同苗圃几张单一起结账（事务内逐张重校、各单复用现有 settle、整次不生效即不写、HJ 标识按苗圃与出园日排序号）；只读接口 GET /api/v1/statements 从保存的结算现算逐单五项拆分（取整差按应收减前四项，五项恒等于应收）、按年份分段、五种断号、补登、一起结账组总额，权限在服务端按角色与所属苗圃判断；页面用已显示的数据在浏览器写 .xlsx（扩展 xlsx.mjs 的标题行、样式与十进制数值）；所有写操作最先拒绝财务；不新增依赖与造数入口，只扩展测试账号入口；新增两个核验测试身份；写明回退顺序（先删财务账号再回退代码）、测试缺口与风险，没有需要修改的已有测试。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/005-v1/plan.md",
+    ".ai-delivery/features/005-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": []
+}
