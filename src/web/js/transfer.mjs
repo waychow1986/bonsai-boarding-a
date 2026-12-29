@@ -82,4 +82,4 @@ async function render(notice = null) {
   );
 }
 
-loadTopbar().then(render);
+loadTopbar().then(() => render());

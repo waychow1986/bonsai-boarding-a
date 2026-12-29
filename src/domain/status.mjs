@@ -77,7 +77,12 @@ export function timeline(order, today) {
   const withPostpone = (step) => (step.status === 'custody' && step.since && postponedDays > 0 ? { ...step, postponedDays } : step);
   return STATUS_ORDER.map((status, i) => {
     if (i === currentIndex) return withPostpone({ status, state: 'current', since: since[status] });
-    if (i > currentIndex) return { status, state: 'future', since: null };
+    if (i > currentIndex) {
+      // 在养、待取时代管项带预计开始日（原型：“预计 {日期}（因参展暂停顺延 n 天）”），只读展示
+      if (status !== 'custody') return { status, state: 'future', since: null };
+      const step = { status, state: 'future', since: null, expectedOn: start };
+      return postponedDays > 0 ? { ...step, postponedDays } : step;
+    }
     return passed[status] ? withPostpone({ status, state: 'passed', since: since[status] }) : { status, state: 'skipped', since: null };
   });
 }

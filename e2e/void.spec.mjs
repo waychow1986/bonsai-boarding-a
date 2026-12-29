@@ -112,10 +112,31 @@ test('AC-26：作废后按钮、暂停、通知都不可用，没有恢复操作
   await expect(page.getByRole('region', { name: '参展暂停' }).getByRole('button', { name: '登记参展暂停' })).toBeDisabled();
   await expect(page.locator('#notice-date')).toHaveCount(0);
   await expect(page.getByRole('list', { name: '状态进度' }).locator('.cur, .done')).toHaveCount(0);
+  // 转待处置页：只说明单子已作废，没有错误框与调试文字
+  await page.goto(`/orders/${id}/transfer`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('不能转为待处置');
+  await expect(page.locator('main')).toContainText('单子已作废，不能转待处置。');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('[object Object]');
   for (const [path, body] of [['notices', { date: '2027-06-10' }], ['checkout', { checkOut: '2027-06-10' }], ['pauses', { startsOn: '2027-06-20', returnsOn: '2027-06-21' }], ['transfer', {}]]) {
     const r = await apiPost(context, `/api/v1/orders/${id}/${path}`, body);
     expect(r.status, path).toBe(409);
     expect(r.body.error.message).toBe('这张单子已作废，不能再办理任何业务。');
   }
+  await context.close();
+});
+
+test('LF-001：手机宽 390 下列表页（含已作废、参展中的行）没有整页横向滚动，表格在自己的区域内滚动', async ({ browser }) => {
+  const paused = await createSystemOrder(N, { checkIn: '2027-06-10', pickupDate: '2027-07-20' });
+  const voided = await createSystemOrder(N, { checkIn: '2027-05-10', pickupDate: '2027-06-01' });
+  const context = await loggedIn(browser, boss, '2027-07-05', { viewport: { width: 390, height: 844 } });
+  expect((await apiPost(context, `/api/v1/orders/${paused}/pauses`, { startsOn: '2027-07-01', returnsOn: '2027-07-10' })).status).toBe(201);
+  expect((await apiPost(context, `/api/v1/orders/${voided}/void`, { reason: '登记错误' })).status).toBe(200);
+  const page = await context.newPage();
+  // 只看本文件的测试苗圃，不依赖环境中其他单子的多少与分页
+  await page.goto(`/orders?nursery=${N}`);
+  await expect(rowOf(page, voided)).toBeVisible();
+  await expect(rowOf(page, paused)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await context.close();
 });

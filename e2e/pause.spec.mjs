@@ -139,6 +139,7 @@ test('AC-05～AC-07：暂停 6/3–6/5（6/2 登记），6/11 待取、6/12 代�
   await page.goto(`/orders/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('待取');
   await expect(page.locator('.page-head')).toContainText('过约定取回日第 10 天，明天转代管');
+  await expect(page.getByRole('list', { name: '状态进度' }).getByRole('listitem').nth(2)).toHaveText('代管预计 2027-06-12（因参展暂停顺延 3 天）');
   await setToday(context, '2027-06-12');
   await page.goto(`/orders/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('代管');

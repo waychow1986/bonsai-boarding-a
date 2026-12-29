@@ -122,7 +122,9 @@ test('AC-05～AC-07：6/1 待取；6/11 待取、6/12 代管第 1 个；7/11 转
   const s = async (today) => (await detail(front, id, today)).order;
   assert.equal((await s('2027-06-01')).status.code, 'awaiting_pickup');
   assert.equal((await s('2027-06-01')).pickupDate, '2027-06-01');
-  assert.equal((await s('2027-06-11')).status.code, 'awaiting_pickup');
+  const on11 = await s('2027-06-11');
+  assert.equal(on11.status.code, 'awaiting_pickup');
+  assert.deepEqual(on11.timeline[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-12', postponedDays: 3 });
   const on12 = await s('2027-06-12');
   assert.deepEqual([on12.status.code, on12.status.custodyDay], ['custody', 1]);
   assert.deepEqual(on12.timeline[2], { status: 'custody', state: 'current', since: '2027-06-12', postponedDays: 3 });

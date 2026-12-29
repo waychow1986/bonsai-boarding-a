@@ -151,7 +151,7 @@
 - 单号不存在但是曾用单号时：404 `not_found`，错误体另带 `currentId`、`movedOn`；都不是时照旧 404。
 - `pauseCounts`：有效暂停按开始日所在年份计数（不含已撤销）。
 - `moveTargets`：现有寄养单中出现过的苗圃代码，去掉当前苗圃，升序。
-- `timeline` 各项可带 `postponedDays`（代管项被暂停顺延的天数，只在大于 0 时出现）；作废的单子五项都为 `{ "state": "inactive", "since": null }`。
+- `timeline` 各项可带 `postponedDays`（代管项被暂停顺延的天数，只在大于 0 时出现）；在养、待取的单子，代管项（`state` 为 `future`、`since` 为 `null`）另带只读字段 `expectedOn`（预计代管开始日，已按有效暂停顺延），页面显示为“预计 {日期}”；作废的单子五项都为 `{ "state": "inactive", "since": null }`。
 - `canCheckout`、`canRenew`、`canNote`：未结束且未作废。`voidDeniedReason` 按 已作废 → 已续成新单 → 已结束 → 不是主管 的顺序取第一个。
 
 - `notices` 按日期升序，`counted = date ≥ pickupDate`。

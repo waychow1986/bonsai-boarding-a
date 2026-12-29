@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "修复核验退回的三项：AC-06 进度条代管项补上“预计 {代管开始日}（因参展暂停顺延 n 天）”（根因：timeline 未来项不带日期，现只增 expectedOn）；AC-26 转待处置页“[object Object]”（根因：loadTopbar().then(render) 把账号对象当成提示传入）；LF-001 手机宽 390 列表整页横向滚动（根因：表头 .sr-only 绝对定位逃出未定位的 .table-wrap，现加 position: relative）。三项新测试修改前在本机失败、修改后通过。本机实际运行：静态检查与构建检查通过（各约 1–2 秒）、单元 103/103（约 2 秒）、集成 62/62（约 10 秒）、全量端到端 51/51 对着 localhost 连续两次通过（各约 15 秒）；测试环境上的端到端与冒烟未运行（由平台执行）。",
+  "asks": [],
+  "outputs": [
+    "src/domain/status.mjs",
+    "src/web/js/progress.mjs",
+    "src/web/js/transfer.mjs",
+    "src/web/style.css",
+    "docs/api.md",
+    "tests/status.test.mjs",
+    "tests-integration/pauses.test.mjs",
+    "e2e/pause.spec.mjs",
+    "e2e/void.spec.mjs",
+    ".ai-delivery/features/002-v1/reports/implementation.md",
+    ".ai-delivery/features/002-v1/reports/screenshots/LF-006.png"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "待取单子的进度文字“过约定取回日第 k 天，n 天后转代管”中的 n 按参展暂停顺延后的代管开始日计算（接口在待取状态上只在有顺延时多带只读字段 postponedDays）",
+        "note": "没有暂停时文字与现有完全相同；src/domain/status.mjs、src/web/js/progress.mjs"
+      },
+      {
+        "title": "详情顶部参展中提示写为“参展中 · {回园日}回园。盆栽 {开始日}外出参展，暂停期间不计养护日；回园前不能出园或续寄。”",
+        "note": "R1 只定了标出“参展中 · 几月几日回园”，后半句为辅助说明"
+      },
+      {
+        "title": "暂停记录中改过回园日的行，在回园日下方显示“{日期}由 {修改人} 改过回园日”",
+        "note": "修改人、修改日期已按 BR-3 保存，按惯例在记录中显示"
+      },
+      {
+        "title": "已撤销的暂停行不再显示修改、撤销按钮；可修改的行操作为“修改回园日 · 撤销”链接，不可修改的为禁用按钮并写原因",
+        "note": "照原型"
+      },
+      {
+        "title": "登记暂停、修改回园日、撤销、作废、转苗圃成功后回到详情并显示一条成功提示（如“已登记参展暂停：7 月 1 日至 7 月 10 日，共 10 天。”“已撤销…2027 年已登记 1 / 2 次，还能再登记 1 次。”“已转到苗圃 QS，单号改为 …，原单号 … 已停用。”）",
+        "note": "FR-071 辅助显示"
+      },
+      {
+        "title": "作废页“作废原因”输入框下显示“已输入 n / 200 字”",
+        "note": "按去掉首尾空白后的字符数计"
+      },
+      {
+        "title": "撤销确认页列出暂停日期、登记人、撤销人，并说明撤销后不计次数、不扣养护日、记录保留、确认后不能恢复（需要时可重新登记）",
+        "note": "R4 只定了确认一次、不填原因"
+      },
+      {
+        "title": "按已停用的单号打开详情或子页面时，显示“单号 X 已于 {日期}转苗圃改为 Y。”并给出“查看 Y”链接",
+        "note": "计划 D-8"
+      },
+      {
+        "title": "没有其他苗圃可选时“转苗圃”按钮禁用并说明“系统中没有其他苗圃可以转入。”",
+        "note": "计划第 5.2 节 moveDeniedReason = no_target 的页面文字"
+      },
+      {
+        "title": "结算合计说明在有暂停日时写为“{进园日} 进园当天不计，{出园日} 出园当天计，共 n 天；其中参展暂停 m 天不计，养护日 k 个…”，分段表第一列表头由“养护日”改为“日期”；详情与续寄页的结算摘要多写“参展暂停 m 天不计”",
+        "note": "照原型 qt-renew-JY27HQ0007.html 与 LF-012"
+      },
+      {
+        "title": "作废的单子在详情按钮区不显示“作废”按钮（其余三个禁用），参展暂停卡片不显示当年次数",
+        "note": "照原型 zg-order-JY27QS0006.html"
+      },
+      {
+        "title": "已结束的单子在按钮区下方同时写“已结束的单子不能再登记出园或续寄。”和“单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。”",
+        "note": "保留现有文字，另加转苗圃原因"
+      },
+      {
+        "title": "在养、待取的单子在状态进度条代管项显示“预计 {代管开始日}”，代管开始日被参展暂停顺延时下一行写“（因参展暂停顺延 n 天）”；接口 timeline 代管项只增只读字段 expectedOn（since 仍为 null）",
+        "note": "照已批准原型 qt-order-JY27LS0018.html、qt-order-JY27LS0021.html；src/domain/status.mjs、src/web/js/progress.mjs、docs/api.md"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}

@@ -87,3 +87,12 @@ test('进度条：代管开始日按暂停顺延并写明顺延天数；作废�
   assert.deepEqual(orderStatus(voided, '2027-06-20'), { code: 'voided', label: '已作废', voidedOn: '2027-06-05', voidedByName: '李建国' });
   assert.deepEqual(timeline(voided, '2027-06-20').map((s) => s.state), ['inactive', 'inactive', 'inactive', 'inactive', 'inactive']);
 });
+
+test('AC-06 进度条：在养、待取时代管项带预计开始日 expectedOn，被暂停顺延时另带 postponedDays', () => {
+  assert.deepEqual(timeline(ac4, '2027-05-25')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-09' });
+  assert.deepEqual(timeline(ac4, '2027-06-03')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-09' });
+  assert.deepEqual(timeline(paused, '2027-05-25')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-12', postponedDays: 3 });
+  assert.deepEqual(timeline(paused, '2027-06-11')[2], { status: 'custody', state: 'future', since: null, expectedOn: '2027-06-12', postponedDays: 3 });
+  // 代管之后的未来项不带预计日期
+  assert.deepEqual(timeline(paused, '2027-06-11')[3], { status: 'pending_disposal', state: 'future', since: null });
+});

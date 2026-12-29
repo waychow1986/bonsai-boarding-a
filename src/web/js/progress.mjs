@@ -69,6 +69,7 @@ export function timelineList(timeline) {
     timeline.map((step) => h('li', { class: `stp ${STATE_CLASS[step.state]}`, 'aria-current': step.state === 'current' ? 'step' : null },
       STATUS_NAMES[step.status],
       step.since ? [h('br'), h('span', { class: 'small' }, step.since)] : null,
-      step.postponedDays ? h('span', { class: 'small postponed' }, `（因参展暂停顺延 ${step.postponedDays} 天）`) : null,
+      !step.since && step.expectedOn ? [h('br'), h('span', { class: 'small' }, `预计 ${step.expectedOn}`)] : null,
+      step.postponedDays ? [h('br'), h('span', { class: 'small postponed' }, `（因参展暂停顺延 ${step.postponedDays} 天）`)] : null,
       step.state === 'skipped' ? [h('br'), h('span', { class: 'small' }, '未经过')] : null)));
 }

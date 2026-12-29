@@ -141,7 +141,7 @@ details summary { cursor: pointer; color: #1d6b4f; margin: 8px 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 :focus-visible { outline: 2px solid #2f8a65; outline-offset: 2px; }
 .loading { padding: 32px 0; text-align: center; color: #6b7780; }
-.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tabs a .cnt { font-weight: 600; }
 .checks .u { color: #6b7780; font-weight: 700; }
 .tag.ok { background: #e3f4ea; color: #1f7a4a; }
