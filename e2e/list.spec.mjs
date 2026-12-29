@@ -16,7 +16,7 @@ test.beforeAll(async ({ browser }) => {
   const mk = async (key, nursery, checkIn, pickupDate) => { ids[key] = await createOrder(nursery, `${nursery}-${key}`, { checkIn, pickupDate }); };
   await mk('E', N, '2027-05-20', '2027-06-01');
   await mk('D', N, '2027-05-21', '2027-06-01');
-  await mk('C', N, '2027-06-20', '2027-07-02');
+  await mk('C', N, '2027-06-20', '2027-07-04'); // 003 计划 8.4：07-09 在两版下都仍为待取
   await mk('B', N, '2027-06-25', '2027-07-05');
   await mk('A', N, '2027-07-01', '2027-07-20');
   await mk('G', N, '2027-06-20', '2027-07-08');

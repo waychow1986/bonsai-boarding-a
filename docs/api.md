@@ -72,6 +72,25 @@
 
 ## 3. 寄养单
 
+### 3.0 口径版本（003 起）
+
+两版口径写在服务代码里，只按日期选用，没有任何请求参数、配置项能改变版本：日期早于 `2027-03-01` 为第 1 版，`2027-03-01` 及以后为第 2 版。结算按出园日（续寄时原单按续寄日）；已结束的单子按出园日；其余（含已作废）按今天。
+
+```text
+RulesView = {
+  "version": 1 | 2,
+  "name": "老口径（第 1 版）" | "新口径（第 2 版，2027 年 3 月 1 日起）",
+  "shortName": "第 1 版" | "第 2 版",
+  "effectiveFrom": "2027-03-01",   // 第 2 版的生效日，两版都给
+  "largePotCm": 40 | 35,           // 盆径 ≥ 它为大盆（×1.5）
+  "custodyFromDay": 8 | 6          // 约定取回日之后第几个养护日起代管（不含参展暂停的日子）
+}
+SettlementRules = RulesView + { "custodyStart": "YYYY-MM-DD" }   // 本单在该版下的代管开始日（含暂停顺延）
+OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "YYYY-MM-DD" }
+```
+
+“代管满 30 个养护日”两版相同：最早可转日期为约定取回日之后第 `custodyFromDay + 30` 个养护日。
+
 ### 3.1 `GET /api/v1/orders` 列表
 
 查询参数（全部可省略）：
@@ -90,6 +109,7 @@
 ```json
 {
   "today": "2027-07-09",
+  "rules": RulesView,
   "counts": { "all": 27, "boarding": 9, "awaiting_pickup": 3, "custody": 5, "pending_disposal": 2, "closed": 6, "voided": 2 },
   "nurseries": ["LS", "QS"],
   "page": 1, "pageSize": 20, "total": 27, "totalPages": 2, "from": 1, "to": 20,
@@ -99,6 +119,7 @@
 
 - 排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废；同一状态内未结束的按约定取回日升序，已结束的按出园日降序，已作废的按作废日期降序；再按单号升序。
 - `counts` 按苗圃、单号条件计算，不受状态条件影响；已作废的单子只计入 `voided` 与 `all`。
+- `rules`：今天适用的口径版本（见第 3.0 节），状态、筛选、计数、排序都按这一版算出。
 
 `OrderRow = { "id", "nursery", "checkIn", "pickupDate", "checkOut": string|null, "potCount": number, "renewedFrom": string|null, "status": StatusView, "lastNoticeDate": string|null, "noticeCount": number, "idSource": "system"|"legacy", "activePause": { "startsOn", "returnsOn" }|null, "foundBy": { "formerId", "movedOn", "currentId" }|null }`
 
@@ -106,9 +127,9 @@
 - `activePause`：今天落在某次有效暂停（开始日到回园日，首尾都算）中时给出；已结束、已作废的单子为 `null`。
 - `foundBy`：按曾用单号找到时给出，否则 `null`。
 
-`StatusView = { "code", "label": "在养"|"待取"|"代管"|"待处置"|"已结束"|"已作废", "daysToPickup"?, "overdueDays"?, "postponedDays"?, "custodyDay"?, "transferable"?, "transferredOn"?, "transferredByName"?, "checkOut"?, "voidedOn"?, "voidedByName"? }`——只带当前状态用到的字段；`transferable` 只在代管时出现，为转待处置三条条件是否全部满足；`postponedDays` 只在待取且代管开始日被参展暂停顺延时出现，为顺延的天数。
+`StatusView = { "code", "label": "在养"|"待取"|"代管"|"待处置"|"已结束"|"已作废", "daysToPickup"?, "overdueDays"?, "postponedDays"?, "daysToCustody"?, "custodyDay"?, "transferable"?, "transferredOn"?, "transferredByName"?, "checkOut"?, "voidedOn"?, "voidedByName"? }`——只带当前状态用到的字段；`transferable` 只在代管时出现，为转待处置三条条件是否全部满足；`postponedDays` 只在待取且代管开始日被参展暂停顺延时出现，为顺延的天数；`daysToCustody` 只在待取时出现，为代管开始日 − 今天（整数，≥ 1），页面显示为“{n} 天后转代管”。
 
-状态规则：已作废 → `voided`（优先于其他状态）；已出园 → `closed`；已转待处置 → `pending_disposal`；从约定取回日次日起数、跳过有效暂停的日子，第 8 个日子（代管开始日）及以后 → `custody`（`custodyDay` = 代管开始日到今天不是暂停日的天数，今天是暂停日时不增加）；今天 ≥ 约定取回日 → `awaiting_pickup`（`overdueDays` = 今天 − 约定取回日，按日历天）；其余 → `boarding`（`daysToPickup`）。没有暂停时代管开始日 = 约定取回日 + 8。
+状态规则：已作废 → `voided`（优先于其他状态）；已出园 → `closed`；已转待处置 → `pending_disposal`；从约定取回日次日起数、跳过有效暂停的日子，第 `custodyFromDay` 个日子（代管开始日；按今天适用的版本，第 1 版为 8、第 2 版为 6）及以后 → `custody`（`custodyDay` = 代管开始日到今天不是暂停日的天数，今天是暂停日时不增加）；今天 ≥ 约定取回日 → `awaiting_pickup`（`overdueDays` = 今天 − 约定取回日，按日历天）；其余 → `boarding`（`daysToPickup`）。没有暂停时代管开始日 = 约定取回日 + 8（第 1 版）或 + 6（第 2 版）。
 
 ### 3.2 `GET /api/v1/orders/{id}` 详情
 
@@ -120,6 +141,8 @@
   "order": {
     "id", "nursery", "orderedOn", "checkIn", "pickupDate", "checkOut": null,
     "pots": [ { "seq": 1, "diameterCm": "42", "dailyPrice": "6.00", "isLarge": true } ],
+    "rules": OrderRules,
+    "custodyStartChange": null | { "current": "2027-02-16", "previous": "2027-02-18" },
     "renewedFrom": null, "renewedTo": null,
     "status": StatusView,
     "timeline": [ { "status": "boarding", "state": "passed"|"current"|"future"|"skipped", "since": "2027-06-10"|null } ],
@@ -155,7 +178,9 @@
 - `canCheckout`、`canRenew`、`canNote`：未结束且未作废。`voidDeniedReason` 按 已作废 → 已续成新单 → 已结束 → 不是主管 的顺序取第一个。
 
 - `notices` 按日期升序，`counted = date ≥ pickupDate`。
-- `transfer` 只在代管时有值；`TransferItem = { "key": "custody_days"|"notice_count"|"notice_span", "result": "met"|"unmet"|"undetermined", "custodyDay"?, "earliestOn"?, "validCount"?, "ignoredDates"?, "first"?, "last"?, "spanDays"? }`。有效通知不足 2 次时 `notice_span` 为 `undetermined`，不算未满足。
+- `rules`：该单适用的口径版本；已结束的单子 `basis: "checkOut"`、按出园日选版本，其余 `basis: "today"`。`pots[].isLarge` 按 `rules.largePotCm` 判断。
+- `custodyStartChange`：今天不早于 2027-03-01、约定取回日早于 2027-03-01、未结束、未作废、未转待处置时给出新口径与老口径下的代管开始日（都按有效暂停顺延），否则 `null`。
+- `transfer` 在待取、代管时有值，其余为 `null`；待取时 `custody_days` 为 `{ "result": "unmet", "custodyDay": 0, "earliestOn" }`、`allMet` 恒为 `false`。`TransferItem = { "key": "custody_days"|"notice_count"|"notice_span", "result": "met"|"unmet"|"undetermined", "custodyDay"?, "earliestOn"?, "validCount"?, "ignoredDates"?, "first"?, "last"?, "spanDays"? }`。有效通知不足 2 次时 `notice_span` 为 `undetermined`，不算未满足。
 - `permissions.canTransfer` 只在“代管且当前账号是主管”时为真；前台看代管单时 `transferDeniedReason = "role"`，单子不是代管时为 `"status"`。
 
 ### 3.3 `POST /api/v1/orders/{id}/notices` 记录取回通知
@@ -174,15 +199,15 @@
 - 页面用自己出园日框里的值与 `context` 拼出提示，例如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`
 - `in_pause` 的消息：`盆栽还在参展暂停中（{开始日} 外出，{回园日} 回园），{开始日+1} 至 {回园日−1} 不能作为出园日。请在 {回园日} 回园当天或以后登记出园。`
 
-200 `{ "settlement": Settlement }`（`kind: "preview"`）。
+200 `{ "settlement": Settlement }`（`kind: "preview"`），`settlement.rules` 按 `checkOut` 选版本。
 
 ### 3.5 `POST /api/v1/orders/{id}/checkout` 确认出园
 
-请求 `{ "checkOut": "YYYY-MM-DD" }`。事务内锁住原单后重新校验、重新计算，写出园日与结算。201 `{ "settlement": Settlement }`（`kind: "checkout"`）。判断顺序：404 → 409 `number_retired` → 409 `order_voided` → 409 `order_closed` → 422。失败：422（`checkOut`：`invalid_date`、`before_check_in`、`after_today`、`in_pause`（另带 `args: { startsOn, returnsOn }`），消息如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`）；409 `order_closed`（含同一单重复确认，已有结算不变）。
+请求 `{ "checkOut": "YYYY-MM-DD" }`。事务内锁住原单后重新校验、重新计算，写出园日与结算。201 `{ "settlement": Settlement }`（`kind: "checkout"`，带 `rules`；库中保存的结算不含 `rules`）。判断顺序：404 → 409 `number_retired` → 409 `order_voided` → 409 `order_closed` → 422。失败：422（`checkOut`：`invalid_date`、`before_check_in`、`after_today`、`in_pause`（另带 `args: { startsOn, returnsOn }`），消息如 `出园日 2027-06-09 早于进园日 2027-06-10，请重新选择。`）；409 `order_closed`（含同一单重复确认，已有结算不变）。
 
 ### 3.6 `GET /api/v1/orders/{id}/settlement` 结算明细
 
-200 `{ "settlement": Settlement }`，原样返回确认时保存的结算。单子没有结算时 404。
+200 `{ "settlement": Settlement }`，原样返回确认时保存的结算，另加 `rules: SettlementRules`（按保存的 `checkOut` 与该单有效暂停读取时现算，不写库）；倍率、金额、合计只来自保存的结算，不重算。单子没有结算时 404。
 
 ### 3.7 `GET /api/v1/orders/{id}/renewal-preview?renewOn=YYYY-MM-DD` 续寄预览
 
@@ -190,7 +215,7 @@
 
 判断顺序与 `in_pause` 同出园预览（消息把“出园日”换成“续寄日”、“登记出园”换成“办理续寄”）。
 
-200 `{ "settlement": Settlement, "newOrderDefaults": { "nursery", "orderedOn", "checkIn", "pots": [...], "numberRule": { "nursery", "year" } } }`。`numberRule` 为新单号的给号规则（苗圃、年份取续寄日），确认前不给出具体单号。
+200 `{ "settlement": Settlement（`rules` 按 `renewOn` 选版本）, "newOrderDefaults": { "nursery", "orderedOn", "checkIn", "pots": [...], "numberRule": { "nursery", "year" } } }`。`numberRule` 为新单号的给号规则（苗圃、年份取续寄日），确认前不给出具体单号。
 
 ### 3.8 `POST /api/v1/orders/{id}/renewal` 确认续寄
 
@@ -258,12 +283,15 @@
   } ],
   "potsSum": "88.725", "total": "88.7",
   "ranges": [ { "from": "2027-03-04", "to": "2027-03-10", "days": 7, "type": "normal" } ],
-  "daily": [ { "date": "2027-03-04", "fillIndex": null, "type": "normal", "amounts": ["9.525", "3.15"] } ]
+  "daily": [ { "date": "2027-03-04", "fillIndex": null, "type": "normal", "amounts": ["9.525", "3.15"] } ],
+  "rules": SettlementRules
 }
 ```
 
+- `rules`（003 起）：只出现在接口响应里，确认时写入库的结算不含它；按 `checkOut` 选版本（第 3.0 节）。整张单（包括 3 月 1 日以前的养护日）都按这一版计算。
+
 - 养护日：进园日次日到出园日（含）；同日进出为 0 个。不足 3 个时补足到 3 个（`minimum_fill`，不带日期，不加价）。
-- `type`：`normal`、`custody_surcharge`（代管开始日起，×2）、`disposal_surcharge`（转入待处置当天起，×2）、`minimum_fill`、`pause`（有效暂停的日子，金额 0，不计养护日、不加价）。盆径 ≥ 40 厘米倍率 1.5。
+- `type`：`normal`、`custody_surcharge`（代管开始日起，×2）、`disposal_surcharge`（转入待处置当天起，×2）、`minimum_fill`、`pause`（有效暂停的日子，金额 0，不计养护日、不加价）。盆径 ≥ `rules.largePotCm`（第 1 版 40、第 2 版 35）厘米倍率 1.5；代管开始日按同一版本。
 - 可选字段，只在进园日（不含）到出园日（含）之间有暂停日时出现：顶层 `pauseDays`（暂停日数）、`pots[].pause = { "days" }`、`ranges[]` 中 `type: "pause"` 的段、`daily[]` 中 `type: "pause"` 的行（各盆金额 `"0.00"`）。没有暂停日时不带这些字段，读的一方按 0 处理；上线前保存的结算同样没有这些字段。
 - `careDays` 为扣除暂停日后的养护日；保底按扣除后的养护日判断。
 - 逐盆金额按精确值（至少两位小数）不取整；`total` 为逐盆相加后四舍五入到角（0.05 元进一角），一位小数。

@@ -1,6 +1,7 @@
 // 寄养单列表（FR-020～FR-026、FR-047、FR-061；LF-001～LF-005）。地址栏的查询串原样交给列表接口。
 
-import { h, clear, enc } from './dom.mjs';
+import { h, clear, enc, parts } from './dom.mjs';
+import { statusRulesParts } from './rules-text.mjs';
 import { get } from './api.mjs';
 import { loadTopbar } from './topbar.mjs';
 import { badge, progressNodes } from './progress.mjs';
@@ -123,7 +124,8 @@ async function render() {
     return;
   }
   const data = res.data;
-  card.append(tabs(data.counts), toolbar(data.nurseries));
+  // 状态标签上方写明按哪一版口径判断（003 规格 FR-015、LF-004）
+  card.append(h('p', { class: 'rules-line', id: 'status-rules' }, parts(statusRulesParts(data.rules))), tabs(data.counts), toolbar(data.nurseries));
   if (data.items.length === 0) card.append(emptyState());
   else card.append(table(data.items));
   card.append(pager(data), h('p', { class: 'muted small' }, '“全部”包含已结束和已作废的单子；已作废的单子不计入其他状态的数量。新寄养单由运维登记，网页中新单只通过续寄产生，单号由系统给出。'));

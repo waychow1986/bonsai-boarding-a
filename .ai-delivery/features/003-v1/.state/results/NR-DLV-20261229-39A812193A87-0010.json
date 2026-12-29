@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：两版口径做成按日期选用的冻结版本表（结算按出园日/续寄日、未结束按今天、已结束按出园日），代管开始日、最早可转日期与大盆界线改从版本读取，不改库、不新增接口与造数入口，接口只加 rules 等字段，页面按原型与 R1～R6 显示口径说明；列明 14 个需修改的已有测试文件与理由。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/003-v1/plan.md",
+    ".ai-delivery/features/003-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/billing.test.mjs",
+    "tests/status.test.mjs",
+    "tests/transfer.test.mjs",
+    "tests/pauses.test.mjs",
+    "tests/pause-text.test.mjs",
+    "tests-integration/api.test.mjs",
+    "tests-integration/pauses.test.mjs",
+    "tests-integration/repo.test.mjs",
+    "e2e/status.spec.mjs",
+    "e2e/checkout.spec.mjs",
+    "e2e/list.spec.mjs",
+    "e2e/transfer.spec.mjs",
+    "e2e/pause.spec.mjs",
+    "e2e/renew.spec.mjs"
+  ]
+}

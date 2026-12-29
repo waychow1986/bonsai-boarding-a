@@ -36,12 +36,10 @@ export function progressText(status) {
     case 'boarding':
       return `还有 ${status.daysToPickup} 天到约定取回日`;
     case 'awaiting_pickup': {
-      // 代管开始日被参展暂停顺延时，postponedDays 为顺延的天数（计划 4.2）
+      // 距代管开始日的天数由接口按适用的口径与参展暂停算出（003 计划 D-5）
       const k = status.overdueDays;
-      const left = 8 - k + (status.postponedDays ?? 0);
       if (k === 0) return '今天是约定取回日';
-      if (left === 1) return `过约定取回日第 ${k} 天，明天转代管`;
-      return `过约定取回日第 ${k} 天，${left} 天后转代管`;
+      return `过约定取回日第 ${k} 天，${status.daysToCustody} 天后转代管`;
     }
     case 'custody':
       return `代管第 ${status.custodyDay} 个养护日`;

@@ -1,0 +1,1 @@
+DELETE /api/test/nurseries/TQVP9AA -> 200 {"deletedOrders":19} (2026-12-29)

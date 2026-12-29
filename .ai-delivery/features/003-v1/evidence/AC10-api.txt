@@ -1,0 +1,17 @@
+order JY27TQVP9AA0017: checkIn 2027-02-01, pickup 2027-02-20, 36cm/2.00
+
+GET checkout-preview?checkOut=2027-03-05 -> 200 {"total":"120.0","mult":["1.5"],"rules":2}
+
+GET checkout-preview?checkOut=2027-03-05&rules=1 -> 400 {"error":{"code":"invalid_query","message":"出园预览条件不合要求：rules不认识。","params":[{"name":"rules","reason":"unknown"}],"context":{"checkIn":"2027-02-01","today":"2027-03-05"}}}
+
+GET checkout-preview?checkOut=2027-03-05&version=1 -> 400 {"error":{"code":"invalid_query","message":"出园预览条件不合要求：version不认识。","params":[{"name":"version","reason":"unknown"}],"context":{"checkIn":"2027-02-01","today":"2027-03-05"}}}
+
+GET checkout-preview?checkOut=2027-03-05&ruleVersion=1 -> 400 {"error":{"code":"invalid_query","message":"出园预览条件不合要求：ruleVersion不认识。","params":[{"name":"ruleVersion","reason":"unknown"}],"context":{"checkIn":"2027-02-01","today":"2027-03-05"}}}
+
+GET checkout-preview?checkOut=2027-02-28&version=2 -> 400 {"error":{"code":"invalid_query","message":"出园预览条件不合要求：version不认识。","params":[{"name":"version","reason":"unknown"}],"context":{"checkIn":"2027-02-01","today":"2027-03-05"}}}
+
+GET renewal-preview?renewOn=2027-03-05&version=1 -> 400 {"error":{"code":"invalid_query","message":"续寄预览条件不合要求：version不认识。","params":[{"name":"version","reason":"unknown"}],"context":{"checkIn":"2027-02-01","today":"2027-03-05"}}}
+
+POST checkout {checkOut:2027-03-05, version:1, rules:1, rulesVersion:1} -> 201 {"total":"120.0","mult":["1.5"],"rules":{"version":2,"name":"新口径（第 2 版，2027 年 3 月 1 日起）","shortName":"第 2 版","effectiveFrom":"2027-03-01","largePotCm":35,"custodyFromDay":6,"custodyStart":"2027-02-26"}}
+
+expected for new rules: 36cm x1.5; care 2027-02-02..03-05 = 32 days; custody from 02-26 (02-20 + 6) = 8 days; normal 24: 24*3 + 8*6 = 72 + 48 = 120.0

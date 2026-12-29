@@ -126,31 +126,31 @@ test('AC-04：待处置、已结束、已作废的单子不能登记暂停，页
 });
 
 test('AC-05～AC-07：暂停 6/3–6/5（6/2 登记），6/11 待取、6/12 代管第 1 个养护日；7/11 最早可转 7 月 12 日', async ({ browser }) => {
-  const id = await createSystemOrder(N, { checkIn: '2027-05-02', pickupDate: '2027-06-01' });
-  const context = await loggedIn(browser, front, '2027-06-02');
-  expect((await apiPost(context, `/api/v1/orders/${id}/pauses`, { startsOn: '2027-06-03', returnsOn: '2027-06-05' })).status).toBe(201);
-  for (const d of ['2027-06-01', '2027-06-06']) { await setToday(context, d); await apiPost(context, `/api/v1/orders/${id}/notices`, { date: d }); }
+  const id = await createSystemOrder(N, { checkIn: '2026-05-02', pickupDate: '2026-06-01' });
+  const context = await loggedIn(browser, front, '2026-06-02');
+  expect((await apiPost(context, `/api/v1/orders/${id}/pauses`, { startsOn: '2026-06-03', returnsOn: '2026-06-05' })).status).toBe(201);
+  for (const d of ['2026-06-01', '2026-06-06']) { await setToday(context, d); await apiPost(context, `/api/v1/orders/${id}/notices`, { date: d }); }
   const page = await context.newPage();
-  await setToday(context, '2027-06-01');
+  await setToday(context, '2026-06-01');
   await page.goto(`/orders/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('待取');
-  await expect(page.getByRole('region', { name: '寄养信息' })).toContainText('约定取回日2027-06-01');
-  await setToday(context, '2027-06-11');
+  await expect(page.getByRole('region', { name: '寄养信息' })).toContainText('约定取回日2026-06-01');
+  await setToday(context, '2026-06-11');
   await page.goto(`/orders/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('待取');
-  await expect(page.locator('.page-head')).toContainText('过约定取回日第 10 天，明天转代管');
-  await expect(page.getByRole('list', { name: '状态进度' }).getByRole('listitem').nth(2)).toHaveText('代管预计 2027-06-12（因参展暂停顺延 3 天）');
-  await setToday(context, '2027-06-12');
+  await expect(page.locator('.page-head')).toContainText('过约定取回日第 10 天，1 天后转代管'); // 003 计划 8.4（D-5）
+  await expect(page.getByRole('list', { name: '状态进度' }).getByRole('listitem').nth(2)).toHaveText('代管预计 2026-06-12（因参展暂停顺延 3 天）');
+  await setToday(context, '2026-06-12');
   await page.goto(`/orders/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('代管');
   await expect(page.locator('.page-head')).toContainText('代管第 1 个养护日');
   await expect(page.getByRole('list', { name: '状态进度' })).toContainText('因参展暂停顺延 3 天');
   await context.close();
 
-  const b = await loggedIn(browser, boss, '2027-07-11');
+  const b = await loggedIn(browser, boss, '2026-07-11');
   const bp = await b.newPage();
   await bp.goto(`/orders/${id}/transfer`);
-  await expect(bp.locator('main')).toContainText('最早 7 月 12 日 可转');
+  await expect(bp.locator('main')).toContainText('最早可转日期 2026-07-12'); // 003 计划 8.4（D-7）
   await bp.getByRole('button', { name: '确认转为待处置' }).click();
   await expect(bp.getByRole('alert').filter({ hasText: '没有转为待处置' })).toBeVisible();
   expect((await apiGet(b, `/api/v1/orders/${id}`)).body.order.status.code).toBe('custody');
@@ -158,10 +158,10 @@ test('AC-05～AC-07：暂停 6/3–6/5（6/2 登记），6/11 待取、6/12 代�
 });
 
 test('状态不能退回：代管中的单子 6/10 补登 6/3–6/5 的暂停被拒，说明代管开始日将顺延到 6 月 12 日，没有新增记录', async ({ browser }) => {
-  const id = await createSystemOrder(N, { checkIn: '2027-05-02', pickupDate: '2027-06-01' });
-  const context = await loggedIn(browser, front, '2027-06-10');
+  const id = await createSystemOrder(N, { checkIn: '2026-05-02', pickupDate: '2026-06-01' });
+  const context = await loggedIn(browser, front, '2026-06-10');
   const page = await context.newPage();
-  await registerOnPage(page, id, '2027-06-03', '2027-06-05');
+  await registerOnPage(page, id, '2026-06-03', '2026-06-05');
   const errors = page.locator('#pause-error [role=alert]');
   await expect(errors).toContainText('代管开始日将顺延到 6 月 12 日');
   await expect(errors).toContainText('单子会从“代管”退回“待取”');

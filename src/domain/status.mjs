@@ -3,6 +3,7 @@
 
 import { addDays, diffDays } from './dates.mjs';
 import { nthCountedDayAfter, countCountedDays } from './pause-days.mjs';
+import { rulesForOrder, RULES_V2_FROM, RULE_VERSIONS } from './rule-versions.mjs';
 
 export const STATUS_LABELS = {
   boarding: '在养',
@@ -15,12 +16,28 @@ export const STATUS_LABELS = {
 
 export const STATUS_ORDER = ['boarding', 'awaiting_pickup', 'custody', 'pending_disposal', 'closed'];
 
-/** 约定取回日后第 8 个（不含暂停日的）日子起为代管。 */
-export const CUSTODY_START_OFFSET = 8;
+/**
+ * 代管开始日：从约定取回日次日起数第 rules.custodyFromDay 个不是暂停日的日子
+ * （没有暂停时第 1 版为约定取回日 + 8，第 2 版为 + 6；003 计划 4.2）。
+ */
+export function custodyStart(order, rules, pauses = order.pauses ?? []) {
+  return nthCountedDayAfter(order.pickupDate, rules.custodyFromDay, pauses);
+}
 
-/** 代管开始日：从约定取回日次日起数第 8 个不是暂停日的日子（没有暂停时为约定取回日 + 8）。 */
-export function custodyStart(order, pauses = order.pauses ?? []) {
-  return nthCountedDayAfter(order.pickupDate, CUSTODY_START_OFFSET, pauses);
+/** 因参展暂停顺延的天数（相对没有暂停时的代管开始日）。 */
+function postponedOf(order, rules, start) {
+  return diffDays(start, addDays(order.pickupDate, rules.custodyFromDay));
+}
+
+/**
+ * 3 月 1 日起改按新口径后代管开始日的变化（规格 FR-016、A-2）：今天不早于 2027-03-01、约定取回日早于 2027-03-01、
+ * 未作废、未结束、未转待处置时返回 { current, previous }，否则 null。
+ */
+export function custodyStartChange(order, today) {
+  if (order.voidedOn || order.checkOut || order.transferredOn) return null;
+  if (today < RULES_V2_FROM || order.pickupDate >= RULES_V2_FROM) return null;
+  const [v1, v2] = RULE_VERSIONS;
+  return { current: custodyStart(order, v2), previous: custodyStart(order, v1) };
 }
 
 export function orderStatus(order, today) {
@@ -37,15 +54,17 @@ export function orderStatus(order, today) {
     };
   }
   const pauses = order.pauses ?? [];
-  const start = custodyStart(order, pauses);
+  const rules = rulesForOrder(order, today);
+  const start = custodyStart(order, rules, pauses);
   if (today >= start) {
     return { code: 'custody', label: STATUS_LABELS.custody, custodyDay: countCountedDays(addDays(start, -1), today, pauses) };
   }
   const k = diffDays(today, order.pickupDate);
   if (k >= 0) {
     const status = { code: 'awaiting_pickup', label: STATUS_LABELS.awaiting_pickup, overdueDays: k };
-    const postponed = diffDays(start, addDays(order.pickupDate, CUSTODY_START_OFFSET));
+    const postponed = postponedOf(order, rules, start);
     if (postponed > 0) status.postponedDays = postponed;
+    status.daysToCustody = diffDays(start, today);
     return status;
   }
   return { code: 'boarding', label: STATUS_LABELS.boarding, daysToPickup: -k };
@@ -56,8 +75,9 @@ export function timeline(order, today) {
   if (order.voidedOn) return STATUS_ORDER.map((status) => ({ status, state: 'inactive', since: null }));
   const current = orderStatus(order, today).code;
   const currentIndex = STATUS_ORDER.indexOf(current);
-  const start = custodyStart(order);
-  const postponedDays = diffDays(start, addDays(order.pickupDate, CUSTODY_START_OFFSET));
+  const rules = rulesForOrder(order, today);
+  const start = custodyStart(order, rules);
+  const postponedDays = postponedOf(order, rules, start);
   const since = {
     boarding: order.checkIn,
     awaiting_pickup: order.pickupDate,

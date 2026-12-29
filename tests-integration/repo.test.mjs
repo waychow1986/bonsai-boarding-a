@@ -42,12 +42,16 @@ test('EX-2：已出园、已转待处置、已续寄的单子按单号仍能查�
 test('出园：保存结算并结束；重复确认 409，结算不变', async () => {
   await repo.createLegacyOrder(db.pool, orderInput('CO-1', { checkIn: '2027-05-30' }));
   const first = await repo.checkoutOrder(db.pool, 'CO-1', '2027-06-10', ctx('2027-06-10'));
-  assert.equal(first.settlement.total, '52.0');
+  // 003 计划 8.4：新口径 06-07 起代管加价 4 天
+  assert.equal(first.settlement.total, '60.0');
   assert.equal(first.settlement.kind, 'checkout');
+  assert.equal(first.settlement.rules.version, 2);
   const again = await repo.checkoutOrder(db.pool, 'CO-1', '2027-06-11', ctx('2027-06-11'));
   assert.deepEqual(again, { error: 'order_closed' });
-  assert.deepEqual(await repo.getSettlement(db.pool, 'CO-1'), first.settlement);
-  assert.deepEqual(await repo.getSettlementSummary(db.pool, 'CO-1'), { careDays: 11, minimumFillDays: 0, surchargeDays: 2, total: '52.0' });
+  // 库中 detail 不含 rules（003 计划 D-3），其余与确认时相同
+  const { rules, ...stored } = first.settlement;
+  assert.deepEqual(await repo.getSettlement(db.pool, 'CO-1'), stored);
+  assert.deepEqual(await repo.getSettlementSummary(db.pool, 'CO-1'), { careDays: 11, minimumFillDays: 0, surchargeDays: 4, total: '60.0' });
 });
 
 test('出园日不合要求时不结算', async () => {
@@ -74,7 +78,7 @@ test('AC13/AC14、AC-17：续寄一个事务内结算原单并生成新单，新
   assert.equal(r.ok, true);
   // A-5：JY27QS0001 已被 EX-1 中的旧单占用，给号时跳过
   assert.equal(r.newOrder.id, 'JY27QS0002');
-  assert.equal(r.settlement.total, '92.0');
+  assert.equal(r.settlement.total, '100.0'); // 003 计划 8.4
   assert.equal(r.settlement.kind, 'renewal');
   const original = await repo.getOrder(db.pool, 'RN-1');
   assert.equal(original.checkOut, '2027-06-10');
@@ -95,7 +99,7 @@ test('AC-108：续寄任一字段不合要求，两件都不生效（带新单�
 
 test('转待处置：条件满足时记下日期与操作人；不满足保持代管', async () => {
   await repo.createLegacyOrder(db.pool, orderInput('TR-1'));
-  const boss = { today: '2027-07-08', now: new Date(), actor: { login: 'test-boss', name: '李建国' } };
+  const boss = { today: '2027-07-06', now: new Date(), actor: { login: 'test-boss', name: '李建国' } };
   assert.deepEqual(await repo.transferOrder(db.pool, 'TR-1', { ...boss, today: '2027-06-05' }), { error: 'not_in_custody' });
   await repo.addNotice(db.pool, 'TR-1', '2027-06-01', ctx('2027-06-01'));
   await repo.addNotice(db.pool, 'TR-1', '2027-06-06', ctx('2027-06-06'));
@@ -103,11 +107,12 @@ test('转待处置：条件满足时记下日期与操作人；不满足保持�
   assert.equal(blocked.error, 'transfer_conditions_unmet');
   assert.equal(blocked.transfer.items[0].result, 'unmet');
   assert.equal((await repo.getOrder(db.pool, 'TR-1')).transferredOn, null);
-  const ok = await repo.transferOrder(db.pool, 'TR-1', { ...boss, today: '2027-07-09' });
-  assert.deepEqual(ok.order.transferInfo, { on: '2027-07-09', byName: '李建国' });
+  // 003 计划 8.4：新口径被拒日 07-06、最早 07-07 可转
+  const ok = await repo.transferOrder(db.pool, 'TR-1', { ...boss, today: '2027-07-07' });
+  assert.deepEqual(ok.order.transferInfo, { on: '2027-07-07', byName: '李建国' });
   assert.equal(ok.order.status.code, 'pending_disposal');
   const s = await repo.checkoutOrder(db.pool, 'TR-1', '2027-07-10', ctx('2027-07-10'));
-  assert.equal(s.settlement.total, '332.0');
+  assert.equal(s.settlement.total, '340.0');
 });
 
 test('列表行与苗圃', async () => {

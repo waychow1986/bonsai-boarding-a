@@ -5,7 +5,7 @@ import { validateOrderInput, validateOrderFields } from '../orders.mjs';
 import { isCalendarDate } from '../domain/dates.mjs';
 import { parseDecimal } from '../domain/decimal.mjs';
 import { orderStatus } from '../domain/status.mjs';
-import { settle } from '../domain/billing.mjs';
+import { settle, settlementRules } from '../domain/billing.mjs';
 import { transferConditions } from '../domain/transfer.mjs';
 import {
   validateNotice, validateCheckOut, validateRenewal, validateVoidReason, validateMoveTarget, voidDenied,
@@ -335,7 +335,8 @@ export function checkoutOrder(pool, id, checkOut, ctx) {
     if (fields.length) return { error: 'validation_failed', fields };
     const settlement = settle(order, checkOut, 'checkout');
     await saveSettlement(client, order, settlement, ctx);
-    return { ok: true, settlement };
+    // detail 照旧只存 settle 的结果；口径版本只附在响应上（003 计划 D-3）
+    return { ok: true, settlement: { ...settlement, rules: settlementRules(order, checkOut) } };
   });
 }
 
@@ -365,7 +366,7 @@ export function renewOrder(pool, id, input, ctx) {
       pots: order.pots,
       idSource: 'system',
     });
-    return { ok: true, settlement, newOrder: { id: given.id } };
+    return { ok: true, settlement: { ...settlement, rules: settlementRules(order, input.renewOn) }, newOrder: { id: given.id } };
   });
 }
 

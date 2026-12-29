@@ -5,6 +5,7 @@ import { get, post } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { badge } from './progress.mjs';
 import { conditionList } from './order-parts.mjs';
+import { transferConfirmText } from './rules-text.mjs';
 
 const main = document.getElementById('main');
 const id = orderIdFromPath();
@@ -70,7 +71,7 @@ async function render(notice = null) {
   card.append(
     h('h1', {}, `把 ${order.id} 转为待处置？`),
     alertBox,
-    h('p', {}, '当前状态 ', badge(order.status), `，代管第 ${order.status.custodyDay} 个养护日，`,
+    h('p', { id: 'transfer-status' }, '当前状态 ', badge(order.status), `，${transferConfirmText(order.status.custodyDay, order.rules)}，`,
       t.allMet ? h('b', {}, '可转待处置') : h('b', {}, '转待处置条件未满足'), '。'),
     h('ul', {},
       h('li', {}, '转入后不能退回代管、待取或在养；'),

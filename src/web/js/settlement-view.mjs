@@ -1,8 +1,9 @@
 // 结算明细（FR-065、FR-019；LF-010、LF-011、002 LF-012）：逐盆明细、合计、养护日、加价日与参展暂停、可展开的每日明细。
 // 出园预览、续寄预览、结算页共用。老结算与没有暂停日的结算不带 pauseDays、pots[].pause，按 0 处理（计划 5.4）。
 
-import { h } from './dom.mjs';
+import { h, parts } from './dom.mjs';
 import { weekday } from './format.mjs';
+import { settlementNoteParts, shortVer } from './rules-text.mjs';
 
 const RANGE_TAG = {
   normal: ['tag', '普通'],
@@ -56,7 +57,20 @@ export function summaryText(s) {
 function totalLine(s, preview) {
   return h('div', { class: 'total' },
     h('span', { class: 'muted' }, summaryText(s)),
-    h('span', { class: 'amt-label' }, preview ? '预计合计 ' : '合计 ', h('span', { class: 'amt' }, s.total), ' 元'));
+    h('span', { class: 'amt-label' }, preview ? '预计合计 ' : '合计 ', h('span', { class: 'amt' }, s.total), ' 元',
+      s.rules ? [' ', parts([shortVer(s.rules)])] : null));
+}
+
+/**
+ * 结算明细顶部的口径说明条（003 规格 FR-013；区域“口径版本”）：左侧版本标签，右侧两句说明。
+ * basis：'checkOut'（出园日）或 'renewOn'（续寄日）。
+ */
+export function rulesNote(s, basis = 'checkOut') {
+  const r = s.rules;
+  const note = settlementNoteParts(s, basis);
+  return h('section', { class: `rules-note v${r.version}`, role: 'region', 'aria-label': '口径版本' },
+    h('div', {}, parts([{ ver: r.version, text: r.name }])),
+    h('div', {}, h('p', {}, parts(note.first)), h('p', { class: 'small muted' }, parts(note.second))));
 }
 
 function rangeLabel(r) {
@@ -99,9 +113,13 @@ function dailyBlock(s) {
   return [h('p', { class: 'legend' }, button), table];
 }
 
-/** 返回两张卡片：逐盆明细与合计；养护日与加价日（含每日明细）。 */
-export function settlementCards(s, { preview = false } = {}) {
+/**
+ * 返回口径说明条与两张卡片：逐盆明细与合计；养护日与加价日（含每日明细）。
+ * basis 见 rulesNote；rulesNote 为 false 时不带说明条（续寄页把说明条放在折叠明细之外）。
+ */
+export function settlementCards(s, { preview = false, basis = 'checkOut', rulesNote: withNote = true } = {}) {
   return [
+    withNote && s.rules ? rulesNote(s, basis) : null,
     h('section', { class: 'card', 'aria-label': '逐盆明细与合计' }, h('h2', {}, '逐盆明细'), potTable(s), totalLine(s, preview)),
     h('section', { class: 'card', 'aria-label': '养护日、加价日与参展暂停' }, h('h2', {}, '养护日、加价日与参展暂停'), rangesTable(s), dailyBlock(s),
       h('p', { class: 'muted small' }, '加价日：处于代管或待处置的养护日，日单价 ×2，再乘大盆倍率。节假日照常计费。参展暂停的日子（开始日、回园日都算）不计养护日，既不计费也不加价。')),

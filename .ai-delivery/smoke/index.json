@@ -7,7 +7,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : 11
+    "lastSeconds" : 10
   }, {
     "id" : "SMK-002",
     "title" : "转待处置主流程（AC10–AC12、AC-107）",
@@ -15,7 +15,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : 10
+    "lastSeconds" : 11
   }, {
     "id" : "SMK-003",
     "title" : "作废主流程",
@@ -23,13 +23,29 @@
     "source" : {
       "deliveryId" : "DLV-20261229-E4F04189F92F"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 5
   }, {
     "id" : "SMK-004",
     "title" : "转苗圃主流程",
     "command" : "npm ci && npx playwright test e2e/move.spec.mjs",
     "source" : {
       "deliveryId" : "DLV-20261229-E4F04189F92F"
+    },
+    "lastSeconds" : 3
+  }, {
+    "id" : "SMK-005",
+    "title" : "新口径出园结算主流程（AC1、AC2、AC9）",
+    "command" : "npm ci && npx playwright test e2e/rules-version.spec.mjs -g \"AC1、AC2、AC9\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-39A812193A87"
+    },
+    "lastSeconds" : null
+  }, {
+    "id" : "SMK-006",
+    "title" : "未结束单子按“今天”切换口径（AC12、AC-101、AC-104）",
+    "command" : "npm ci && npx playwright test e2e/rules-version.spec.mjs -g \"AC12、AC-101、AC-104\"",
+    "source" : {
+      "deliveryId" : "DLV-20261229-39A812193A87"
     },
     "lastSeconds" : null
   } ]

@@ -29,9 +29,10 @@ test('AC-23、AC-24、AC-31：不能作废、不能转苗圃的原因', () => {
 });
 
 test('待取进度文字按顺延后的代管开始日算；没有顺延时与原文相同；作废', () => {
-  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 4 }), '过约定取回日第 4 天，4 天后转代管');
-  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 7 }), '过约定取回日第 7 天，明天转代管');
-  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 7, postponedDays: 3 }), '过约定取回日第 7 天，4 天后转代管');
-  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 10, postponedDays: 3 }), '过约定取回日第 10 天，明天转代管');
+  // 003 计划 8.4：天数改由接口的 daysToCustody 给出，“明天转代管”改为“1 天后转代管”（D-5）
+  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 4, daysToCustody: 4 }), '过约定取回日第 4 天，4 天后转代管');
+  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 7, daysToCustody: 1 }), '过约定取回日第 7 天，1 天后转代管');
+  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 7, postponedDays: 3, daysToCustody: 4 }), '过约定取回日第 7 天，4 天后转代管');
+  assert.equal(progressText({ code: 'awaiting_pickup', overdueDays: 10, postponedDays: 3, daysToCustody: 1 }), '过约定取回日第 10 天，1 天后转代管');
   assert.equal(progressText({ code: 'voided', voidedOn: '2027-07-02' }), '7 月 2 日 作废');
 });

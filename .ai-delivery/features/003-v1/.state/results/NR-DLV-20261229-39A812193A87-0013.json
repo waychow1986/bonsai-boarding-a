@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见修订编码计划：第 8.4 节补入 tests/status.test.mjs 第 9、10、71 行（待取状态多 daysToCustody，依据 FR-005）与 tests/transfer.test.mjs 第 57 行（待取的单子返回三条转待处置条件，依据 FR-008）的改期望与改后取值；按产品负责人不回退规格的决定，在第 4.5 节与风险 RISK-7 写明待处置单子同样按今天的版本判断“状态不能退回”，验收时请产品负责人知悉。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/003-v1/plan.md"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/billing.test.mjs",
+    "tests/status.test.mjs",
+    "tests/transfer.test.mjs",
+    "tests/pauses.test.mjs",
+    "tests/pause-text.test.mjs",
+    "tests-integration/api.test.mjs",
+    "tests-integration/pauses.test.mjs",
+    "tests-integration/repo.test.mjs",
+    "e2e/status.spec.mjs",
+    "e2e/checkout.spec.mjs",
+    "e2e/list.spec.mjs",
+    "e2e/transfer.spec.mjs",
+    "e2e/pause.spec.mjs",
+    "e2e/renew.spec.mjs"
+  ]
+}

@@ -1,7 +1,8 @@
 // 单子详情的几块卡片：转待处置条件（FR-051；LF-008）与取回通知（FR-043；LF-009）。转待处置确认页也用条件说明。
 
-import { h } from './dom.mjs';
+import { h, parts } from './dom.mjs';
 import { monthDay } from './format.mjs';
+import { custodyDaysDetail, transferAwaitingParts } from './rules-text.mjs';
 
 export const CONDITION_TITLES = {
   custody_days: '代管满 30 个养护日（第 31 个代管养护日起可转）',
@@ -12,7 +13,7 @@ export const CONDITION_TITLES = {
 export function conditionDetail(item) {
   switch (item.key) {
     case 'custody_days':
-      return `今天是第 ${item.custodyDay} 个代管养护日${item.result === 'unmet' ? `，最早 ${monthDay(item.earliestOn)} 可转` : ''}`;
+      return custodyDaysDetail(item);
     case 'notice_count': {
       const ignored = item.ignoredDates.length ? `；${item.ignoredDates.map(monthDay).join('、')} 早于约定取回日，不计入` : '';
       return `有效通知 ${item.validCount} 次${ignored}`;
@@ -25,6 +26,14 @@ export function conditionDetail(item) {
   }
 }
 
+/** 条件说明的节点：最早可转日期加粗（003 原型写法）。 */
+function detailNodes(item) {
+  const text = conditionDetail(item);
+  if (item.key !== 'custody_days' || item.result !== 'unmet') return text;
+  const i = text.lastIndexOf(item.earliestOn);
+  return [text.slice(0, i), h('b', {}, item.earliestOn)];
+}
+
 const MARK = { met: ['y', '✓', '满足'], unmet: ['n', '✗', '不满足'], undetermined: ['u', '–', '暂无法判断'] };
 
 export function conditionList(items) {
@@ -33,7 +42,7 @@ export function conditionList(items) {
     return h('li', {},
       h('span', { class: cls, 'aria-hidden': 'true' }, sign),
       h('div', {}, h('span', { class: 'sr-only' }, `${text}：`), CONDITION_TITLES[item.key], h('br'),
-        h('span', { class: 'muted small' }, conditionDetail(item))));
+        h('span', { class: 'muted small' }, detailNodes(item))));
   }));
 }
 
@@ -49,11 +58,14 @@ export function transferCard(data, { blocked, onTransfer }) {
   const { order, permissions } = data;
   const t = order.transfer;
   const isSupervisor = permissions.canTransfer;
+  // 待取时也显示条件，注明转为代管后才能转入，不给操作按钮（003 规格 FR-008、LF-007）
+  const awaiting = order.status.code === 'awaiting_pickup';
   return h('section', { class: 'card', 'aria-label': '转待处置' },
     h('h2', {}, '转待处置 ', t.allMet ? h('span', { class: 'tag ok' }, '可转') : h('span', { class: 'tag no' }, '条件未满足')),
+    awaiting ? h('p', { class: 'muted small', id: 'transfer-awaiting' }, parts(transferAwaitingParts(order.rules))) : null,
     blocked ? blockedAlert(blocked) : null,
     conditionList(t.items),
-    h('div', { class: 'actions top' },
+    awaiting ? null : h('div', { class: 'actions top' },
       isSupervisor
         ? [h('button', { type: 'button', class: 'btn warn', onclick: onTransfer }, '转为待处置'),
           h('span', { class: 'muted small' }, '点击后先确认；确认时系统再校验一次条件，条件不满足不会转。')]

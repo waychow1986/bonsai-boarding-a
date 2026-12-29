@@ -1,0 +1,92 @@
+[login] screenshot only
+
+[list] now=2027-03-01 /orders?nursery=…
+  horizontal scroll: no
+  form controls: ["select[select-one]# aria=苗圃 options=全部苗圃/TQVP9AA","input[text]# aria=寄养单号"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[detail-open] now=2027-03-01 /orders/JY27TQVP9AA0010
+  horizontal scroll: no
+  form controls: ["input[date]#notice-date aria=通知日期"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[detail-closed-old] now=2027-03-10 /orders/JY27TQVP9AA0003
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[checkout] now=2027-03-01 /orders/JY27TQVP9AA0010/checkout
+  horizontal scroll: no
+  form controls: ["input[date]#checkout-date label=出园日"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[settlement] now=2027-03-10 /orders/JY27TQVP9AA0006/settlement
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[settlement-renewal] now=2027-03-10 /orders/JY27TQVP9AA0008/settlement
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[renew] now=2027-03-01 /orders/JY27TQVP9AA0010/renew
+  horizontal scroll: no
+  form controls: ["input[date]#renew-on label=续寄日","input[date]#new-pickup label=新约定取回日","input[text]# label=苗圃","input[text]#new-ordered-on label=下单日期","input[text]# label=盆栽（沿用原单，不能修改）"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[transfer] now=2027-03-01 /orders/JY27TQVP9AA0010/transfer
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[pause-new] now=2027-03-01 /orders/JY27TQVP9AA0010/pauses/new
+  horizontal scroll: no
+  form controls: ["input[date]#pause-start aria=开始日期 label=开始日期（盆栽离园当天）","input[date]#pause-return aria=回园日期 label=回园日期（盆栽回园当天）"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[pause-edit] now=2027-06-02 /orders/JY27TQVP9AA0005/pauses/1/edit
+  horizontal scroll: no
+  form controls: ["input[date]#pause-return aria=新的回园日期 label=新的回园日期"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[pause-revoke] now=2027-06-02 /orders/JY27TQVP9AA0005/pauses/1/revoke
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[void] now=2027-03-01 /orders/JY27TQVP9AA0010/void
+  horizontal scroll: no
+  form controls: ["textarea[textarea]#void-reason aria=作废原因 label=作废原因（必填，最多 200 字）"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[move] now=2027-03-01 /orders/JY27TQVP9AA0010/move
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []

@@ -2,13 +2,14 @@
 
 import * as repo from '../../db/repo.mjs';
 import { parseListQuery, checkPage, sortOrders, paginate, listQueryMessage, LIST_STATUSES } from '../../domain/listing.mjs';
-import { settle } from '../../domain/billing.mjs';
+import { settle, settlementRules } from '../../domain/billing.mjs';
+import { rulesOn } from '../../domain/rule-versions.mjs';
 import { checkOutDateErrors, inPauseMessage } from '../../domain/rules.mjs';
 import { blockingPause } from '../../domain/pauses.mjs';
 import { orderYear } from '../../domain/numbering.mjs';
 import { readQuery } from '../query.mjs';
 import { sendJson, sendError } from '../http.mjs';
-import { orderRowView, orderDetailView, potView } from '../views.mjs';
+import { orderRowView, orderDetailView, potView, listRulesView } from '../views.mjs';
 
 /** 单号不存在时 404；是已停用的单号时错误体另带 currentId（计划 5.2、D-8）。 */
 export async function sendNotFound(pool, res, id) {
@@ -96,7 +97,7 @@ export const orderRoutes = [
       const paged = paginate(sortOrders(filtered), page);
       const pageError = checkPage(page, paged.totalPages);
       if (pageError) return sendError(res, 400, 'invalid_query', listQueryMessage([pageError]), { params: [pageError] });
-      return sendJson(res, 200, { today, counts, nurseries, ...paged });
+      return sendJson(res, 200, { today, rules: listRulesView(today), counts, nurseries, ...paged });
     },
   },
   {
@@ -113,7 +114,9 @@ export const orderRoutes = [
     async handler({ res, pool, params }) {
       const settlement = await repo.getSettlement(pool, params.id);
       if (!settlement) return sendError(res, 404, 'not_found', '这张单子还没有结算。');
-      return sendJson(res, 200, { settlement });
+      // 已保存的结算原样返回，口径版本按出园日与该单有效暂停现算，不写库（003 计划 3、5.2）
+      const order = await repo.getOrder(pool, params.id);
+      return sendJson(res, 200, { settlement: { ...settlement, rules: settlementRules(order ?? settlement, settlement.checkOut) } });
     },
   },
   {
@@ -123,7 +126,7 @@ export const orderRoutes = [
       if (!order) return undefined;
       const date = previewDate(url, res, 'checkOut', order, clock.today);
       if (!date) return undefined;
-      return sendJson(res, 200, { settlement: settle(order, date, 'preview') });
+      return sendJson(res, 200, { settlement: { ...settle(order, date, 'preview'), rules: settlementRules(order, date) } });
     },
   },
   {
@@ -134,9 +137,9 @@ export const orderRoutes = [
       const date = previewDate(url, res, 'renewOn', order, clock.today);
       if (!date) return undefined;
       return sendJson(res, 200, {
-        settlement: settle(order, date, 'preview'),
+        settlement: { ...settle(order, date, 'preview'), rules: settlementRules(order, date) },
         newOrderDefaults: {
-          nursery: order.nursery, orderedOn: date, checkIn: date, pots: order.pots.map(potView),
+          nursery: order.nursery, orderedOn: date, checkIn: date, pots: order.pots.map((pot) => potView(pot, rulesOn(clock.today))),
           numberRule: { nursery: order.nursery, year: orderYear(date) },
         },
       });

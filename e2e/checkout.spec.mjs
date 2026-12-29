@@ -52,8 +52,9 @@ test('AC1：出园预览、确认后结算页显示逐盆不取整金额与只�
 });
 
 test('AC2：盆径 40 每天按 6.00，39 每天按 4.00', async ({ browser }) => {
-  const id = await createOrder(N, nextId(), { checkIn: '2027-03-03', pickupDate: '2027-03-10', pots: [['40', '4.00'], ['39', '4.00']] });
-  const context = await loggedIn(browser, front, '2027-03-10');
+  // 003 计划 8.4：场景移到 2027 年 2 月（出园日早于 2027-03-01，按老口径），仍 7 个养护日
+  const id = await createOrder(N, nextId(), { checkIn: '2027-02-20', pickupDate: '2027-02-27', pots: [['40', '4.00'], ['39', '4.00']] });
+  const context = await loggedIn(browser, front, '2027-02-27');
   const page = await context.newPage();
   await page.goto(`/orders/${id}/checkout`);
   await expect(potRow(page, 1)).toContainText('7 天 × 6.00');
@@ -88,15 +89,15 @@ test('AC3 与细化：保底补足 2 天、合计 24.0；同日进出 0 个养�
 });
 
 test('AC7 与细化：6/9、6/10 代管加价；大盆加价日 12.00；合计 52.0', async ({ browser }) => {
-  const one = await createOrder(N, nextId(), { checkIn: '2027-05-30', pickupDate: '2027-06-01', pots: [['25', '4.00']] });
-  const two = await createOrder(N, nextId(), { checkIn: '2027-05-30', pickupDate: '2027-06-01', pots: [['25', '4.00'], ['40', '4.00']] });
-  const context = await loggedIn(browser, front, '2027-06-10');
+  const one = await createOrder(N, nextId(), { checkIn: '2026-05-30', pickupDate: '2026-06-01', pots: [['25', '4.00']] });
+  const two = await createOrder(N, nextId(), { checkIn: '2026-05-30', pickupDate: '2026-06-01', pots: [['25', '4.00'], ['40', '4.00']] });
+  const context = await loggedIn(browser, front, '2026-06-10');
   const page = await context.newPage();
   await page.goto(`/orders/${one}/checkout`);
-  await expect(rangeRows(page).nth(0)).toContainText('2027-05-31 至 2027-06-08');
+  await expect(rangeRows(page).nth(0)).toContainText('2026-05-31 至 2026-06-08');
   await expect(rangeRows(page).nth(0)).toContainText('9 天');
   await expect(rangeRows(page).nth(0)).toContainText('普通');
-  await expect(rangeRows(page).nth(1)).toContainText('2027-06-09 至 2027-06-10');
+  await expect(rangeRows(page).nth(1)).toContainText('2026-06-09 至 2026-06-10');
   await expect(rangeRows(page).nth(1)).toContainText('2 天');
   await expect(rangeRows(page).nth(1)).toContainText('代管加价 ×2');
   await expect(potRow(page, 1)).toContainText('9 天 × 4.00');
@@ -106,32 +107,32 @@ test('AC7 与细化：6/9、6/10 代管加价；大盆加价日 12.00；合计 5
   await page.getByRole('button', { name: /展开每日明细/ }).click();
   const daily = page.getByRole('table', { name: '每日明细' }).locator('tbody tr');
   await expect(daily).toHaveCount(11);
-  await expect(daily.filter({ hasText: '2027-06-09' })).toContainText('代管加价');
-  await expect(daily.filter({ hasText: '2027-06-08' })).not.toContainText('加价');
+  await expect(daily.filter({ hasText: '2026-06-09' })).toContainText('代管加价');
+  await expect(daily.filter({ hasText: '2026-06-08' })).not.toContainText('加价');
   await page.goto(`/orders/${two}/checkout`);
   await expect(potRow(page, 2)).toContainText('2 天 × 12.00');
   await context.close();
 });
 
 test('AC8 与细化：转待处置后出园，代管加价与待处置加价分开列，合计 332.0', async ({ browser }) => {
-  const id = await createOrder(N, nextId(), { checkIn: '2027-05-20', pickupDate: '2027-06-01', pots: [['25', '4.00']] });
-  const ctx = await loggedIn(browser, boss, '2027-06-01');
-  await apiPost(ctx, `/api/v1/orders/${id}/notices`, { date: '2027-06-01' });
-  await setToday(ctx, '2027-06-06');
-  await apiPost(ctx, `/api/v1/orders/${id}/notices`, { date: '2027-06-06' });
-  await setToday(ctx, '2027-07-09');
+  const id = await createOrder(N, nextId(), { checkIn: '2026-05-20', pickupDate: '2026-06-01', pots: [['25', '4.00']] });
+  const ctx = await loggedIn(browser, boss, '2026-06-01');
+  await apiPost(ctx, `/api/v1/orders/${id}/notices`, { date: '2026-06-01' });
+  await setToday(ctx, '2026-06-06');
+  await apiPost(ctx, `/api/v1/orders/${id}/notices`, { date: '2026-06-06' });
+  await setToday(ctx, '2026-07-09');
   expect((await apiPost(ctx, `/api/v1/orders/${id}/transfer`)).status).toBe(200);
   await ctx.close();
-  const context = await loggedIn(browser, front, '2027-07-10');
+  const context = await loggedIn(browser, front, '2026-07-10');
   const page = await context.newPage();
   await page.goto(`/orders/${id}/checkout`);
   await expect(rangeRows(page)).toHaveCount(3);
-  await expect(rangeRows(page).nth(0)).toContainText('2027-05-21 至 2027-06-08');
+  await expect(rangeRows(page).nth(0)).toContainText('2026-05-21 至 2026-06-08');
   await expect(rangeRows(page).nth(0)).toContainText('19 天');
-  await expect(rangeRows(page).nth(1)).toContainText('2027-06-09 至 2027-07-08');
+  await expect(rangeRows(page).nth(1)).toContainText('2026-06-09 至 2026-07-08');
   await expect(rangeRows(page).nth(1)).toContainText('30 天');
   await expect(rangeRows(page).nth(1)).toContainText('代管加价 ×2');
-  await expect(rangeRows(page).nth(2)).toContainText('2027-07-09 至 2027-07-10');
+  await expect(rangeRows(page).nth(2)).toContainText('2026-07-09 至 2026-07-10');
   await expect(rangeRows(page).nth(2)).toContainText('待处置加价 ×2');
   await expect(potRow(page, 1)).toContainText('32 天 × 8.00');
   await expect(page.locator('.total')).toContainText('养护日 51 个');

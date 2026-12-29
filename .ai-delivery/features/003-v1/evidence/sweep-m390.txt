@@ -1,0 +1,48 @@
+[list] now=2027-03-01 /orders?nursery=…&status=custody
+  horizontal scroll: no
+  form controls: ["select[select-one]# aria=苗圃 options=全部苗圃/TQVP9AA","input[text]# aria=寄养单号"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[detail-open] now=2027-03-01 /orders/JY27TQVP9AA0010
+  horizontal scroll: no
+  form controls: ["input[date]#notice-date aria=通知日期"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[detail-closed-old] now=2027-03-10 /orders/JY27TQVP9AA0003
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[checkout] now=2027-03-01 /orders/JY27TQVP9AA0010/checkout
+  horizontal scroll: no
+  form controls: ["input[date]#checkout-date label=出园日"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[settlement] now=2027-03-10 /orders/JY27TQVP9AA0006/settlement
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[renew] now=2027-03-01 /orders/JY27TQVP9AA0010/renew
+  horizontal scroll: no
+  form controls: ["input[date]#renew-on label=续寄日","input[date]#new-pickup label=新约定取回日","input[text]# label=苗圃","input[text]#new-ordered-on label=下单日期","input[text]# label=盆栽（沿用原单，不能修改）"]
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []
+
+[transfer] now=2027-03-01 /orders/JY27TQVP9AA0010/transfer
+  horizontal scroll: no
+  form controls: []
+  controls mentioning 口径/版本: []
+  debug-like text in main: false
+  console errors: []

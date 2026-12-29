@@ -1,0 +1,185 @@
+checkout preview (now 2027-02-25)
+寄养单 › JY27TQVP9AA0003 › 登记出园
+登记出园 · JY27TQVP9AA0003 待取
+进园 2027-02-10 · 约定取回 2027-02-25 · 2 盆，整单一次出园
+出园日
+重新计算
+
+出园日在 2027-03-01 及以后的单子按新口径（第 2 版）计算，早于此日按老口径（第 1 版）；与哪天点“确认出园并结算”无关。下面的预览随出园日变化。
+
+出园日默认今天，不能早于进园日，不能晚于今天，也不能落在参展暂停的开始日之后、回园日之前。下面是按这个出园日算出的结算预览，点“确认出园并结算”后才生效，生效后单子变为“已结束”，不能撤销。
+
+老口径（第 1 版）
+
+这张单按 老口径（第 1 版） 计算：出园日 2027-02-25 早于 2027-03-01，按老口径计算。
+
+大盆：盆径 40 厘米及以上 ×1.5；约定取回日之后第 1～7 个养护日待取，第 8 个起代管。本单代管从 2027-03-05 起算（约定取回日 2027-02-25 之后第 8 个养护日）。
+
+逐盆明细
+盆	盆径	日单价（元）	倍率	普通养护日	加价养护日（×2）	保底补足	参展暂停（不计费）	金额（元，不取整）
+第 1 盆	38 厘米	5.00	×1	15 天 × 5.00	—	—	—	75.00
+第 2 盆	20 厘米	3.00	×1	15 天 × 3.00	—	—	—	45.00
+逐盆金额相加	120.00
+养护日 15 个（2027-02-10 进园当天不计，2027-02-25 出园当天计），其中加价 0 天；逐盆相加 120.00 元，四舍五入到角
+预计合计 120.0 元 第 1 版
+养护日、加价日与参展暂停
+日期	天数	计费
+2027-02-11 至 2027-02-25	15 天	普通
+
+展开每日明细（15 行）
+
+加价日：处于代管或待处置的养护日，日单价 ×2，再乘大盆倍率。节假日照常计费。参展暂停的日子（开始日、回园日都算）不计养护日，既不计费也不加价。
+
+取消
+确认出园并结算
+
+=====
+
+settlement page right after confirm (now 2027-02-25)
+寄养单 › JY27TQVP9AA0003 › 出园结算
+出园结算 · JY27TQVP9AA0003 已结束
+进园 2027-02-10 · 约定取回 2027-02-25 · 出园 2027-02-25
+返回单子详情
+已登记出园并结算（出园日 2027-02-25），单子已结束。
+老口径（第 1 版）
+
+这张单按 老口径（第 1 版） 计算：出园日 2027-02-25 早于 2027-03-01，按老口径计算。
+
+大盆：盆径 40 厘米及以上 ×1.5；约定取回日之后第 1～7 个养护日待取，第 8 个起代管。本单代管从 2027-03-05 起算（约定取回日 2027-02-25 之后第 8 个养护日）。
+
+逐盆明细
+盆	盆径	日单价（元）	倍率	普通养护日	加价养护日（×2）	保底补足	参展暂停（不计费）	金额（元，不取整）
+第 1 盆	38 厘米	5.00	×1	15 天 × 5.00	—	—	—	75.00
+第 2 盆	20 厘米	3.00	×1	15 天 × 3.00	—	—	—	45.00
+逐盆金额相加	120.00
+养护日 15 个（2027-02-10 进园当天不计，2027-02-25 出园当天计），其中加价 0 天；逐盆相加 120.00 元，四舍五入到角
+合计 120.0 元 第 1 版
+养护日、加价日与参展暂停
+日期	天数	计费
+2027-02-11 至 2027-02-25	15 天	普通
+
+展开每日明细（15 行）
+
+加价日：处于代管或待处置的养护日，日单价 ×2，再乘大盆倍率。节假日照常计费。参展暂停的日子（开始日、回园日都算）不计养护日，既不计费也不加价。
+
+结算确认后不能撤销或修改。
+
+=====
+
+settlement page reopened (now 2027-03-10)
+寄养单 › JY27TQVP9AA0003 › 出园结算
+出园结算 · JY27TQVP9AA0003 已结束
+进园 2027-02-10 · 约定取回 2027-02-25 · 出园 2027-02-25
+返回单子详情
+老口径（第 1 版）
+
+这张单按 老口径（第 1 版） 计算：出园日 2027-02-25 早于 2027-03-01，按老口径计算。
+
+大盆：盆径 40 厘米及以上 ×1.5；约定取回日之后第 1～7 个养护日待取，第 8 个起代管。本单代管从 2027-03-05 起算（约定取回日 2027-02-25 之后第 8 个养护日）。
+
+逐盆明细
+盆	盆径	日单价（元）	倍率	普通养护日	加价养护日（×2）	保底补足	参展暂停（不计费）	金额（元，不取整）
+第 1 盆	38 厘米	5.00	×1	15 天 × 5.00	—	—	—	75.00
+第 2 盆	20 厘米	3.00	×1	15 天 × 3.00	—	—	—	45.00
+逐盆金额相加	120.00
+养护日 15 个（2027-02-10 进园当天不计，2027-02-25 出园当天计），其中加价 0 天；逐盆相加 120.00 元，四舍五入到角
+合计 120.0 元 第 1 版
+养护日、加价日与参展暂停
+日期	天数	计费
+2027-02-11 至 2027-02-25	15 天	普通
+
+展开每日明细（15 行）
+
+加价日：处于代管或待处置的养护日，日单价 ×2，再乘大盆倍率。节假日照常计费。参展暂停的日子（开始日、回园日都算）不计养护日，既不计费也不加价。
+
+结算确认后不能撤销或修改。
+
+=====
+
+IDENTICAL (ignoring one-time confirm banner): true
+
+=====
+
+detail (now 2027-03-10)
+寄养单 › JY27TQVP9AA0003
+JY27TQVP9AA0003 已结束
+2 月 25 日 出园结算
+查看结算明细
+登记出园
+办理续寄
+转苗圃
+作废
+
+已结束的单子不能再登记出园或续寄。
+
+单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。
+
+已出园结算的单子不能作废。
+
+在养
+2027-02-10
+待取
+2027-02-25
+代管
+未经过
+待处置
+未经过
+已结束
+2027-02-25
+
+这张单已结算，按 老口径（第 1 版） 计算（按出园日判断）。
+
+寄养信息
+寄养单号
+JY27TQVP9AA0003 系统给号
+苗圃
+TQVP9AA
+下单日期
+2027-02-10
+进园日
+2027-02-10
+约定取回日
+2027-02-25
+出园日
+2027-02-25
+盆栽（2 盆）
+盆	盆径	日单价
+第 1 盆	38 厘米	5.00 元
+第 2 盆	20 厘米	3.00 元
+
+按 老口径（第 1 版）：盆径 40 厘米及以上为大盆。（已结束的单按结算时的口径）
+
+结算
+15 个养护日，加价 0 天
+合计 120.0 元 第 1 版
+
+按 老口径（第 1 版） 计算。
+
+查看结算明细 ›
+
+参展暂停 2027 年已登记 0 / 2 次
+
+这张单还没有登记参展暂停。
+
+登记参展暂停
+单子当前为“已结束”，不能申请参展暂停（只有在养、待取、代管的单子可以申请）。
+
+暂停不改变状态，约定取回日不顺延；暂停的天（开始日、回园日都算）不计养护日，数代管第几天、代管满 30 天时也不算这些天。撤销的暂停不计次数，也不再扣养护日。
+
+取回通知（0 次）
+
+还没有记录取回通知。
+
+单子已结束，不能再记录通知。
+
+=====
+
+GET settlement now=2027-02-25: {"kind":"checkout","pots":[{"seq":1,"amount":"75.00","normal":{"days":15,"unitPrice":"5.00"},"isLarge":false,"dailyPrice":"5.00","diameterCm":"38","multiplier":"1","minimumFill":{"days":0,"unitPrice":"5.00"},"custodySurcharge":{"days":0,"unitPrice":"10.00"},"disposalSurcharge":{"days":0,"unitPrice":"10.00"}},{"seq":2,"amount":"45.00","normal":{"days":15,"unitPrice":"3.00"},"isLarge":false,"dailyPrice":"3.00","diameterCm":"20","multiplier":"1","minimumFill":{"days":0,"unitPrice":"3.00"},"custodySurcharge":{"days":0,"unitPrice":"6.00"},"disposalSurcharge":{"days":0,"unitPrice":"6.00"}}],"daily":[{"date":"2027-02-11","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-12","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-13","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-14","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-15","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-16","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-17","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-18","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-19","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-20","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-21","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-22","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-23","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-24","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-25","type":"normal","amounts":["5.00","3.00"],"fillIndex":null}],"total":"120.0","ranges":[{"to":"2027-02-25","days":15,"from":"2027-02-11","type":"normal"}],"checkIn":"2027-02-10","orderId":"JY27TQVP9AA0003","potsSum":"120.00","careDays":15,"checkOut":"2027-02-25","pickupDate":"2027-02-25","surchargeDays":0,"minimumFillDays":0,"rules":{"version":1,"name":"老口径（第 1 版）","shortName":"第 1 版","effectiveFrom":"2027-03-01","largePotCm":40,"custodyFromDay":8,"custodyStart":"2027-03-05"}}
+
+=====
+
+GET settlement now=2027-03-10: {"kind":"checkout","pots":[{"seq":1,"amount":"75.00","normal":{"days":15,"unitPrice":"5.00"},"isLarge":false,"dailyPrice":"5.00","diameterCm":"38","multiplier":"1","minimumFill":{"days":0,"unitPrice":"5.00"},"custodySurcharge":{"days":0,"unitPrice":"10.00"},"disposalSurcharge":{"days":0,"unitPrice":"10.00"}},{"seq":2,"amount":"45.00","normal":{"days":15,"unitPrice":"3.00"},"isLarge":false,"dailyPrice":"3.00","diameterCm":"20","multiplier":"1","minimumFill":{"days":0,"unitPrice":"3.00"},"custodySurcharge":{"days":0,"unitPrice":"6.00"},"disposalSurcharge":{"days":0,"unitPrice":"6.00"}}],"daily":[{"date":"2027-02-11","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-12","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-13","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-14","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-15","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-16","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-17","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-18","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-19","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-20","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-21","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-22","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-23","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-24","type":"normal","amounts":["5.00","3.00"],"fillIndex":null},{"date":"2027-02-25","type":"normal","amounts":["5.00","3.00"],"fillIndex":null}],"total":"120.0","ranges":[{"to":"2027-02-25","days":15,"from":"2027-02-11","type":"normal"}],"checkIn":"2027-02-10","orderId":"JY27TQVP9AA0003","potsSum":"120.00","careDays":15,"checkOut":"2027-02-25","pickupDate":"2027-02-25","surchargeDays":0,"minimumFillDays":0,"rules":{"version":1,"name":"老口径（第 1 版）","shortName":"第 1 版","effectiveFrom":"2027-03-01","largePotCm":40,"custodyFromDay":8,"custodyStart":"2027-03-05"}}
+
+=====
+
+GET detail now=2027-03-10 rules/pots: {"rules":{"version":1,"name":"老口径（第 1 版）","shortName":"第 1 版","effectiveFrom":"2027-03-01","largePotCm":40,"custodyFromDay":8,"basis":"checkOut","custodyStart":"2027-03-05"},"pots":[{"seq":1,"diameterCm":"38","dailyPrice":"5.00","isLarge":false},{"seq":2,"diameterCm":"20","dailyPrice":"3.00","isLarge":false}],"settlementSummary":{"careDays":15,"minimumFillDays":0,"surchargeDays":0,"total":"120.0"}}

@@ -1,0 +1,57 @@
+AC106 detail (now 2027-06-08) header: 寄养单 › JY27TQVP9AA0014 | JY27TQVP9AA0014 代管 | 代管第 2 个养护日 | 登记出园
+
+=====
+
+AC106 pause page after submit 06-03..06-05 (now 2027-06-08)
+URL /orders/JY27TQVP9AA0014/pauses/new
+寄养单 › JY27TQVP9AA0014 › 登记参展暂停
+登记参展暂停 · JY27TQVP9AA0014 代管
+苗圃 TQVP9AA · 进园 2027-05-20 · 约定取回 2027-06-01
+不受理，没有保存：
+按这次暂停，代管开始日将顺延到 6 月 10 日，晚于今天，单子会从“代管”退回“待取”。状态不能退回，不受理。
+暂停日期
+开始日期（盆栽离园当天）
+回园日期（盆栽回园当天）
+
+首尾都算，共 3 天。这 3 天都不计养护日。
+
+登记人
+核验前台（自动取当前账号）
+2027 年已登记
+0 / 2 次（按开始日所在年份计）
+已登记的暂停
+无
+
+规则：单次首尾共不超过 14 天；同一张单同一年最多 2 次；开始日不早于进园日，回园日不早于开始日；不能与已登记的暂停重叠。日期可以是过去或将来的日子。
+
+登记
+取消
+
+=====
+
+#pause-error: 不受理，没有保存：
+按这次暂停，代管开始日将顺延到 6 月 10 日，晚于今天，单子会从“代管”退回“待取”。状态不能退回，不受理。
+
+=====
+
+AC106 GET detail after: status={"code":"custody","label":"代管","custodyDay":2,"transferable":false} pauses=[]
+
+=====
+
+AC106 POST pauses (API) -> 422 {"error":{"code":"validation_failed","message":"填写的内容不合要求。","fields":[{"name":"startsOn","code":"status_regress","message":"按这次暂停，代管开始日将顺延到 2027-06-10，晚于今天，单子会从“代管”退回“待取”。状态不能退回，不受理。","args":{"from":"custody","to":"awaiting_pickup","custodyStart":"2027-06-10"}}]}}
+
+=====
+
+AC104 detail (now 2027-02-17) status line: JY27TQVP9AA0012 在养 | 还有 3 天到约定取回日 ; region "转待处置" count=0 ; button "转为待处置" count=0
+
+=====
+
+AC104 detail (now 2027-02-20) status line: JY27TQVP9AA0012 待取 | 今天是约定取回日 ; region "转待处置" count=1 ; button "转为待处置" count=0
+
+=====
+
+AC104 detail (now 2027-02-28) status line: JY27TQVP9AA0012 代管 | 代管第 1 个养护日 ; region "转待处置" count=1 ; button "转为待处置" count=1
+
+=====
+
+AC104 GET detail now=02-17: status={"code":"boarding","label":"在养","daysToPickup":3} transfer=null
