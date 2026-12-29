@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>寄养单 · 代管 · 苗圃寄养</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= <span class="today">2027-03-01 周一</span> · 黄色虚线框“待定 Rn”是等产品负责人决定的规则</span><a href="index.html">返回原型目录</a></div>
+<header class="topbar"><span class="brand">苗圃寄养</span><nav><a class="on" href="l0301-all.html">寄养单</a></nav><span class="user"><span class="role ">前台</span>王敏（qiantai01）<a href="index.html">退出</a></span></header>
+<main>
+<div class="page-head"><div><h1>寄养单</h1><span class="muted">默认排序：待处置 → 代管 → 待取 → 在养 → 已结束 → 已作废</span></div></div>
+<div class="card">
+<div class="ver-line">状态按 <span class="ver v2">新口径（第 2 版，2027 年 3 月 1 日起）</span> 判断：约定取回日之后第 1～5 个养护日待取，第 6 个起代管。<span class="tbd" title="列表和详情是否标出“状态按哪一版口径判断”。推荐：标出（列表在标签上方一行，详情在状态进度下一行）。备选：不标，只在结算明细里标版本。">待定 R3</span></div>
+<div class="spacer"></div>
+<div class="tabs"><a class="" href="l0301-all.html">全部<span class="cnt">5</span></a><a class="" href="l0301-zy.html">在养<span class="cnt">1</span></a><a class="" href="l0301-dq.html">待取<span class="cnt">0</span></a><a class="on hot" href="l0301-dg.html">代管<span class="cnt">2</span></a><a class="hot" href="l0301-dc.html">待处置<span class="cnt">1</span></a><a class="" href="l0301-js.html">已结束<span class="cnt">1</span></a><a class="" href="l0301-zf.html">已作废<span class="cnt">0</span></a></div>
+<div class="toolbar"><select aria-label="苗圃"><option>全部苗圃</option><option>HQ</option><option>LS</option><option>QS</option></select>
+<input type="text" placeholder="输入完整寄养单号查找" aria-label="寄养单号"><button class="btn" type="button">查找</button></div>
+<div class="table-wrap"><table><thead><tr><th>寄养单号</th><th>苗圃</th><th>进园日</th><th>约定取回日</th><th>出园日</th><th class="num">盆数</th><th>状态</th><th>进度</th><th>最近通知</th><th></th></tr></thead>
+<tbody><tr><td><a class="ono" href="o0301-JY27LS0031.html">JY27LS0031</a></td>
+<td>LS</td><td>2027-02-03</td><td>2027-02-10</td><td>—</td><td class="num">2</td>
+<td><span class="st st-dg">代管</span></td><td>代管第 14 个养护日</td><td>2027-02-17（共 2 次）</td><td><a href="o0301-JY27LS0031.html">查看</a></td></tr><tr><td><a class="ono" href="o0301-JY27LS0025.html">JY27LS0025</a></td>
+<td>LS</td><td>2027-02-01</td><td>2027-02-14</td><td>—</td><td class="num">1</td>
+<td><span class="st st-dg">代管</span></td><td>代管第 10 个养护日</td><td>2027-02-14（共 1 次）</td><td><a href="o0301-JY27LS0025.html">查看</a></td></tr></tbody></table></div>
+<div class="pager"><span class="muted">共 2 条</span><span class="cur">1</span></div>
+</div>
+</main>
+</body>
+</html>
