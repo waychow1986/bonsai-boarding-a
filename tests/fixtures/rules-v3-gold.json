@@ -1,0 +1,3436 @@
+{
+ "generatedBy": "改动前代码（提交 490f828）的 settle() 与 settlementRules() 输出，计划 8.2 U-6 金标准；不得手改",
+ "cases": [
+  {
+   "name": "v1 无暂停 大盆40",
+   "order": {
+    "id": "G1",
+    "checkIn": "2027-01-05",
+    "pickupDate": "2027-01-20",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "40",
+      "dailyPrice": "6.35"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "25",
+      "dailyPrice": "3.15"
+     }
+    ]
+   },
+   "checkOut": "2027-02-10",
+   "settlement": {
+    "orderId": "G1",
+    "kind": "checkout",
+    "checkIn": "2027-01-05",
+    "pickupDate": "2027-01-20",
+    "checkOut": "2027-02-10",
+    "careDays": 36,
+    "minimumFillDays": 0,
+    "surchargeDays": 14,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "40",
+      "dailyPrice": "6.35",
+      "multiplier": "1.5",
+      "isLarge": true,
+      "normal": {
+       "days": 22,
+       "unitPrice": "9.525"
+      },
+      "custodySurcharge": {
+       "days": 14,
+       "unitPrice": "19.05"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "19.05"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "9.525"
+      },
+      "amount": "476.25"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "25",
+      "dailyPrice": "3.15",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 22,
+       "unitPrice": "3.15"
+      },
+      "custodySurcharge": {
+       "days": 14,
+       "unitPrice": "6.30"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "6.30"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "3.15"
+      },
+      "amount": "157.50"
+     }
+    ],
+    "potsSum": "633.75",
+    "total": "633.8",
+    "ranges": [
+     {
+      "from": "2027-01-06",
+      "to": "2027-01-27",
+      "days": 22,
+      "type": "normal"
+     },
+     {
+      "from": "2027-01-28",
+      "to": "2027-02-10",
+      "days": 14,
+      "type": "custody_surcharge"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-01-06",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-07",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-08",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-09",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-10",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-11",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-12",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-13",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-14",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-15",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-16",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-17",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-18",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-19",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-20",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-21",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-22",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-23",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-24",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-25",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-26",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-27",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-01-28",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-29",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-30",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-31",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-01",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-02",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-03",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-04",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-05",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-06",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-07",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-08",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-09",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-10",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "19.05",
+       "6.30"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 1,
+    "name": "老口径（第 1 版）",
+    "shortName": "第 1 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 40,
+    "custodyFromDay": 8,
+    "custodyStart": "2027-01-28"
+   }
+  },
+  {
+   "name": "v1 34.9/35",
+   "order": {
+    "id": "G2",
+    "checkIn": "2027-02-01",
+    "pickupDate": "2027-02-10",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "34.9",
+      "dailyPrice": "4.00"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "35",
+      "dailyPrice": "4.00"
+     }
+    ]
+   },
+   "checkOut": "2027-02-28",
+   "settlement": {
+    "orderId": "G2",
+    "kind": "checkout",
+    "checkIn": "2027-02-01",
+    "pickupDate": "2027-02-10",
+    "checkOut": "2027-02-28",
+    "careDays": 27,
+    "minimumFillDays": 0,
+    "surchargeDays": 11,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "34.9",
+      "dailyPrice": "4.00",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 16,
+       "unitPrice": "4.00"
+      },
+      "custodySurcharge": {
+       "days": 11,
+       "unitPrice": "8.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "4.00"
+      },
+      "amount": "152.00"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "35",
+      "dailyPrice": "4.00",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 16,
+       "unitPrice": "4.00"
+      },
+      "custodySurcharge": {
+       "days": 11,
+       "unitPrice": "8.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "4.00"
+      },
+      "amount": "152.00"
+     }
+    ],
+    "potsSum": "304.00",
+    "total": "304.0",
+    "ranges": [
+     {
+      "from": "2027-02-02",
+      "to": "2027-02-17",
+      "days": 16,
+      "type": "normal"
+     },
+     {
+      "from": "2027-02-18",
+      "to": "2027-02-28",
+      "days": 11,
+      "type": "custody_surcharge"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-02-02",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-03",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-04",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-05",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-06",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-07",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-08",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-09",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-10",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-11",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-12",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-13",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-14",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-15",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-16",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-17",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-02-18",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-19",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-20",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-21",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-22",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-23",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-24",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-25",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-26",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-27",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-02-28",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00",
+       "8.00"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 1,
+    "name": "老口径（第 1 版）",
+    "shortName": "第 1 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 40,
+    "custodyFromDay": 8,
+    "custodyStart": "2027-02-18"
+   }
+  },
+  {
+   "name": "跨 2027-03-01 第2版",
+   "order": {
+    "id": "G3",
+    "checkIn": "2027-02-15",
+    "pickupDate": "2027-02-25",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "34.9",
+      "dailyPrice": "4.00"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "35",
+      "dailyPrice": "4.00"
+     },
+     {
+      "seq": 3,
+      "diameterCm": "40",
+      "dailyPrice": "5.5"
+     }
+    ]
+   },
+   "checkOut": "2027-03-01",
+   "settlement": {
+    "orderId": "G3",
+    "kind": "checkout",
+    "checkIn": "2027-02-15",
+    "pickupDate": "2027-02-25",
+    "checkOut": "2027-03-01",
+    "careDays": 14,
+    "minimumFillDays": 0,
+    "surchargeDays": 0,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "34.9",
+      "dailyPrice": "4.00",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 14,
+       "unitPrice": "4.00"
+      },
+      "custodySurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "4.00"
+      },
+      "amount": "56.00"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "35",
+      "dailyPrice": "4.00",
+      "multiplier": "1.5",
+      "isLarge": true,
+      "normal": {
+       "days": 14,
+       "unitPrice": "6.00"
+      },
+      "custodySurcharge": {
+       "days": 0,
+       "unitPrice": "12.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "12.00"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "6.00"
+      },
+      "amount": "84.00"
+     },
+     {
+      "seq": 3,
+      "diameterCm": "40",
+      "dailyPrice": "5.50",
+      "multiplier": "1.5",
+      "isLarge": true,
+      "normal": {
+       "days": 14,
+       "unitPrice": "8.25"
+      },
+      "custodySurcharge": {
+       "days": 0,
+       "unitPrice": "16.50"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "16.50"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "8.25"
+      },
+      "amount": "115.50"
+     }
+    ],
+    "potsSum": "255.50",
+    "total": "255.5",
+    "ranges": [
+     {
+      "from": "2027-02-16",
+      "to": "2027-03-01",
+      "days": 14,
+      "type": "normal"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-02-16",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-17",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-18",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-19",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-20",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-21",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-22",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-23",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-24",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-25",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-26",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-27",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-02-28",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     },
+     {
+      "date": "2027-03-01",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00",
+       "6.00",
+       "8.25"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 2,
+    "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+    "shortName": "第 2 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 35,
+    "custodyFromDay": 6,
+    "custodyStart": "2027-03-03"
+   }
+  },
+  {
+   "name": "v2 带暂停",
+   "order": {
+    "id": "G4",
+    "checkIn": "2027-06-01",
+    "pickupDate": "2027-06-10",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00"
+     }
+    ],
+    "pauses": [
+     {
+      "startsOn": "2027-06-11",
+      "returnsOn": "2027-06-15"
+     }
+    ]
+   },
+   "checkOut": "2027-07-01",
+   "settlement": {
+    "orderId": "G4",
+    "kind": "checkout",
+    "checkIn": "2027-06-01",
+    "pickupDate": "2027-06-10",
+    "checkOut": "2027-07-01",
+    "careDays": 25,
+    "minimumFillDays": 0,
+    "surchargeDays": 11,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 14,
+       "unitPrice": "4.00"
+      },
+      "custodySurcharge": {
+       "days": 11,
+       "unitPrice": "8.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "4.00"
+      },
+      "amount": "144.00",
+      "pause": {
+       "days": 5
+      }
+     }
+    ],
+    "potsSum": "144.00",
+    "total": "144.0",
+    "ranges": [
+     {
+      "from": "2027-06-02",
+      "to": "2027-06-10",
+      "days": 9,
+      "type": "normal"
+     },
+     {
+      "from": "2027-06-11",
+      "to": "2027-06-15",
+      "days": 5,
+      "type": "pause"
+     },
+     {
+      "from": "2027-06-16",
+      "to": "2027-06-20",
+      "days": 5,
+      "type": "normal"
+     },
+     {
+      "from": "2027-06-21",
+      "to": "2027-07-01",
+      "days": 11,
+      "type": "custody_surcharge"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-06-02",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-03",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-04",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-05",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-06",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-07",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-08",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-09",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-10",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-11",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2027-06-12",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2027-06-13",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2027-06-14",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2027-06-15",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2027-06-16",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-17",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-18",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-19",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-20",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-06-21",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-22",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-23",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-24",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-25",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-26",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-27",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-28",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-29",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-06-30",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     },
+     {
+      "date": "2027-07-01",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     }
+    ],
+    "pauseDays": 5
+   },
+   "rules": {
+    "version": 2,
+    "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+    "shortName": "第 2 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 35,
+    "custodyFromDay": 6,
+    "custodyStart": "2027-06-21"
+   }
+  },
+  {
+   "name": "v2 待处置加价",
+   "order": {
+    "id": "G5",
+    "checkIn": "2027-05-01",
+    "pickupDate": "2027-05-10",
+    "transferredOn": "2027-06-15",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "36",
+      "dailyPrice": "3.33"
+     }
+    ]
+   },
+   "checkOut": "2027-06-20",
+   "settlement": {
+    "orderId": "G5",
+    "kind": "checkout",
+    "checkIn": "2027-05-01",
+    "pickupDate": "2027-05-10",
+    "checkOut": "2027-06-20",
+    "careDays": 50,
+    "minimumFillDays": 0,
+    "surchargeDays": 36,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "36",
+      "dailyPrice": "3.33",
+      "multiplier": "1.5",
+      "isLarge": true,
+      "normal": {
+       "days": 14,
+       "unitPrice": "4.995"
+      },
+      "custodySurcharge": {
+       "days": 30,
+       "unitPrice": "9.99"
+      },
+      "disposalSurcharge": {
+       "days": 6,
+       "unitPrice": "9.99"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "4.995"
+      },
+      "amount": "429.57"
+     }
+    ],
+    "potsSum": "429.57",
+    "total": "429.6",
+    "ranges": [
+     {
+      "from": "2027-05-02",
+      "to": "2027-05-15",
+      "days": 14,
+      "type": "normal"
+     },
+     {
+      "from": "2027-05-16",
+      "to": "2027-06-14",
+      "days": 30,
+      "type": "custody_surcharge"
+     },
+     {
+      "from": "2027-06-15",
+      "to": "2027-06-20",
+      "days": 6,
+      "type": "disposal_surcharge"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-05-02",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-03",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-04",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-05",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-06",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-07",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-08",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-09",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-10",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-11",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-12",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-13",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-14",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-15",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.995"
+      ]
+     },
+     {
+      "date": "2027-05-16",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-17",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-18",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-19",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-20",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-21",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-22",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-23",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-24",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-25",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-26",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-27",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-28",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-29",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-30",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-05-31",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-01",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-02",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-03",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-04",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-05",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-06",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-07",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-08",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-09",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-10",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-11",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-12",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-13",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-14",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-15",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-16",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-17",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-18",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-19",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     },
+     {
+      "date": "2027-06-20",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "9.99"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 2,
+    "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+    "shortName": "第 2 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 35,
+    "custodyFromDay": 6,
+    "custodyStart": "2027-05-16"
+   }
+  },
+  {
+   "name": "v2 保底",
+   "order": {
+    "id": "G6",
+    "checkIn": "2027-08-30",
+    "pickupDate": "2027-08-31",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00"
+     }
+    ]
+   },
+   "checkOut": "2027-08-31",
+   "settlement": {
+    "orderId": "G6",
+    "kind": "checkout",
+    "checkIn": "2027-08-30",
+    "pickupDate": "2027-08-31",
+    "checkOut": "2027-08-31",
+    "careDays": 1,
+    "minimumFillDays": 2,
+    "surchargeDays": 0,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 1,
+       "unitPrice": "4.00"
+      },
+      "custodySurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "minimumFill": {
+       "days": 2,
+       "unitPrice": "4.00"
+      },
+      "amount": "12.00"
+     }
+    ],
+    "potsSum": "12.00",
+    "total": "12.0",
+    "ranges": [
+     {
+      "from": "2027-08-31",
+      "to": "2027-08-31",
+      "days": 1,
+      "type": "normal"
+     },
+     {
+      "from": null,
+      "to": null,
+      "days": 2,
+      "type": "minimum_fill"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-08-31",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": null,
+      "fillIndex": 1,
+      "type": "minimum_fill",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": null,
+      "fillIndex": 2,
+      "type": "minimum_fill",
+      "amounts": [
+       "4.00"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 2,
+    "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+    "shortName": "第 2 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 35,
+    "custodyFromDay": 6,
+    "custodyStart": "2027-09-06"
+   }
+  },
+  {
+   "name": "v2 多盆取整",
+   "order": {
+    "id": "G7",
+    "checkIn": "2027-03-03",
+    "pickupDate": "2027-03-20",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "40",
+      "dailyPrice": "6.35"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "25",
+      "dailyPrice": "3.15"
+     }
+    ]
+   },
+   "checkOut": "2027-03-10",
+   "settlement": {
+    "orderId": "G7",
+    "kind": "checkout",
+    "checkIn": "2027-03-03",
+    "pickupDate": "2027-03-20",
+    "checkOut": "2027-03-10",
+    "careDays": 7,
+    "minimumFillDays": 0,
+    "surchargeDays": 0,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "40",
+      "dailyPrice": "6.35",
+      "multiplier": "1.5",
+      "isLarge": true,
+      "normal": {
+       "days": 7,
+       "unitPrice": "9.525"
+      },
+      "custodySurcharge": {
+       "days": 0,
+       "unitPrice": "19.05"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "19.05"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "9.525"
+      },
+      "amount": "66.675"
+     },
+     {
+      "seq": 2,
+      "diameterCm": "25",
+      "dailyPrice": "3.15",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 7,
+       "unitPrice": "3.15"
+      },
+      "custodySurcharge": {
+       "days": 0,
+       "unitPrice": "6.30"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "6.30"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "3.15"
+      },
+      "amount": "22.05"
+     }
+    ],
+    "potsSum": "88.725",
+    "total": "88.7",
+    "ranges": [
+     {
+      "from": "2027-03-04",
+      "to": "2027-03-10",
+      "days": 7,
+      "type": "normal"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-03-04",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-03-05",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-03-06",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-03-07",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-03-08",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-03-09",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     },
+     {
+      "date": "2027-03-10",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "9.525",
+       "3.15"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 2,
+    "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+    "shortName": "第 2 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 35,
+    "custodyFromDay": 6,
+    "custodyStart": "2027-03-26"
+   }
+  },
+  {
+   "name": "AC4 v2 08-31",
+   "order": {
+    "id": "G8",
+    "checkIn": "2027-08-01",
+    "pickupDate": "2027-08-25",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00"
+     }
+    ]
+   },
+   "checkOut": "2027-08-31",
+   "settlement": {
+    "orderId": "G8",
+    "kind": "checkout",
+    "checkIn": "2027-08-01",
+    "pickupDate": "2027-08-25",
+    "checkOut": "2027-08-31",
+    "careDays": 30,
+    "minimumFillDays": 0,
+    "surchargeDays": 1,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 29,
+       "unitPrice": "4.00"
+      },
+      "custodySurcharge": {
+       "days": 1,
+       "unitPrice": "8.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "4.00"
+      },
+      "amount": "124.00"
+     }
+    ],
+    "potsSum": "124.00",
+    "total": "124.0",
+    "ranges": [
+     {
+      "from": "2027-08-02",
+      "to": "2027-08-30",
+      "days": 29,
+      "type": "normal"
+     },
+     {
+      "from": "2027-08-31",
+      "to": "2027-08-31",
+      "days": 1,
+      "type": "custody_surcharge"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-08-02",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-03",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-04",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-05",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-06",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-07",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-08",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-09",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-10",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-11",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-12",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-13",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-14",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-15",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-16",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-17",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-18",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-19",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-20",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-21",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-22",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-23",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-24",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-25",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-26",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-27",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-28",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-29",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-30",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-31",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 2,
+    "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+    "shortName": "第 2 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 35,
+    "custodyFromDay": 6,
+    "custodyStart": "2027-08-31"
+   }
+  },
+  {
+   "name": "v1 带暂停待处置",
+   "order": {
+    "id": "G9",
+    "checkIn": "2026-12-01",
+    "pickupDate": "2026-12-10",
+    "transferredOn": "2027-02-10",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "45",
+      "dailyPrice": "2.10"
+     }
+    ],
+    "pauses": [
+     {
+      "startsOn": "2026-12-20",
+      "returnsOn": "2026-12-25"
+     }
+    ]
+   },
+   "checkOut": "2027-02-20",
+   "settlement": {
+    "orderId": "G9",
+    "kind": "checkout",
+    "checkIn": "2026-12-01",
+    "pickupDate": "2026-12-10",
+    "checkOut": "2027-02-20",
+    "careDays": 75,
+    "minimumFillDays": 0,
+    "surchargeDays": 59,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "45",
+      "dailyPrice": "2.10",
+      "multiplier": "1.5",
+      "isLarge": true,
+      "normal": {
+       "days": 16,
+       "unitPrice": "3.15"
+      },
+      "custodySurcharge": {
+       "days": 48,
+       "unitPrice": "6.30"
+      },
+      "disposalSurcharge": {
+       "days": 11,
+       "unitPrice": "6.30"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "3.15"
+      },
+      "amount": "422.10",
+      "pause": {
+       "days": 6
+      }
+     }
+    ],
+    "potsSum": "422.10",
+    "total": "422.1",
+    "ranges": [
+     {
+      "from": "2026-12-02",
+      "to": "2026-12-17",
+      "days": 16,
+      "type": "normal"
+     },
+     {
+      "from": "2026-12-18",
+      "to": "2026-12-19",
+      "days": 2,
+      "type": "custody_surcharge"
+     },
+     {
+      "from": "2026-12-20",
+      "to": "2026-12-25",
+      "days": 6,
+      "type": "pause"
+     },
+     {
+      "from": "2026-12-26",
+      "to": "2027-02-09",
+      "days": 46,
+      "type": "custody_surcharge"
+     },
+     {
+      "from": "2027-02-10",
+      "to": "2027-02-20",
+      "days": 11,
+      "type": "disposal_surcharge"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2026-12-02",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-03",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-04",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-05",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-06",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-07",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-08",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-09",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-10",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-11",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-12",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-13",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-14",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-15",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-16",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-17",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "3.15"
+      ]
+     },
+     {
+      "date": "2026-12-18",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2026-12-19",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2026-12-20",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2026-12-21",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2026-12-22",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2026-12-23",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2026-12-24",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2026-12-25",
+      "fillIndex": null,
+      "type": "pause",
+      "amounts": [
+       "0.00"
+      ]
+     },
+     {
+      "date": "2026-12-26",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2026-12-27",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2026-12-28",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2026-12-29",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2026-12-30",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2026-12-31",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-01",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-02",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-03",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-04",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-05",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-06",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-07",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-08",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-09",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-10",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-11",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-12",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-13",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-14",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-15",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-16",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-17",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-18",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-19",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-20",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-21",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-22",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-23",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-24",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-25",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-26",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-27",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-28",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-29",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-30",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-01-31",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-01",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-02",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-03",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-04",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-05",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-06",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-07",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-08",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-09",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-10",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-11",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-12",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-13",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-14",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-15",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-16",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-17",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-18",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-19",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     },
+     {
+      "date": "2027-02-20",
+      "fillIndex": null,
+      "type": "disposal_surcharge",
+      "amounts": [
+       "6.30"
+      ]
+     }
+    ],
+    "pauseDays": 6
+   },
+   "rules": {
+    "version": 1,
+    "name": "老口径（第 1 版）",
+    "shortName": "第 1 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 40,
+    "custodyFromDay": 8,
+    "custodyStart": "2026-12-18"
+   }
+  },
+  {
+   "name": "上线前保存：出园日 2027-09-05 按第 2 版（I-5 用）",
+   "order": {
+    "id": "X",
+    "checkIn": "2027-08-20",
+    "pickupDate": "2027-08-30",
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00"
+     }
+    ]
+   },
+   "checkOut": "2027-09-05",
+   "settlement": {
+    "orderId": "X",
+    "kind": "checkout",
+    "checkIn": "2027-08-20",
+    "pickupDate": "2027-08-30",
+    "checkOut": "2027-09-05",
+    "careDays": 16,
+    "minimumFillDays": 0,
+    "surchargeDays": 1,
+    "pots": [
+     {
+      "seq": 1,
+      "diameterCm": "25",
+      "dailyPrice": "4.00",
+      "multiplier": "1",
+      "isLarge": false,
+      "normal": {
+       "days": 15,
+       "unitPrice": "4.00"
+      },
+      "custodySurcharge": {
+       "days": 1,
+       "unitPrice": "8.00"
+      },
+      "disposalSurcharge": {
+       "days": 0,
+       "unitPrice": "8.00"
+      },
+      "minimumFill": {
+       "days": 0,
+       "unitPrice": "4.00"
+      },
+      "amount": "68.00"
+     }
+    ],
+    "potsSum": "68.00",
+    "total": "68.0",
+    "ranges": [
+     {
+      "from": "2027-08-21",
+      "to": "2027-09-04",
+      "days": 15,
+      "type": "normal"
+     },
+     {
+      "from": "2027-09-05",
+      "to": "2027-09-05",
+      "days": 1,
+      "type": "custody_surcharge"
+     }
+    ],
+    "daily": [
+     {
+      "date": "2027-08-21",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-22",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-23",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-24",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-25",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-26",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-27",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-28",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-29",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-30",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-08-31",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-09-01",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-09-02",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-09-03",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-09-04",
+      "fillIndex": null,
+      "type": "normal",
+      "amounts": [
+       "4.00"
+      ]
+     },
+     {
+      "date": "2027-09-05",
+      "fillIndex": null,
+      "type": "custody_surcharge",
+      "amounts": [
+       "8.00"
+      ]
+     }
+    ]
+   },
+   "rules": {
+    "version": 2,
+    "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+    "shortName": "第 2 版",
+    "effectiveFrom": "2027-03-01",
+    "largePotCm": 35,
+    "custodyFromDay": 6,
+    "custodyStart": "2027-09-05"
+   }
+  }
+ ]
+}

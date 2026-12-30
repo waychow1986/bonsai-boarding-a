@@ -141,12 +141,13 @@ export const orderRoutes = [
   {
     method: 'GET', path: '/api/v1/orders/:id/settlement', auth: 'api', query: [],
     async handler({ res, pool, params }) {
-      const settlement = await repo.getSettlement(pool, params.id);
-      if (!settlement) return sendError(res, 404, 'not_found', '这张单子还没有结算。');
-      // 已保存的结算原样返回，口径版本按出园日与该单有效暂停现算，不写库（003 计划 3、5.2）
+      const saved = await repo.getSavedSettlement(pool, params.id);
+      if (!saved) return sendError(res, 404, 'not_found', '这张单子还没有结算。');
+      // 已保存的结算原样返回；口径版本按保存的版本（为空按上一版代码的规则，006 计划 4.2），代管开始日按该版与该单有效暂停现算
+      const { detail, rulesVersion } = saved;
       const order = await repo.getOrder(pool, params.id);
       const group = await repo.groupOfOrder(pool, params.id); // 005 计划 5.5：与 settlement 并列，settlement 本身不变
-      return sendJson(res, 200, { settlement: { ...settlement, rules: settlementRules(order ?? settlement, settlement.checkOut) }, group });
+      return sendJson(res, 200, { settlement: { ...detail, rules: settlementRules(order ?? detail, detail.checkOut, rulesVersion) }, group });
     },
   },
   {

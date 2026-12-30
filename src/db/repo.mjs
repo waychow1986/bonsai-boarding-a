@@ -7,6 +7,7 @@ import { parseDecimal } from '../domain/decimal.mjs';
 import { orderStatus } from '../domain/status.mjs';
 import { settle, settlementRules } from '../domain/billing.mjs';
 import { transferConditions } from '../domain/transfer.mjs';
+import { rulesOn } from '../domain/rule-versions.mjs';
 import {
   validateNotice, validateCheckOut, validateRenewal, validateVoidReason, validateMoveTarget, voidDenied,
 } from '../domain/rules.mjs';
@@ -162,7 +163,8 @@ function decText({ units, scale }) {
 const ORDER_COLUMNS = `o.id, o.nursery, o.ordered_on, o.check_in, o.pickup_date, o.check_out, o.renewed_from,
   o.transferred_on, o.transferred_by_name, o.id_source, o.voided_on, o.voided_by_name, o.void_reason,
   o.customer_name, o.customer_phone,
-  (SELECT r.id FROM orders r WHERE r.renewed_from = o.id) AS renewed_to`;
+  (SELECT r.id FROM orders r WHERE r.renewed_from = o.id) AS renewed_to,
+  (SELECT s.rules_version FROM settlements s WHERE s.order_id = o.id) AS settled_rules_version`;
 
 function toOrder(row) {
   return {
@@ -181,6 +183,8 @@ function toOrder(row) {
     voidedByName: row.voided_by_name,
     voidReason: row.void_reason,
     customer: customerFrom(row),
+    // 结算所用的口径版本（006 计划 3）；没有结算或上线前保存的结算为 null
+    settledRulesVersion: row.settled_rules_version ?? null,
   };
 }
 
@@ -297,6 +301,12 @@ export async function getSettlement(pool, id) {
   return rows.length ? rows[0].detail : null;
 }
 
+/** 已保存的结算：detail 原样，rulesVersion 为所用口径版本（上线前保存的为 null，006 计划 3）。 */
+export async function getSavedSettlement(pool, id) {
+  const { rows } = await pool.query('SELECT detail, rules_version FROM settlements WHERE order_id = $1', [id]);
+  return rows.length ? { detail: rows[0].detail, rulesVersion: rows[0].rules_version } : null;
+}
+
 /** 结算摘要；只在有暂停日时多一项 pauseDays（计划 5.4）。 */
 export async function getSettlementSummary(pool, id) {
   const { rows } = await pool.query(
@@ -343,15 +353,19 @@ export function addNotice(pool, id, date, ctx) {
   });
 }
 
-/** groupId：一起结账的标识（005 计划 4.7）；单张出园与续寄为 null。detail 只存 settle 的结果，不写分组信息。 */
+/**
+ * groupId：一起结账的标识（005 计划 4.7）；单张出园与续寄为 null。detail 只存 settle 的结果，不写分组信息。
+ * rules_version 记下算这份结算实际用的版本，即结算日期（出园日或续寄日）所在的版本（006 计划 3）。
+ */
 async function saveSettlement(client, order, settlement, ctx, groupId = null) {
   await client.query('UPDATE orders SET check_out = $2 WHERE id = $1', [order.id, settlement.checkOut]);
   await client.query(
     `INSERT INTO settlements (order_id, kind, check_out, care_days, minimum_fill_days, surcharge_days, pots_sum, total, detail,
-       settled_at, settled_by_login, settled_by_name, group_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+       settled_at, settled_by_login, settled_by_name, group_id, rules_version)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
     [order.id, settlement.kind, settlement.checkOut, settlement.careDays, settlement.minimumFillDays, settlement.surchargeDays,
-      settlement.potsSum, settlement.total, JSON.stringify(settlement), ctx.now, ctx.actor.login, ctx.actor.name, groupId],
+      settlement.potsSum, settlement.total, JSON.stringify(settlement), ctx.now, ctx.actor.login, ctx.actor.name, groupId,
+      rulesOn(settlement.checkOut).version],
   );
 }
 

@@ -201,3 +201,13 @@ CREATE TABLE IF NOT EXISTS checkout_groups (
 ALTER TABLE settlements ADD COLUMN IF NOT EXISTS group_id text NULL REFERENCES checkout_groups(id);
 CREATE INDEX IF NOT EXISTS settlements_group_idx ON settlements (group_id) WHERE group_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS settlements_check_out_idx ON settlements (check_out);
+
+-- 006：结算所用的口径版本（计划 006 第 3 节、D-1）。上线前的行为空，不回填；读取时按出园日用上一版代码的规则认定。
+ALTER TABLE settlements ADD COLUMN IF NOT EXISTS rules_version smallint NULL;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'settlements'::regclass AND conname = 'settlements_rules_version_known') THEN
+    ALTER TABLE settlements ADD CONSTRAINT settlements_rules_version_known CHECK (rules_version IS NULL OR rules_version IN (1, 2, 3));
+  END IF;
+END $$;

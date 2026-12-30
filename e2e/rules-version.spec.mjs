@@ -38,7 +38,7 @@ test('AC1、AC2、AC9：出园日 2027-03-10 的结算预览按新口径，倍�
   const context = await loggedIn(browser, front, '2027-03-10');
   const page = await context.newPage();
   await page.goto(`/orders/${id}/checkout`);
-  await expect(page.locator('#checkout-boundary')).toHaveText('出园日在 2027-03-01 及以后的单子按新口径（第 2 版）计算，早于此日按老口径（第 1 版）；与哪天点“确认出园并结算”无关。下面的预览随出园日变化。');
+  await expect(page.locator('#checkout-boundary')).toHaveText('出园日在 2027-09-01 及以后的单子按第 3 版计算，2027-03-01 至 2027-08-31 按新口径（第 2 版），早于 2027-03-01 按老口径（第 1 版）；与哪天点“确认出园并结算”无关。下面的预览随出园日变化。');
   await expect(rulesRegion(page)).toContainText(V2);
   await expect(rulesRegion(page)).toContainText('出园日 2027-03-10 在 2027-03-01 及以后，整张单（包括 3 月 1 日以前的养护日）都按新口径计算。');
   await expect(rulesRegion(page)).toContainText('大盆：盆径 35 厘米及以上 ×1.5');
@@ -165,7 +165,7 @@ test('AC8、AC9：续寄日 03-05 的原单预览与确认后的结算都按新�
   const context = await loggedIn(browser, front, '2027-03-05');
   const page = await context.newPage();
   await page.goto(`/orders/${id}/renew`);
-  await expect(page.locator('#renew-boundary')).toHaveText('续寄日（即原单出园日）在 2027-03-01 及以后，原单按新口径（第 2 版）计算，早于此日按老口径（第 1 版）；与哪天点“确认续寄”无关。');
+  await expect(page.locator('#renew-boundary')).toHaveText('续寄日（即原单出园日）在 2027-09-01 及以后，原单按第 3 版计算，2027-03-01 至 2027-08-31 按新口径（第 2 版），早于 2027-03-01 按老口径（第 1 版）；与哪天点“确认续寄”无关。');
   const preview = page.getByRole('region', { name: '原单结算预览' });
   await expect(rulesRegion(preview)).toContainText(V2);
   await expect(rulesRegion(preview)).toContainText('续寄日 2027-03-05 在 2027-03-01 及以后');

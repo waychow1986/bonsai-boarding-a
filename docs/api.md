@@ -72,24 +72,24 @@
 
 ## 3. 寄养单
 
-### 3.0 口径版本（003 起）
+### 3.0 口径版本（003 起；006 加第 3 版）
 
-两版口径写在服务代码里，只按日期选用，没有任何请求参数、配置项能改变版本：日期早于 `2027-03-01` 为第 1 版，`2027-03-01` 及以后为第 2 版。结算按出园日（续寄时原单按续寄日）；已结束的单子按出园日；其余（含已作废）按今天。
+三版口径写在服务代码里，只按日期选用，没有任何请求参数、配置项能改变版本：日期早于 `2027-03-01` 为第 1 版，`2027-03-01`～`2027-08-31` 为第 2 版，`2027-09-01` 及以后为第 3 版。结算按出园日（续寄时原单按续寄日）选版本，确认时把所用版本记在库中（`settlements.rules_version`）；已结束的单子按**保存的版本**（本服务 006 上线前保存的结算没有记录，按上一版规则认定：出园日不早于 `2027-03-01` 为第 2 版，否则第 1 版）；其余（含已作废）按今天。
 
 ```text
 RulesView = {
-  "version": 1 | 2,
-  "name": "老口径（第 1 版）" | "新口径（第 2 版，2027 年 3 月 1 日起）",
-  "shortName": "第 1 版" | "第 2 版",
-  "effectiveFrom": "2027-03-01",   // 第 2 版的生效日，两版都给
-  "largePotCm": 40 | 35,           // 盆径 ≥ 它为大盆（×1.5）
-  "custodyFromDay": 8 | 6          // 约定取回日之后第几个养护日起代管（不含参展暂停的日子）
+  "version": 1 | 2 | 3,
+  "name": "老口径（第 1 版）" | "新口径（第 2 版，2027 年 3 月 1 日起）" | "第 3 版口径（2027 年 9 月 1 日起）",
+  "shortName": "第 1 版" | "第 2 版" | "第 3 版",
+  "effectiveFrom": "2027-03-01",   // 第 2 版的生效日，三版都给，取值不变
+  "largePotCm": 40 | 35 | 35,      // 盆径 ≥ 它为大盆（×1.5）
+  "custodyFromDay": 8 | 6 | 4      // 约定取回日之后第几个养护日起代管（不含参展暂停的日子）
 }
 SettlementRules = RulesView + { "custodyStart": "YYYY-MM-DD" }   // 本单在该版下的代管开始日（含暂停顺延）
 OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "YYYY-MM-DD" }
 ```
 
-“代管满 30 个养护日”两版相同：最早可转日期为约定取回日之后第 `custodyFromDay + 30` 个养护日。
+“代管满 30 个养护日”三版相同：最早可转日期为约定取回日之后第 `custodyFromDay + 30` 个养护日。
 
 ### 3.1 `GET /api/v1/orders` 列表
 
@@ -137,7 +137,7 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 
 `StatusView = { "code", "label": "在养"|"待取"|"代管"|"待处置"|"已结束"|"已作废", "daysToPickup"?, "overdueDays"?, "postponedDays"?, "daysToCustody"?, "custodyDay"?, "transferable"?, "transferredOn"?, "transferredByName"?, "checkOut"?, "voidedOn"?, "voidedByName"? }`——只带当前状态用到的字段；`transferable` 只在代管时出现，为转待处置三条条件是否全部满足；`postponedDays` 只在待取且代管开始日被参展暂停顺延时出现，为顺延的天数；`daysToCustody` 只在待取时出现，为代管开始日 − 今天（整数，≥ 1），页面显示为“{n} 天后转代管”。
 
-状态规则：已作废 → `voided`（优先于其他状态）；已出园 → `closed`；已转待处置 → `pending_disposal`；从约定取回日次日起数、跳过有效暂停的日子，第 `custodyFromDay` 个日子（代管开始日；按今天适用的版本，第 1 版为 8、第 2 版为 6）及以后 → `custody`（`custodyDay` = 代管开始日到今天不是暂停日的天数，今天是暂停日时不增加）；今天 ≥ 约定取回日 → `awaiting_pickup`（`overdueDays` = 今天 − 约定取回日，按日历天）；其余 → `boarding`（`daysToPickup`）。没有暂停时代管开始日 = 约定取回日 + 8（第 1 版）或 + 6（第 2 版）。
+状态规则：已作废 → `voided`（优先于其他状态）；已出园 → `closed`；已转待处置 → `pending_disposal`；从约定取回日次日起数、跳过有效暂停的日子，第 `custodyFromDay` 个日子（代管开始日；按今天适用的版本，第 1 版为 8、第 2 版为 6、第 3 版为 4）及以后 → `custody`（`custodyDay` = 代管开始日到今天不是暂停日的天数，今天是暂停日时不增加）；今天 ≥ 约定取回日 → `awaiting_pickup`（`overdueDays` = 今天 − 约定取回日，按日历天）；其余 → `boarding`（`daysToPickup`）。没有暂停时代管开始日 = 约定取回日 + 8（第 1 版）、+ 6（第 2 版）或 + 4（第 3 版）。
 
 ### 3.2 `GET /api/v1/orders/{id}` 详情
 
@@ -188,8 +188,8 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 - `canCheckout`、`canRenew`、`canNote`：未结束且未作废。`voidDeniedReason` 按 已作废 → 已续成新单 → 已结束 → 不是主管 的顺序取第一个。
 
 - `notices` 按日期升序，`counted = date ≥ pickupDate`。
-- `rules`：该单适用的口径版本；已结束的单子 `basis: "checkOut"`、按出园日选版本，其余 `basis: "today"`。`pots[].isLarge` 按 `rules.largePotCm` 判断。
-- `custodyStartChange`：今天不早于 2027-03-01、约定取回日早于 2027-03-01、未结束、未作废、未转待处置时给出新口径与老口径下的代管开始日（都按有效暂停顺延），否则 `null`。
+- `rules`：该单适用的口径版本；已结束的单子 `basis: "checkOut"`、按保存的版本（第 3.0 节），其余 `basis: "today"`。`pots[].isLarge` 按 `rules.largePotCm` 判断。
+- `custodyStartChange`：今天适用的版本不是第 1 版、约定取回日早于该版的生效日（第 2 版 2027-03-01、第 3 版 2027-09-01）、未结束、未作废、未转待处置时给出 `{ current, previous }`：今天这一版与它的上一版（第 2 版的上一版为第 1 版，第 3 版的上一版为第 2 版）下的代管开始日（都按有效暂停顺延），否则 `null`。
 - `transfer` 在待取、代管时有值，其余为 `null`；待取时 `custody_days` 为 `{ "result": "unmet", "custodyDay": 0, "earliestOn" }`、`allMet` 恒为 `false`。`TransferItem = { "key": "custody_days"|"notice_count"|"notice_span", "result": "met"|"unmet"|"undetermined", "custodyDay"?, "earliestOn"?, "validCount"?, "ignoredDates"?, "first"?, "last"?, "spanDays"? }`。有效通知不足 2 次时 `notice_span` 为 `undetermined`，不算未满足。
 - `permissions.canTransfer` 只在“代管且当前账号是主管”时为真；前台看代管单时 `transferDeniedReason = "role"`，单子不是代管时为 `"status"`。
 
@@ -217,7 +217,7 @@ OrderRules      = RulesView + { "basis": "today" | "checkOut", "custodyStart": "
 
 ### 3.6 `GET /api/v1/orders/{id}/settlement` 结算明细
 
-200 `{ "settlement": Settlement }`，原样返回确认时保存的结算，另加 `rules: SettlementRules`（按保存的 `checkOut` 与该单有效暂停读取时现算，不写库）；倍率、金额、合计只来自保存的结算，不重算。单子没有结算时 404。
+200 `{ "settlement": Settlement }`，原样返回确认时保存的结算，另加 `rules: SettlementRules`（按保存的版本，见第 3.0 节；代管开始日按该版与该单有效暂停读取时现算）；倍率、金额、合计只来自保存的结算，不重算。单子没有结算时 404。
 
 ### 3.7 `GET /api/v1/orders/{id}/renewal-preview?renewOn=YYYY-MM-DD` 续寄预览
 
@@ -320,10 +320,10 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 }
 ```
 
-- `rules`（003 起）：只出现在接口响应里，确认时写入库的结算不含它；按 `checkOut` 选版本（第 3.0 节）。整张单（包括 3 月 1 日以前的养护日）都按这一版计算。
+- `rules`（003 起）：只出现在接口响应里，确认时写入库的结算（`detail`）不含它；预览与刚确认的响应按 `checkOut` 选版本，结算明细接口按保存的版本（第 3.0 节）。整张单（包括这一版生效日以前的养护日）都按这一版计算。
 
 - 养护日：进园日次日到出园日（含）；同日进出为 0 个。不足 3 个时补足到 3 个（`minimum_fill`，不带日期，不加价）。
-- `type`：`normal`、`custody_surcharge`（代管开始日起，×2）、`disposal_surcharge`（转入待处置当天起，×2）、`minimum_fill`、`pause`（有效暂停的日子，金额 0，不计养护日、不加价）。盆径 ≥ `rules.largePotCm`（第 1 版 40、第 2 版 35）厘米倍率 1.5；代管开始日按同一版本。
+- `type`：`normal`、`custody_surcharge`（代管开始日起，×2）、`disposal_surcharge`（转入待处置当天起，×2）、`minimum_fill`、`pause`（有效暂停的日子，金额 0，不计养护日、不加价）。盆径 ≥ `rules.largePotCm`（第 1 版 40、第 2、3 版 35）厘米倍率 1.5；代管开始日按同一版本。
 - 可选字段，只在进园日（不含）到出园日（含）之间有暂停日时出现：顶层 `pauseDays`（暂停日数）、`pots[].pause = { "days" }`、`ranges[]` 中 `type: "pause"` 的段、`daily[]` 中 `type: "pause"` 的行（各盆金额 `"0.00"`）。没有暂停日时不带这些字段，读的一方按 0 处理；上线前保存的结算同样没有这些字段。
 - `careDays` 为扣除暂停日后的养护日；保底按扣除后的养护日判断。
 - 逐盆金额按精确值（至少两位小数）不取整；`total` 为逐盆相加后四舍五入到角（0.05 元进一角），一位小数。

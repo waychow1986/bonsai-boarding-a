@@ -13,12 +13,12 @@ const order = (checkIn, pickupDate, pots = [], extra = {}) => ({
 });
 const byKey = (r) => Object.fromEntries(r.items.map((i) => [i.key, i]));
 
-test('版本选择边界：2027-02-28 第 1 版，2027-03-01 起第 2 版', () => {
+test('版本选择边界：2027-02-28 第 1 版，2027-03-01 起第 2 版，2027-09-01 起第 3 版', () => {
   assert.equal(RULES_V2_FROM, '2027-03-01');
   assert.equal(rulesOn('2027-02-28').version, 1);
   assert.equal(rulesOn('2027-03-01').version, 2);
   assert.equal(rulesOn('2026-12-29').version, 1);
-  assert.equal(rulesOn('2030-01-01').version, 2);
+  assert.equal(rulesOn('2030-01-01').version, 3);
   assert.deepEqual(rulesView(rulesOn('2027-02-28')), {
     version: 1, name: '老口径（第 1 版）', shortName: '第 1 版', effectiveFrom: '2027-03-01', largePotCm: 40, custodyFromDay: 8,
   });

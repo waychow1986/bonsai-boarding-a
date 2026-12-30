@@ -11,7 +11,7 @@ export const MIN_NOTICE_SPAN_DAYS = 5;
 
 /**
  * 最早可转待处置日期：第 31 个代管养护日，即从约定取回日次日起第 custodyFromDay + 30 个不是暂停日的日子
- * （没有暂停时第 1 版为约定取回日 + 38，第 2 版为 + 36；003 计划 4.3）。
+ * （没有暂停时第 1 版为约定取回日 + 38，第 2 版为 + 36，第 3 版为 + 34；003 计划 4.3）。
  */
 export function earliestTransferOn(order, rules, pauses = order.pauses ?? []) {
   return nthCountedDayAfter(order.pickupDate, rules.custodyFromDay + CUSTODY_DAYS_BEFORE_TRANSFER, pauses);
