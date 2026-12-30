@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码把系统现状更新为发布后的状态：三版口径（2027-09-01 起第 3 版，约定取回日之后第 4 个养护日起代管）、结算表新列 settlements.rules_version 及版本号为空的旧结算的认定规则、接口形状（RulesView、SettlementRules、OrderRules、custodyStartChange）、分界说明与代管起算对比的页面文字、业务规则第 V1～V7、2、9、23 条，并按代码同步了移动过的出处行号。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}
