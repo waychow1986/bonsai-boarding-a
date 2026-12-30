@@ -1,0 +1,4 @@
+checkout：scrollWidth/innerWidth=390,390
+renew：scrollWidth/innerWidth=390,390
+settlement：scrollWidth/innerWidth=390,390
+closed-detail：scrollWidth/innerWidth=390,390

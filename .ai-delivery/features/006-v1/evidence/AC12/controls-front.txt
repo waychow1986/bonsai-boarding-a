@@ -1,0 +1,108 @@
+== list /orders?nursery=TVM5199
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+button[button]:导出 Excel
+a:全部 3
+a:在养 0
+a:待取 0
+a:代管 2
+a:待处置 0
+a:已结束 1
+a:已作废 0
+select[select-one]:苗圃{全部苗圃/TVA1VUBA/TVM5199}
+input[text]:寄养单号
+input[text]:客户电话
+button[submit]:查找
+a:清除条件
+select[select-one]:排序{进园日：从新到旧/进园日：从旧到新/按状态}
+select[select-one]:每页条数{20/50/100}
+a:JY27TVM51990003
+a:查看 JY27TVM51990003
+a:JY27TVM51990001
+a:查看 JY27TVM51990001
+a:JY27TVM51990002
+a:查看 JY27TVM51990002
+== detail /orders/JY27TVM51990001
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:寄养单
+a:登记出园
+a:办理续寄
+a:转苗圃
+button[button]:作废
+button[button]:转为待处置
+a:登记参展暂停
+input[date]:通知日期
+button[submit]:记录
+== checkout /orders/JY27TVM51990001/checkout
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:寄养单
+a:JY27TVM51990001
+input[date]:2027-09-05
+button[submit]:重新计算
+input[checkbox]:一起结账 JY27TVM51990001
+input[checkbox]:一起结账 JY27TVM51990002
+button[button]:展开每日明细（35 行）
+a:取消
+button[button]:确认出园并结算
+== renew /orders/JY27TVM51990001/renew
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:寄养单
+a:JY27TVM51990001
+button[button]:展开原单结算明细
+button[button]:展开每日明细（35 行）
+input[date]:2027-09-05
+input[date]:
+input[text]:TVM5199
+input[text]:2027-09-05（取续寄当天）
+input[text]:1 盆：25 厘米 / 4.00 元
+a:取消
+button[button]:确认续寄
+== settlement /orders/JY27TVM51990003/settlement
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:寄养单
+a:JY27TVM51990003
+a:返回单子详情
+button[button]:展开每日明细（4 行）
+== closed-detail /orders/JY27TVM51990003
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:寄养单
+a:查看结算明细
+button[button]:登记出园
+button[button]:办理续寄
+button[button]:转苗圃
+button[button]:作废
+a:查看结算明细 ›
+button[button]:登记参展暂停
+== pause-new /orders/JY27TVM51990001/pauses/new
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:寄养单
+a:JY27TVM51990001
+input[date]:开始日期
+input[date]:回园日期
+button[submit]:登记
+a:取消
+== transfer /orders/JY27TVM51990001/transfer
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:寄养单
+a:JY27TVM51990001
+a:返回单子详情
+== statements /statements
+a:苗圃寄养
+a:寄养单
+button[button]:退出
+a:回到寄养单列表

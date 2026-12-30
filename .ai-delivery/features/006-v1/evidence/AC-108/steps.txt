@@ -1,0 +1,29 @@
+苗圃 TVA11MTQY：A=JY27TVA11MTQY0001，B=JY27TVA11MTQY0002，C=JY27TVA11MTQY0003，D=JY27TVA11MTQY0004，E=JY27TVA11MTQY0005，F=JY27TVA11MTQY0006
+建单参数：A 进园 09-01 约定 09-20；B 约定 09-12；C 约定 09-10（客户电话 13812345678）；D 约定 09-09（客户电话 13987650001）；E 进园 07-01 约定 07-20；F 约定 09-10
+E 通知 2027-07-20: 201
+E 通知 2027-07-25: 201
+E 今天 08-25 主管转待处置: 200
+F 今天 09-05 出园 09-05: 201
+今天 2027-09-14 A 详情接口状态：boarding（在养）
+今天 2027-09-14 B 详情接口状态：awaiting_pickup（待取）
+今天 2027-09-14 C 详情接口状态：custody（代管）
+今天 2027-09-14 D 详情接口状态：custody（代管）
+今天 2027-09-14 E 详情接口状态：pending_disposal（待处置）
+今天 2027-09-14 F 详情接口状态：closed（已结束）
+接口 counts：{"all":6,"boarding":1,"awaiting_pickup":1,"custody":2,"pending_disposal":1,"closed":1,"voided":0}
+页面标签与计数：全部6 | 在养1 | 待取1 | 代管2 | 待处置1 | 已结束1 | 已作废0
+点“待取”标签：B(JY27TVA11MTQY0002)；地址 ?nursery=TVA11MTQY&status=awaiting_pickup
+点“代管”标签：C(JY27TVA11MTQY0003)、D(JY27TVA11MTQY0004)；地址 ?nursery=TVA11MTQY&status=custody
+点“待处置”标签：E(JY27TVA11MTQY0005)；地址 ?nursery=TVA11MTQY&status=pending_disposal
+点“在养”标签：A(JY27TVA11MTQY0001)；地址 ?nursery=TVA11MTQY&status=boarding
+点“已结束”标签：F(JY27TVA11MTQY0006)；地址 ?nursery=TVA11MTQY&status=closed
+主管在“代管”标签点“导出 Excel”，下载文件 寄养单_2027-09-14.xlsx，内容：
+单号	客户姓名	客户电话	苗圃	进园日	约定取回日	盆数
+JY27TVA11MTQY0003	核验客户丙	138****5678	TVA11MTQY	2027-09-01	2027-09-10	1
+JY27TVA11MTQY0004	核验客户丁	139****0001	TVA11MTQY	2027-09-01	2027-09-09	1
+
+导出接口 status=custody 单号：C、D；含完整手机号：false/false
+xlsx 中含完整手机号：false
+status=pending_disposal：导出 E；列表 E
+status=awaiting_pickup：导出 B；列表 B
+sort=status 顺序：E:pending_disposal D:custody C:custody B:awaiting_pickup A:boarding F:closed
