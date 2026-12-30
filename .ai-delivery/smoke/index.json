@@ -15,7 +15,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : 11
+    "lastSeconds" : 10
   }, {
     "id" : "SMK-003",
     "title" : "作废主流程",
@@ -31,7 +31,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-E4F04189F92F"
     },
-    "lastSeconds" : 6
+    "lastSeconds" : 5
   }, {
     "id" : "SMK-005",
     "title" : "新口径出园结算主流程（AC1、AC2、AC9）",
@@ -71,13 +71,21 @@
     "source" : {
       "deliveryId" : "DLV-20261229-472CCB49A93A"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 5
   }, {
     "id" : "SMK-010",
     "title" : "月度对账单主流程（AC1～AC6、AC9、AC11～AC13）",
     "command" : "npm ci && npx playwright test e2e/statement.spec.mjs",
     "source" : {
       "deliveryId" : "DLV-20261229-472CCB49A93A"
+    },
+    "lastSeconds" : 7
+  }, {
+    "id" : "SMK-011",
+    "title" : "第 3 版口径主流程（状态切换、按第 3 版结算、续寄与一起结账）",
+    "command" : "npm ci && npx playwright test e2e/rules-v3.spec.mjs",
+    "source" : {
+      "deliveryId" : "DLV-20261229-4F070A2285A4"
     },
     "lastSeconds" : null
   } ]
