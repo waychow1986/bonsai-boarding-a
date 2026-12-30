@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见修订 plan.md：第 4.5 节“状态不退回的论证”末尾引用的逐日扫描用例由 U-6 改为 U-7，并在第 14 节记下处理；技术负责人对结算口径版本存库的决定（DC-HT-DLV-20261229-4F070A2285A4-0001）已按推荐记于 D-1，做法不变。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/006-v1/plan.md",
+    ".ai-delivery/features/006-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/rule-versions.test.mjs",
+    "tests/rules-text.test.mjs",
+    "e2e/rules-version.spec.mjs"
+  ]
+}
