@@ -43,7 +43,13 @@ test('AC10：财务能看列表与详情、办理按钮禁用、办理页只有�
       await expect(page.getByRole('link', { name: '返回单子详情' }), path).toBeVisible();
     }
 
-    const before = (await apiGet(ctx, `/api/v1/orders/${id}`)).body;
+    // moveTargets 是系统中全部其他苗圃（A-8），会随同环境里并行的用例增删苗圃而变；
+    // 只比较本单自己的数据，moveTargets 只核对其中有本用例造的苗圃 L。
+    const ownData = (body) => {
+      expect(body.order.moveTargets).toContain(L);
+      return { ...body, order: { ...body.order, moveTargets: undefined } };
+    };
+    const before = ownData((await apiGet(ctx, `/api/v1/orders/${id}`)).body);
     const writes = [
       [`/api/v1/orders/${id}/notices`, { date: '2027-06-20' }],
       [`/api/v1/orders/${id}/checkout`, { checkOut: '2027-06-20' }],
@@ -62,7 +68,7 @@ test('AC10：财务能看列表与详情、办理按钮禁用、办理页只有�
     }
     const patch = await ctx.request.patch(`/api/v1/orders/${id}/pauses/1`, { data: { returnsOn: '2027-06-27' } });
     expect(patch.status()).toBe(403);
-    expect((await apiGet(ctx, `/api/v1/orders/${id}`)).body).toEqual(before);
+    expect(ownData((await apiGet(ctx, `/api/v1/orders/${id}`)).body)).toEqual(before);
     await ctx.close();
   } finally {
     await cleanup([], [fin, boss]);

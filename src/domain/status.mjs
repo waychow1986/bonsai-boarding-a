@@ -3,7 +3,7 @@
 
 import { addDays, diffDays } from './dates.mjs';
 import { nthCountedDayAfter, countCountedDays } from './pause-days.mjs';
-import { rulesForOrder, RULES_V2_FROM, RULE_VERSIONS } from './rule-versions.mjs';
+import { rulesForOrder, rulesOn, previousRules, effectiveFromOf } from './rule-versions.mjs';
 
 export const STATUS_LABELS = {
   boarding: '在养',
@@ -18,7 +18,7 @@ export const STATUS_ORDER = ['boarding', 'awaiting_pickup', 'custody', 'pending_
 
 /**
  * 代管开始日：从约定取回日次日起数第 rules.custodyFromDay 个不是暂停日的日子
- * （没有暂停时第 1 版为约定取回日 + 8，第 2 版为 + 6；003 计划 4.2）。
+ * （没有暂停时第 1 版为约定取回日 + 8，第 2 版为 + 6，第 3 版为 + 4；003 计划 4.2）。
  */
 export function custodyStart(order, rules, pauses = order.pauses ?? []) {
   return nthCountedDayAfter(order.pickupDate, rules.custodyFromDay, pauses);
@@ -30,14 +30,15 @@ function postponedOf(order, rules, start) {
 }
 
 /**
- * 3 月 1 日起改按新口径后代管开始日的变化（规格 FR-016、A-2）：今天不早于 2027-03-01、约定取回日早于 2027-03-01、
- * 未作废、未结束、未转待处置时返回 { current, previous }，否则 null。
+ * 今天适用的版本与它的上一版之间代管开始日的对比（003 规格 FR-016、A-2；006 计划 4.3）：今天的版本不是第 1 版、
+ * 约定取回日早于今天这一版的生效日、未作废、未结束、未转待处置时返回 { current, previous }，否则 null。
  */
 export function custodyStartChange(order, today) {
   if (order.voidedOn || order.checkOut || order.transferredOn) return null;
-  if (today < RULES_V2_FROM || order.pickupDate >= RULES_V2_FROM) return null;
-  const [v1, v2] = RULE_VERSIONS;
-  return { current: custodyStart(order, v2), previous: custodyStart(order, v1) };
+  const current = rulesOn(today);
+  const previous = previousRules(current);
+  if (!previous || order.pickupDate >= effectiveFromOf(current)) return null;
+  return { current: custodyStart(order, current), previous: custodyStart(order, previous) };
 }
 
 export function orderStatus(order, today) {

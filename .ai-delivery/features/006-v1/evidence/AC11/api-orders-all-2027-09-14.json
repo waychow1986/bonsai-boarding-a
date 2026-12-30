@@ -1,0 +1,73 @@
+{
+ "counts": {
+  "all": 6,
+  "boarding": 1,
+  "awaiting_pickup": 1,
+  "custody": 2,
+  "pending_disposal": 1,
+  "closed": 1,
+  "voided": 0
+ },
+ "rules": {
+  "version": 3,
+  "name": "第 3 版口径（2027 年 9 月 1 日起）",
+  "shortName": "第 3 版",
+  "effectiveFrom": "2027-03-01",
+  "largePotCm": 35,
+  "custodyFromDay": 4
+ },
+ "items": [
+  {
+   "id": "JY27TVA11MTQY0001",
+   "status": {
+    "code": "boarding",
+    "label": "在养",
+    "daysToPickup": 6
+   }
+  },
+  {
+   "id": "JY27TVA11MTQY0002",
+   "status": {
+    "code": "awaiting_pickup",
+    "label": "待取",
+    "overdueDays": 2,
+    "daysToCustody": 2
+   }
+  },
+  {
+   "id": "JY27TVA11MTQY0003",
+   "status": {
+    "code": "custody",
+    "label": "代管",
+    "custodyDay": 1,
+    "transferable": false
+   }
+  },
+  {
+   "id": "JY27TVA11MTQY0004",
+   "status": {
+    "code": "custody",
+    "label": "代管",
+    "custodyDay": 2,
+    "transferable": false
+   }
+  },
+  {
+   "id": "JY27TVA11MTQY0006",
+   "status": {
+    "code": "closed",
+    "label": "已结束",
+    "checkOut": "2027-09-05"
+   }
+  },
+  {
+   "id": "JY27TVA11MTQY0005",
+   "status": {
+    "code": "pending_disposal",
+    "label": "待处置",
+    "transferredOn": "2027-08-25",
+    "transferredByName": "核验主管"
+   }
+  }
+ ]
+}

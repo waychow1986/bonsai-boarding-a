@@ -1,0 +1,26 @@
+{
+ "exportedOn": "2027-09-14",
+ "fileName": "寄养单_2027-09-14.xlsx",
+ "sheetName": "寄养单",
+ "total": 2,
+ "items": [
+  {
+   "id": "JY27TVA11MTQY0003",
+   "customerName": "核验客户丙",
+   "customerPhoneMasked": "138****5678",
+   "nursery": "TVA11MTQY",
+   "checkIn": "2027-09-01",
+   "pickupDate": "2027-09-10",
+   "potCount": 1
+  },
+  {
+   "id": "JY27TVA11MTQY0004",
+   "customerName": "核验客户丁",
+   "customerPhoneMasked": "139****0001",
+   "nursery": "TVA11MTQY",
+   "checkIn": "2027-09-01",
+   "pickupDate": "2027-09-09",
+   "potCount": 1
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "settlement": {
+  "kind": "checkout",
+  "pots": [
+   {
+    "seq": 1,
+    "amount": "12.00",
+    "normal": {
+     "days": 1,
+     "unitPrice": "4.00"
+    },
+    "isLarge": false,
+    "dailyPrice": "4.00",
+    "diameterCm": "25",
+    "multiplier": "1",
+    "minimumFill": {
+     "days": 2,
+     "unitPrice": "4.00"
+    },
+    "custodySurcharge": {
+     "days": 0,
+     "unitPrice": "8.00"
+    },
+    "disposalSurcharge": {
+     "days": 0,
+     "unitPrice": "8.00"
+    }
+   }
+  ],
+  "daily": [
+   {
+    "date": "2027-09-02",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": null,
+    "type": "minimum_fill",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": 1
+   },
+   {
+    "date": null,
+    "type": "minimum_fill",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": 2
+   }
+  ],
+  "total": "12.0",
+  "ranges": [
+   {
+    "to": "2027-09-02",
+    "days": 1,
+    "from": "2027-09-02",
+    "type": "normal"
+   },
+   {
+    "to": null,
+    "days": 2,
+    "from": null,
+    "type": "minimum_fill"
+   }
+  ],
+  "checkIn": "2027-09-01",
+  "orderId": "JY27TVCVDVN0001",
+  "potsSum": "12.00",
+  "careDays": 1,
+  "checkOut": "2027-09-02",
+  "pickupDate": "2027-09-10",
+  "surchargeDays": 0,
+  "minimumFillDays": 2,
+  "rules": {
+   "version": 3,
+   "name": "第 3 版口径（2027 年 9 月 1 日起）",
+   "shortName": "第 3 版",
+   "effectiveFrom": "2027-03-01",
+   "largePotCm": 35,
+   "custodyFromDay": 4,
+   "custodyStart": "2027-09-14"
+  }
+ },
+ "group": null
+}

@@ -132,7 +132,7 @@ function statusRulesLines(order) {
   return [
     h('p', { class: 'rules-line', id: 'status-rules' },
       parts(order.rules.basis === 'checkOut' ? closedRulesParts(order.rules) : statusRulesParts(order.rules))),
-    order.custodyStartChange ? h('p', { class: 'rules-line', id: 'custody-change' }, parts(custodyChangeParts(order.custodyStartChange))) : null,
+    order.custodyStartChange ? h('p', { class: 'rules-line', id: 'custody-change' }, parts(custodyChangeParts(order.custodyStartChange, order.rules))) : null,
   ];
 }
 

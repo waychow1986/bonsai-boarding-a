@@ -1,0 +1,314 @@
+{
+ "settlement": {
+  "kind": "checkout",
+  "pots": [
+   {
+    "seq": 1,
+    "amount": "140.00",
+    "normal": {
+     "days": 27,
+     "unitPrice": "4.00"
+    },
+    "isLarge": false,
+    "dailyPrice": "4.00",
+    "diameterCm": "25",
+    "multiplier": "1",
+    "minimumFill": {
+     "days": 0,
+     "unitPrice": "4.00"
+    },
+    "custodySurcharge": {
+     "days": 4,
+     "unitPrice": "8.00"
+    },
+    "disposalSurcharge": {
+     "days": 0,
+     "unitPrice": "8.00"
+    }
+   }
+  ],
+  "daily": [
+   {
+    "date": "2027-08-02",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-03",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-04",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-05",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-06",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-07",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-08",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-09",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-10",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-11",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-12",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-13",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-14",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-15",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-16",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-17",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-18",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-19",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-20",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-21",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-22",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-23",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-24",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-25",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-26",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-27",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-28",
+    "type": "normal",
+    "amounts": [
+     "4.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-29",
+    "type": "custody_surcharge",
+    "amounts": [
+     "8.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-30",
+    "type": "custody_surcharge",
+    "amounts": [
+     "8.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-08-31",
+    "type": "custody_surcharge",
+    "amounts": [
+     "8.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-01",
+    "type": "custody_surcharge",
+    "amounts": [
+     "8.00"
+    ],
+    "fillIndex": null
+   }
+  ],
+  "total": "140.0",
+  "ranges": [
+   {
+    "to": "2027-08-28",
+    "days": 27,
+    "from": "2027-08-02",
+    "type": "normal"
+   },
+   {
+    "to": "2027-09-01",
+    "days": 4,
+    "from": "2027-08-29",
+    "type": "custody_surcharge"
+   }
+  ],
+  "checkIn": "2027-08-01",
+  "orderId": "JY27TVCO8OL0001",
+  "potsSum": "140.00",
+  "careDays": 31,
+  "checkOut": "2027-09-01",
+  "pickupDate": "2027-08-25",
+  "surchargeDays": 4,
+  "minimumFillDays": 0,
+  "rules": {
+   "version": 3,
+   "name": "第 3 版口径（2027 年 9 月 1 日起）",
+   "shortName": "第 3 版",
+   "effectiveFrom": "2027-03-01",
+   "largePotCm": 35,
+   "custodyFromDay": 4,
+   "custodyStart": "2027-08-29"
+  }
+ },
+ "group": null
+}

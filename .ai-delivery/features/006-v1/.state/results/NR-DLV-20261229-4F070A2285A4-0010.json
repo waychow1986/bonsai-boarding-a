@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出 plan.md：在 rule-versions 加第 3 版（2027-09-01 起，第 4 个养护日起代管，其余同第 2 版），计费、状态、转待处置、暂停校验、列表与导出筛选随版本表自动生效；新增可空列 settlements.rules_version 记下结算所用版本（空值按上一版代码的第 1／2 版规则认定），保证上线前的结算即使出园日不早于 2027-09-01 也原样显示第 2 版；页面文字只在 rules-text 增补；不新增接口、依赖、造数入口；附测试清单、测试缺口（AC7、AC-106、AC-107、AC-109 部分、AC6 逐字比较）、回退方式与三处已有测试修改。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/006-v1/plan.md",
+    ".ai-delivery/features/006-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/rule-versions.test.mjs",
+    "tests/rules-text.test.mjs",
+    "e2e/rules-version.spec.mjs"
+  ]
+}

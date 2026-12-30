@@ -1,0 +1,8 @@
+GET /api/v1/orders?nursery=TVM5199&rules=2 → 400 {"error":{"code":"invalid_query","message":"列表条件不合要求：有不认识的条件 rules。","params":[{"name":"rules","reason":"unknown"}]}}
+GET /api/v1/orders?nursery=TVM5199&version=2 → 400 {"error":{"code":"invalid_query","message":"列表条件不合要求：有不认识的条件 version。","params":[{"name":"version","reason":"unknown"}]}}
+GET /api/v1/orders/JY27TVM51990001/checkout-preview?checkOut=2027-09-05&rulesVersion=2 → 400 {"error":{"code":"invalid_query","message":"出园预览条件不合要求：rulesVersion不认识。","params":[{"name":"rulesVersion","reason":"unknown"}],"context":{"checkIn":"2027-08-01","today":"2027-09-05"}}}
+GET /api/v1/orders/JY27TVM51990001/renewal-preview?renewOn=2027-09-05&version=2 → 400 {"error":{"code":"invalid_query","message":"续寄预览条件不合要求：version不认识。","params":[{"name":"version","reason":"unknown"}],"context":{"checkIn":"2027-08-01","today":"2027-09-05"}}}
+GET /api/v1/orders/JY27TVM51990001/checkout-preview?checkOut=2027-08-31&version=3 → 400 {"error":{"code":"invalid_query","message":"出园预览条件不合要求：version不认识。","params":[{"name":"version","reason":"unknown"}],"context":{"checkIn":"2027-08-01","today":"2027-09-05"}}}
+对照：不带额外参数 checkOut=2027-09-05 → 200 version=3 total=172.0
+POST checkout?rules=2 → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：rules不认识。","params":[{"name":"rules","reason":"unknown"}]}}
+之后该单状态：custody（未被结算）

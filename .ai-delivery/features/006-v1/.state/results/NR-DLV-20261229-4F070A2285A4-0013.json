@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见与技术负责人的决定修订 plan.md：记下已接受的“结算口径版本存库”约定变更（D-1，并同步改 rule-versions.mjs 注释）；回退方式补上 2027-09-01 以后回退对未结束单子状态、最早可转日期与回退期间结算的影响及处置建议；核验造数补上 AC9 待处置单与 AC11 各状态一组单子的逐张造法；把 tests-integration/rules-version.test.mjs 列为继续守护、不改断言。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/006-v1/plan.md",
+    ".ai-delivery/features/006-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/rule-versions.test.mjs",
+    "tests/rules-text.test.mjs",
+    "e2e/rules-version.spec.mjs"
+  ]
+}

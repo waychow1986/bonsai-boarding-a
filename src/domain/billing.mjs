@@ -6,7 +6,7 @@ import { addDays, diffDays } from './dates.mjs';
 import { parseDecimal, rescale, formatAmount, roundToJiao, formatDecimal, decimalAtLeast } from './decimal.mjs';
 import { custodyStart as custodyStartOf } from './status.mjs';
 import { isPauseDay } from './pause-days.mjs';
-import { rulesOn, rulesView } from './rule-versions.mjs';
+import { rulesOn, rulesView, savedRules } from './rule-versions.mjs';
 
 export const MINIMUM_CARE_DAYS = 3;
 
@@ -104,10 +104,11 @@ export function settle(order, checkOut, kind = 'preview') {
 }
 
 /**
- * 结算所用的版本（计划 5.1 SettlementRules）：按出园日选版本，另给本单在该版下的代管开始日（含暂停顺延）。
- * 只出现在接口响应里，不写入 settlements.detail（计划 D-3）。
+ * 结算所用的版本（计划 5.1 SettlementRules）：另给本单在该版下的代管开始日（含暂停顺延）。
+ * 没给 savedVersion（预览、刚确认的响应）时按出园日选版本；给了（含 null，即读已保存的结算）时按保存的版本，
+ * 为空按上一版代码的规则（006 计划 4.2）。只出现在接口响应里，不写入 settlements.detail（003 计划 D-3）。
  */
-export function settlementRules(order, checkOut) {
-  const rules = rulesOn(checkOut);
+export function settlementRules(order, checkOut, savedVersion) {
+  const rules = savedVersion === undefined ? rulesOn(checkOut) : savedRules(savedVersion, checkOut);
   return { ...rulesView(rules), custodyStart: custodyStartOf(order, rules) };
 }

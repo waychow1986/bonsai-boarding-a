@@ -1,0 +1,218 @@
+{
+ "settlement": {
+  "kind": "checkout",
+  "pots": [
+   {
+    "seq": 1,
+    "amount": "156.00",
+    "normal": {
+     "days": 12,
+     "unitPrice": "6.00"
+    },
+    "isLarge": true,
+    "dailyPrice": "4.00",
+    "diameterCm": "35",
+    "multiplier": "1.5",
+    "minimumFill": {
+     "days": 0,
+     "unitPrice": "6.00"
+    },
+    "custodySurcharge": {
+     "days": 7,
+     "unitPrice": "12.00"
+    },
+    "disposalSurcharge": {
+     "days": 0,
+     "unitPrice": "12.00"
+    }
+   }
+  ],
+  "daily": [
+   {
+    "date": "2027-09-02",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-03",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-04",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-05",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-06",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-07",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-08",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-09",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-10",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-11",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-12",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-13",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-14",
+    "type": "custody_surcharge",
+    "amounts": [
+     "12.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-15",
+    "type": "custody_surcharge",
+    "amounts": [
+     "12.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-16",
+    "type": "custody_surcharge",
+    "amounts": [
+     "12.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-17",
+    "type": "custody_surcharge",
+    "amounts": [
+     "12.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-18",
+    "type": "custody_surcharge",
+    "amounts": [
+     "12.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-19",
+    "type": "custody_surcharge",
+    "amounts": [
+     "12.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": "2027-09-20",
+    "type": "custody_surcharge",
+    "amounts": [
+     "12.00"
+    ],
+    "fillIndex": null
+   }
+  ],
+  "total": "156.0",
+  "ranges": [
+   {
+    "to": "2027-09-13",
+    "days": 12,
+    "from": "2027-09-02",
+    "type": "normal"
+   },
+   {
+    "to": "2027-09-20",
+    "days": 7,
+    "from": "2027-09-14",
+    "type": "custody_surcharge"
+   }
+  ],
+  "checkIn": "2027-09-01",
+  "orderId": "JY27TVCYQPV0001",
+  "potsSum": "156.00",
+  "careDays": 19,
+  "checkOut": "2027-09-20",
+  "pickupDate": "2027-09-10",
+  "surchargeDays": 7,
+  "minimumFillDays": 0,
+  "rules": {
+   "version": 3,
+   "name": "第 3 版口径（2027 年 9 月 1 日起）",
+   "shortName": "第 3 版",
+   "effectiveFrom": "2027-03-01",
+   "largePotCm": 35,
+   "custodyFromDay": 4,
+   "custodyStart": "2027-09-14"
+  }
+ },
+ "group": null
+}

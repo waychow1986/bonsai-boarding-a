@@ -1,0 +1,90 @@
+{
+ "settlement": {
+  "kind": "checkout",
+  "pots": [
+   {
+    "seq": 1,
+    "amount": "18.00",
+    "normal": {
+     "days": 1,
+     "unitPrice": "6.00"
+    },
+    "isLarge": true,
+    "dailyPrice": "4.00",
+    "diameterCm": "35",
+    "multiplier": "1.5",
+    "minimumFill": {
+     "days": 2,
+     "unitPrice": "6.00"
+    },
+    "custodySurcharge": {
+     "days": 0,
+     "unitPrice": "12.00"
+    },
+    "disposalSurcharge": {
+     "days": 0,
+     "unitPrice": "12.00"
+    }
+   }
+  ],
+  "daily": [
+   {
+    "date": "2027-05-02",
+    "type": "normal",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": null
+   },
+   {
+    "date": null,
+    "type": "minimum_fill",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": 1
+   },
+   {
+    "date": null,
+    "type": "minimum_fill",
+    "amounts": [
+     "6.00"
+    ],
+    "fillIndex": 2
+   }
+  ],
+  "total": "18.0",
+  "ranges": [
+   {
+    "to": "2027-05-02",
+    "days": 1,
+    "from": "2027-05-02",
+    "type": "normal"
+   },
+   {
+    "to": null,
+    "days": 2,
+    "from": null,
+    "type": "minimum_fill"
+   }
+  ],
+  "checkIn": "2027-05-01",
+  "orderId": "JY27TVC8X4U0001",
+  "potsSum": "18.00",
+  "careDays": 1,
+  "checkOut": "2027-05-02",
+  "pickupDate": "2027-05-10",
+  "surchargeDays": 0,
+  "minimumFillDays": 2,
+  "rules": {
+   "version": 2,
+   "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+   "shortName": "第 2 版",
+   "effectiveFrom": "2027-03-01",
+   "largePotCm": 35,
+   "custodyFromDay": 6,
+   "custodyStart": "2027-05-16"
+  }
+ },
+ "group": null
+}
