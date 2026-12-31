@@ -554,3 +554,32 @@ test('E-11（AC-107、AC-108）：未登录打开凭条地址跳登录页；三�
     await cleanup([], [front]);
   }
 });
+
+test('E-13（LF-002 修复）：手机竖屏 390 宽，有生成记录的详情页不出现横向滚动，各卡片不伸出视口', async ({ browser, nursery }) => {
+  const N = nursery();
+  // 操作人列“姓名（账号）”取得较长，与核验时的“核验前台（test-verify-qiantai）”同量级或更长
+  const front = await createAccount('rf13-narrow', 'front', '手机宽核对前台', { nursery: N });
+  try {
+    const id = await boardingOrder(N);
+    const context = await loggedIn(browser, front, DAY, { viewport: { width: 390, height: 844 } });
+    for (const t of ['2027-06-20T09:00:00+08:00', '2027-06-20T10:00:00+08:00', AT]) {
+      expect((await generateAt(context, id, t)).status).toBe(201);
+    }
+    const page = await context.newPage();
+    await page.goto(`/orders/${id}`);
+    await expect(recordRows(page)).toHaveCount(3);
+    const m = await page.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      vw: document.documentElement.clientWidth,
+      right: Math.max(...[...document.querySelectorAll('main section.card')].map((e) => e.getBoundingClientRect().right)),
+      tableRight: document.querySelector('#receipt-records table').getBoundingClientRect().right,
+      cardRight: document.querySelector('#receipt-records').getBoundingClientRect().right,
+    }));
+    expect(m.sw, '页面不横向滚动').toBeLessThanOrEqual(m.vw);
+    expect(m.right, '卡片不伸出视口').toBeLessThanOrEqual(m.vw);
+    expect(m.tableRight, '记录表格在卡片之内').toBeLessThanOrEqual(m.cardRight);
+    await context.close();
+  } finally {
+    await cleanup([], [front]);
+  }
+});
