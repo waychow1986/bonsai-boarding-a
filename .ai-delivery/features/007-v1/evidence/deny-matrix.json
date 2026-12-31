@@ -1,0 +1,636 @@
+[
+  {
+    "case": "C1-finance-own-boarding",
+    "account": "test-verify-caiwu",
+    "order": "JY27TVQS0002",
+    "recordsBefore": 1,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "财务账号只能查看，不能生成凭条。",
+      "actionNotes": "财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条。",
+      "records": "凭条生成记录\n生成时刻\t操作人\n2027年6月20日 14:32\t核验前台（test-verify-qiantai）\n\n只保留最近 3 次生成记录，更早的不再显示。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVQS0002",
+      "main": "寄养单 › JY27TVQS0002 › 交接凭条\n不能生成凭条\n\n财务账号只能查看，不能生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "财务账号只能查看，不能生成凭条。",
+            "reason": "finance"
+          }
+        }
+      ],
+      "getFile": [
+        403,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "财务账号只能查看，不能生成凭条。",
+            "reason": "finance"
+          }
+        }
+      ],
+      "postReceipts": [
+        403,
+        {
+          "error": {
+            "code": "forbidden",
+            "message": "财务账号不能办理寄养单业务。",
+            "reason": "finance_read_only"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 1
+  },
+  {
+    "case": "C2-front-no-nursery",
+    "account": "test-verify-qiantai-wu",
+    "order": "JY27TVQS0002",
+    "recordsBefore": 1,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+      "actionNotes": "只有主管可以作废单子。需要作废时请联系主管。\n\n生成凭条：你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+      "records": "凭条生成记录\n生成时刻\t操作人\n2027年6月20日 14:32\t核验前台（test-verify-qiantai）\n\n只保留最近 3 次生成记录，更早的不再显示。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVQS0002",
+      "main": "寄养单 › JY27TVQS0002 › 交接凭条\n不能生成凭条\n\n你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ],
+      "getFile": [
+        403,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ],
+      "postReceipts": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 1
+  },
+  {
+    "case": "C3-supervisor-no-nursery",
+    "account": "test-verify-zhuguan-wu",
+    "order": "JY27TVQS0002",
+    "recordsBefore": 1,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+      "actionNotes": "生成凭条：你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+      "records": "凭条生成记录\n生成时刻\t操作人\n2027年6月20日 14:32\t核验前台（test-verify-qiantai）\n\n只保留最近 3 次生成记录，更早的不再显示。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVQS0002",
+      "main": "寄养单 › JY27TVQS0002 › 交接凭条\n不能生成凭条\n\n你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ],
+      "getFile": [
+        403,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ],
+      "postReceipts": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 1
+  },
+  {
+    "case": "C4-front-voided",
+    "account": "test-verify-qiantai",
+    "order": "JY27TVQS0004",
+    "recordsBefore": 1,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "这张单已作废，不能生成凭条。",
+      "actionNotes": "单子已作废，不能再办理任何业务；作废不可恢复。\n\n生成凭条：这张单已作废，不能生成凭条。",
+      "records": "凭条生成记录\n生成时刻\t操作人\n2027年6月20日 09:00\t核验前台（test-verify-qiantai）\n\n只保留最近 3 次生成记录，更早的不再显示。\n\n这张单已作废，不能再生成凭条；以前的生成记录照常显示。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVQS0004",
+      "main": "寄养单 › JY27TVQS0004 › 交接凭条\n不能生成凭条\n\n这张单已作废，不能生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已作废，不能生成凭条。",
+            "reason": "voided"
+          }
+        }
+      ],
+      "getFile": [
+        409,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已作废，不能生成凭条。",
+            "reason": "voided"
+          }
+        }
+      ],
+      "postReceipts": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已作废，不能生成凭条。",
+            "reason": "voided"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 1
+  },
+  {
+    "case": "C5-front-closed",
+    "account": "test-verify-qiantai",
+    "order": "JY27TVQS0003",
+    "recordsBefore": 1,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+      "actionNotes": "已结束的单子不能再登记出园或续寄。\n\n单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。\n\n已出园结算的单子不能作废。\n\n生成凭条：这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+      "records": "凭条生成记录\n生成时刻\t操作人\n2027年6月20日 09:00\t核验前台（test-verify-qiantai）\n\n只保留最近 3 次生成记录，更早的不再显示。\n\n这张单已结束，不能再生成凭条；以前的生成记录照常显示。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVQS0003",
+      "main": "寄养单 › JY27TVQS0003 › 交接凭条\n不能生成凭条\n\n这张单已结束（2027年6月20日出园结算），不能生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+            "reason": "closed",
+            "checkOut": "2027-06-20"
+          }
+        }
+      ],
+      "getFile": [
+        409,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+            "reason": "closed",
+            "checkOut": "2027-06-20"
+          }
+        }
+      ],
+      "postReceipts": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+            "reason": "closed",
+            "checkOut": "2027-06-20"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 1
+  },
+  {
+    "case": "C6-front-other-nursery",
+    "account": "test-verify-qiantai",
+    "order": "JY27TVLS0001",
+    "recordsBefore": 0,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+      "actionNotes": "只有主管可以作废单子。需要作废时请联系主管。\n\n生成凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+      "records": "凭条生成记录\n\n还没有生成过凭条。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVLS0001",
+      "main": "寄养单 › JY27TVLS0001 › 交接凭条\n不能生成凭条\n\n这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+            "reason": "other_nursery",
+            "orderNursery": "TVLS",
+            "accountNursery": "TVQS"
+          }
+        }
+      ],
+      "getFile": [
+        403,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+            "reason": "other_nursery",
+            "orderNursery": "TVLS",
+            "accountNursery": "TVQS"
+          }
+        }
+      ],
+      "postReceipts": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+            "reason": "other_nursery",
+            "orderNursery": "TVLS",
+            "accountNursery": "TVQS"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 0
+  },
+  {
+    "case": "C7-supervisor-other-nursery",
+    "account": "test-verify-zhuguan",
+    "order": "JY27TVLS0001",
+    "recordsBefore": 0,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+      "actionNotes": "生成凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+      "records": "凭条生成记录\n\n还没有生成过凭条。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVLS0001",
+      "main": "寄养单 › JY27TVLS0001 › 交接凭条\n不能生成凭条\n\n这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+            "reason": "other_nursery",
+            "orderNursery": "TVLS",
+            "accountNursery": "TVQS"
+          }
+        }
+      ],
+      "getFile": [
+        403,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+            "reason": "other_nursery",
+            "orderNursery": "TVLS",
+            "accountNursery": "TVQS"
+          }
+        }
+      ],
+      "postReceipts": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+            "reason": "other_nursery",
+            "orderNursery": "TVLS",
+            "accountNursery": "TVQS"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 0
+  },
+  {
+    "case": "C8-front-voided+other",
+    "account": "test-verify-qiantai",
+    "order": "JY27TVLS0002",
+    "recordsBefore": 0,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "这张单已作废，不能生成凭条。",
+      "actionNotes": "单子已作废，不能再办理任何业务；作废不可恢复。\n\n生成凭条：这张单已作废，不能生成凭条。",
+      "records": "凭条生成记录\n\n还没有生成过凭条。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVLS0002",
+      "main": "寄养单 › JY27TVLS0002 › 交接凭条\n不能生成凭条\n\n这张单已作废，不能生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已作废，不能生成凭条。",
+            "reason": "voided"
+          }
+        }
+      ],
+      "getFile": [
+        409,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已作废，不能生成凭条。",
+            "reason": "voided"
+          }
+        }
+      ],
+      "postReceipts": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已作废，不能生成凭条。",
+            "reason": "voided"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 0
+  },
+  {
+    "case": "C9-front-no-nursery+voided+other",
+    "account": "test-verify-qiantai-wu",
+    "order": "JY27TVLS0002",
+    "recordsBefore": 0,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+      "actionNotes": "单子已作废，不能再办理任何业务；作废不可恢复。\n\n生成凭条：你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+      "records": "凭条生成记录\n\n还没有生成过凭条。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVLS0002",
+      "main": "寄养单 › JY27TVLS0002 › 交接凭条\n不能生成凭条\n\n你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ],
+      "getFile": [
+        403,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ],
+      "postReceipts": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+            "reason": "no_nursery"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 0
+  },
+  {
+    "case": "C10-finance-voided",
+    "account": "test-verify-caiwu",
+    "order": "JY27TVQS0004",
+    "recordsBefore": 1,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "财务账号只能查看，不能生成凭条。",
+      "actionNotes": "财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条。",
+      "records": "凭条生成记录\n生成时刻\t操作人\n2027年6月20日 09:00\t核验前台（test-verify-qiantai）\n\n只保留最近 3 次生成记录，更早的不再显示。\n\n这张单已作废，不能再生成凭条；以前的生成记录照常显示。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVQS0004",
+      "main": "寄养单 › JY27TVQS0004 › 交接凭条\n不能生成凭条\n\n财务账号只能查看，不能生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        403,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "财务账号只能查看，不能生成凭条。",
+            "reason": "finance"
+          }
+        }
+      ],
+      "getFile": [
+        403,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "财务账号只能查看，不能生成凭条。",
+            "reason": "finance"
+          }
+        }
+      ],
+      "postReceipts": [
+        403,
+        {
+          "error": {
+            "code": "forbidden",
+            "message": "财务账号不能办理寄养单业务。",
+            "reason": "finance_read_only"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 1
+  },
+  {
+    "case": "C11-supervisor-closed",
+    "account": "test-verify-zhuguan",
+    "order": "JY27TVQS0003",
+    "recordsBefore": 1,
+    "detail": {
+      "buttonCount": 1,
+      "buttonDisabled": true,
+      "buttonTitle": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+      "actionNotes": "已结束的单子不能再登记出园或续寄。\n\n单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。\n\n已出园结算的单子不能作废。\n\n生成凭条：这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+      "records": "凭条生成记录\n生成时刻\t操作人\n2027年6月20日 09:00\t核验前台（test-verify-qiantai）\n\n只保留最近 3 次生成记录，更早的不再显示。\n\n这张单已结束，不能再生成凭条；以前的生成记录照常显示。"
+    },
+    "receiptPage": {
+      "title": "〔寄养〕盆栽交接凭条 · JY27TVQS0003",
+      "main": "寄养单 › JY27TVQS0003 › 交接凭条\n不能生成凭条\n\n这张单已结束（2027年6月20日出园结算），不能生成凭条。\n\n没有生成凭条，也没有生成下载文件，没有留下生成记录。\n\n返回寄养单详情",
+      "rcCount": 0,
+      "printBtn": 0,
+      "dlBtn": 0
+    },
+    "api": {
+      "getReceipt": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+            "reason": "closed",
+            "checkOut": "2027-06-20"
+          }
+        }
+      ],
+      "getFile": [
+        409,
+        "application/json; charset=utf-8",
+        "1",
+        null,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+            "reason": "closed",
+            "checkOut": "2027-06-20"
+          }
+        }
+      ],
+      "postReceipts": [
+        409,
+        {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已结束（2027年6月20日出园结算），不能生成凭条。",
+            "reason": "closed",
+            "checkOut": "2027-06-20"
+          }
+        }
+      ]
+    },
+    "recordsAfter": 1
+  }
+]

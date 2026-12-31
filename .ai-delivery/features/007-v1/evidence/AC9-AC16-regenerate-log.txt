@@ -1,0 +1,19 @@
+before: records = 凭条生成记录
+生成时刻	操作人
+2027年6月20日 14:32	核验前台（test-verify-qiantai）
+
+只保留最近 3 次生成记录，更早的不再显示。
+generation #2 at X-Test-Now 2027-06-20T14:40:05+08:00: 交接时点 on receipt = 2027年6月20日 14:40; content other than time identical to #2: true
+generation #3 at X-Test-Now 2027-06-20T15:05:59+08:00: 交接时点 on receipt = 2027年6月20日 15:05; content other than time identical to #2: true
+generation #4 at X-Test-Now 2027-06-20T16:18:30+08:00: 交接时点 on receipt = 2027年6月20日 16:18; content other than time identical to #2: true
+reload of receipt page at 17:00: 交接时点 = 2027年6月20日 16:18
+re-open receipt URL at 17:00: 交接时点 = 2027年6月20日 16:18 | notice = 这是这张单最近一次生成的凭条（交接时点 2027年6月20日 16:18）。刷新或重新打开本页不算再次生成；要补打新的凭条，请回详情页再点“生成凭条”。
+after 4 generations (+reload/reopen): records block = 凭条生成记录
+生成时刻	操作人
+2027年6月20日 16:18	核验前台（test-verify-qiantai）
+2027年6月20日 15:05	核验前台（test-verify-qiantai）
+2027年6月20日 14:40	核验前台（test-verify-qiantai）
+
+只保留最近 3 次生成记录，更早的不再显示。
+API detail receipt.records = [{"at":"2027-06-20T08:18:30.000Z","byName":"核验前台","byLogin":"test-verify-qiantai"},{"at":"2027-06-20T07:05:59.000Z","byName":"核验前台","byLogin":"test-verify-qiantai"},{"at":"2027-06-20T06:40:05.000Z","byName":"核验前台","byLogin":"test-verify-qiantai"}]
+API GET receipt = 200 {"receipt":{"orderId":"JY27TVQS0001","receiptNo":"PZ-JY27TVQS0001","last4":"0001","generatedAt":"2027-06-20T08:18:30.000Z","timeZone":"Asia/Shanghai","pickupDate":"2027-07-20","potCount":2,"pots":[{"seq":1,"diameterCm":"40"},{"seq":2,"diameterCm":"25"}],"fileName":"JY27TVQS0001_hx.html"}}

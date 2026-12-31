@@ -1,0 +1,43 @@
+== A. AC-102 / LF-007: order JY27TVQS0009 never generated, front TVQS
+receipt page title: 〔寄养〕盆栽交接凭条 · JY27TVQS0009
+main: 寄养单 › JY27TVQS0009 › 交接凭条 / 这张单还没有生成过凭条 / 请在寄养单详情页点“生成凭条”。 / 返回寄养单详情
+.rc count 0 打印 buttons 0 下载 buttons 0
+detail records block: 凭条生成记录 / 还没有生成过凭条。
+API GET receipt: 404 {"error":{"code":"receipt_not_generated","message":"这张单还没有生成过凭条。"}}
+API GET file: 404 1 {"error":{"code":"receipt_not_generated","message":"这张单还没有生成过凭条。"}}
+records after: 0
+== B. AC-103 / LF-008: order JY27TVQS0010; browser-side interception makes the first POST /receipts return 500
+failure page title: 〔寄养〕盆栽交接凭条 · JY27TVQS0010
+main: 寄养单 › JY27TVQS0010 › 交接凭条 / 凭条没有生成。保存生成记录时出错，这次没有记下，也没有凭条可打印或下载。请重试。 / 重试 / 返回寄养单详情
+#receipt-error role: alert .rc count: 0
+records after failed attempt (API): 0
+after 重试: url https://cand-312c099b19e8.eastus2.cloudapp.azure.com/orders/JY27TVQS0010/receipt notice: 已生成凭条，交接时点 2027年6月20日 16:00，已记入这张单的凭条生成记录。
+records after retry (API): 1
+== C. AC-107: not logged in
+opened /orders/JY27TVQS0002/receipt → landed on https://cand-312c099b19e8.eastus2.cloudapp.azure.com/login?reason=required&next=%2Forders%2FJY27TVQS0002%2Freceipt title 登录 · 苗圃寄养
+GET /api/v1/orders/JY27TVQS0002/receipt → 401 application/json; charset=utf-8 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+GET /api/v1/orders/JY27TVQS0002/receipt/file → 401 application/json; charset=utf-8 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+POST /api/v1/orders/JY27TVQS0002/receipts → 401 application/json; charset=utf-8 {"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+raw GET page → 302 /login?reason=required&next=%2Forders%2FJY27TVQS0002%2Freceipt
+== D. AC-108: query parameters on receipt endpoints (front TVQS, order JY27TVQS0002 which has 1 record)
+GET /receipt?x=SECRETVAL → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：x不认识。","params":[{"name":"x","reason":"unknown"}]}} echoes value: false has receipt: false
+GET /receipt/file?x=SECRETVAL → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：x不认识。","params":[{"name":"x","reason":"unknown"}]}} echoes value: false has receipt: false
+POST /receipts?x=SECRETVAL → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：x不认识。","params":[{"name":"x","reason":"unknown"}]}} echoes value: false has receipt: false
+GET /receipt?a=1&a=2 → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：a不认识。","params":[{"name":"a","reason":"unknown"}]}} echoes value: false has receipt: false
+GET /receipt/file?a=1&a=2 → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：a不认识。","params":[{"name":"a","reason":"unknown"}]}} echoes value: false has receipt: false
+POST /receipts?a=1&a=2 → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：a不认识。","params":[{"name":"a","reason":"unknown"}]}} echoes value: false has receipt: false
+GET /receipt?a= → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：a不认识。","params":[{"name":"a","reason":"unknown"}]}} echoes value: false has receipt: false
+GET /receipt/file?a= → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：a不认识。","params":[{"name":"a","reason":"unknown"}]}} echoes value: false has receipt: false
+POST /receipts?a= → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：a不认识。","params":[{"name":"a","reason":"unknown"}]}} echoes value: false has receipt: false
+GET /receipt?download=1 → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：download不认识。","params":[{"name":"download","reason":"unknown"}]}} echoes value: false has receipt: false
+GET /receipt/file?download=1 → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：download不认识。","params":[{"name":"download","reason":"unknown"}]}} echoes value: false has receipt: false
+POST /receipts?download=1 → 400 {"error":{"code":"invalid_query","message":"查询条件不合要求：download不认识。","params":[{"name":"download","reason":"unknown"}]}} echoes value: false has receipt: false
+records before 1 after 1
+== G. AC-115 / AC2: GET receipt/file headers (front TVQS, JY27TVQS0002)
+status 200 headers {"x-receipt-ver":"1","content-type":"text/html; charset=utf-8","content-disposition":"attachment; filename=\"JY27TVQS0002_hx.html\"; filename*=UTF-8''JY27TVQS0002_hx.html","cache-control":"no-store"}
+body contains 元/¥/王小明/13812345678/TVQS(nursery)/核验前台: [["元",false],["¥",false],["王小明",false],["13812345678",false],["核验前台",false],["test-verify",false]]
+records before 1 after download 1
+== H. AC16 (R8/R7): who can see records of JY27TVQS0001
+test-verify-caiwu records block: 凭条生成记录 / 生成时刻	操作人 / 2027年6月20日 16:18	核验前台（test-verify-qiantai） / 2027年6月20日 15:05	核验前台（test-verify-qiantai） / 2027年6月20日 14:40	核验前台（test-verify-qiantai） / 只保留最近 3 次生成记录，更早的不再显示。 | buttons/links inside block: 0
+test-verify-qiantai-wu records block: 凭条生成记录 / 生成时刻	操作人 / 2027年6月20日 16:18	核验前台（test-verify-qiantai） / 2027年6月20日 15:05	核验前台（test-verify-qiantai） / 2027年6月20日 14:40	核验前台（test-verify-qiantai） / 只保留最近 3 次生成记录，更早的不再显示。 | buttons/links inside block: 0
+test-verify-zhuguan-wu records block: 凭条生成记录 / 生成时刻	操作人 / 2027年6月20日 16:18	核验前台（test-verify-qiantai） / 2027年6月20日 15:05	核验前台（test-verify-qiantai） / 2027年6月20日 14:40	核验前台（test-verify-qiantai） / 只保留最近 3 次生成记录，更早的不再显示。 | buttons/links inside block: 0

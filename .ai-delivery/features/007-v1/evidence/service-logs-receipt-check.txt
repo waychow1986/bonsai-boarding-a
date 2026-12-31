@@ -1,0 +1,9 @@
+service logs (QA_SERVICE_LOGS_DIR, status ok, 15153 lines)
+lines mentioning receipt routes: 264
+lines containing customer name/phone used in test data or query value SECRETVAL: 0
+last 5 receipt lines:
+{"time":"2026-12-31T12:02:10.214248257Z","service":"web","instance":"web-77b67cb4ff-jsztb","text":"{\"time\":\"2026-12-31T12:02:10.214Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/api/v1/orders/:id/receipt\",\"status\":200,\"ms\":5}"}
+{"time":"2026-12-31T12:02:11.799411252Z","service":"web","instance":"web-77b67cb4ff-jsztb","text":"{\"time\":\"2026-12-31T12:02:11.799Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/orders/:id/receipt\",\"status\":200,\"ms\":4}"}
+{"time":"2026-12-31T12:02:11.842822036Z","service":"web","instance":"web-77b67cb4ff-jsztb","text":"{\"time\":\"2026-12-31T12:02:11.842Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/api/v1/orders/:id/receipt\",\"status\":403,\"ms\":4}"}
+{"time":"2026-12-31T12:02:13.465864281Z","service":"web","instance":"web-77b67cb4ff-jsztb","text":"{\"time\":\"2026-12-31T12:02:13.465Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/orders/:id/receipt\",\"status\":200,\"ms\":3}"}
+{"time":"2026-12-31T12:02:13.508762483Z","service":"web","instance":"web-77b67cb4ff-jsztb","text":"{\"time\":\"2026-12-31T12:02:13.508Z\",\"level\":\"info\",\"event\":\"http.request\",\"method\":\"GET\",\"route\":\"/api/v1/orders/:id/receipt\",\"status\":200,\"ms\":4}"}

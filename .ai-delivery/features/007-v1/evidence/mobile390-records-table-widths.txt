@@ -1,0 +1,4 @@
+JY27TVQS0013: {"scrollWidth":404,"tableWidth":362,"recordsCardRight":404,"rows":["2027年6月20日 13:00 | 核验reg（test-e2e-v007-reg）"]}
+JY27TVQS0014: {"scrollWidth":408,"tableWidth":366,"recordsCardRight":408,"rows":["2027年6月20日 13:30 | 核验前台（test-verify-qiantai）","2027年6月20日 12:34 | 核验ls（test-e2e-v007-ls）"]}
+JY27TVQS0002: {"scrollWidth":408,"tableWidth":366,"recordsCardRight":408,"rows":["2027年6月20日 14:32 | 核验前台（test-verify-qiantai）"]}
+JY27TVQS0001: {"scrollWidth":408,"tableWidth":366,"recordsCardRight":408,"rows":["2027年6月20日 16:18 | 核验前台（test-verify-qiantai）","2027年6月20日 15:05 | 核验前台（test-verify-qiantai）","2027年6月20日 14:40 | 核验前台（test-verify-qiantai）"]}
