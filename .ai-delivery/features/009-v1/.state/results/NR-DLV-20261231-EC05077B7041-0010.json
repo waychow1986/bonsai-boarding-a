@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出编码计划：每次重打在同一事务里把当次下载文件全文存为留底（receipt_records 新列 copy_html、当时单号 order_id_at），记录不再删除；新增按记录下载接口 GET /api/v1/orders/{id}/receipt-reprints/{n}/file 与下载页，资格沿用现有 receiptDenied；上线日取迁移首次执行时刻；为 AC9 加只在测试环境开放的造数入口；依赖不变，部署声明只改服务描述。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/009-v1/plan.md",
+    ".ai-delivery/features/009-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/receipt.test.mjs",
+    "tests/receipt-doc.test.mjs",
+    "tests-integration/receipt.test.mjs",
+    "tests-integration/receipt-reprint.test.mjs",
+    "e2e/receipt.spec.mjs",
+    "e2e/receipt-reprint.spec.mjs",
+    "e2e/finance.spec.mjs",
+    "e2e/support.mjs"
+  ]
+}

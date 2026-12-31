@@ -1,0 +1,22 @@
+{
+  "developerSetupCommands": [
+    "npm ci"
+  ],
+  "developerValidationCommands": {
+    "staticAnalysis": [
+      "node scripts/check.mjs"
+    ],
+    "build": [
+      "node scripts/build-check.mjs"
+    ],
+    "developerTests": [
+      "node --test tests/"
+    ],
+    "integrationTests": [
+      "node --test --test-concurrency=1 tests-integration/"
+    ],
+    "functionalTests": [
+      "npm ci && npx playwright test"
+    ]
+  }
+}
