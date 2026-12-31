@@ -5,7 +5,9 @@ import { expect } from '@playwright/test';
 import {
   test, BASE, createAccount, createSystemOrder, cleanup, loggedIn, setToday, apiPost, apiGet, receiptCount, generateAt, pdfPages, pdfFillBoxesMm,
 } from './support.mjs';
-import { handoverText, longDate, receiptDenyText, receiptPageHeightMm, RECEIPT_LAYOUT_MM } from '../src/web/js/receipt-doc.mjs';
+import {
+  handoverText, longDate, receiptDenyText, receiptPageHeightMm, receiptInfoText, endedRecordsNote, RECEIPT_LAYOUT_MM, RECORDS_NOTE, DENIED_NOTE,
+} from '../src/web/js/receipt-doc.mjs';
 import { FINANCE_NOTE } from '../src/web/js/pause-text.mjs';
 
 const TZ_OF = async (context, id) => (await apiGet(context, `/api/v1/orders/${id}`)).body.receipt.timeZone;
@@ -54,9 +56,13 @@ test('E-1（AC1、AC4～AC7、AC10、AC15）：前台在详情页点“生成凭
     context.on('page', () => { popups += 1; });
     await page.goto(`/orders/${id}`);
     const buttons = page.locator('.page-head .actions > *');
-    await expect(buttons.last()).toHaveText('生成凭条');
-    await expect(buttons.last()).toBeEnabled();
-    await expect(page.locator('#action-notes')).not.toContainText('生成凭条');
+    // 008：按钮行最后是“重打凭条”（没生成过，禁用），“生成凭条”在它前面、可点
+    const generateBtn = buttons.nth(await buttons.count() - 2);
+    await expect(generateBtn).toHaveText('生成凭条');
+    await expect(generateBtn).toBeEnabled();
+    await expect(buttons.last()).toHaveText('重打凭条');
+    await expect(buttons.last()).toBeDisabled();
+    await expect(page.locator('#action-notes p', { hasText: /^生成凭条：/ })).toHaveCount(0);
     const detail = (await apiGet(context, `/api/v1/orders/${id}`)).body;
 
     await setToday(context, AT);
@@ -275,19 +281,18 @@ test('E-4（AC9、AC16、R7、R8）：同一单 4 个时刻各生成一次；刷
     await setToday(context, '2027-06-23T10:00:00+08:00');
     await page.reload();
     await expect(page.locator('.rc-time')).toHaveText(last);
-    await expect(page.getByRole('status').first()).toHaveText(
-      `这是这张单最近一次生成的凭条（交接时点 ${last}）。刷新或重新打开本页不算再次生成；要补打新的凭条，请回详情页再点“生成凭条”。`);
+    await expect(page.getByRole('status').first()).toHaveText(receiptInfoText({ generatedAt: times[3], timeZone: tz, reprintNo: null }));
     await page.goto(`/orders/${id}/receipt`);
     await expect(page.locator('.rc-time')).toHaveText(last);
 
     await page.goto(`/orders/${id}`);
     const card = page.getByRole('region', { name: '凭条生成记录' });
-    await expect(card.getByRole('columnheader')).toHaveText(['生成时刻', '操作人']);
+    await expect(card.getByRole('columnheader')).toHaveText(['时刻', '类别', '操作人']);
     await expect(recordRows(page)).toHaveCount(3);
-    const expectedRows = times.slice(1).reverse().map((t) => `${handoverText(new Date(t), tz)}${front.name}（${front.login}）`);
+    const expectedRows = times.slice(1).reverse().map((t) => `${handoverText(new Date(t), tz)}生成${front.name}（${front.login}）`);
     await expect(recordRows(page)).toHaveText(expectedRows);
     await expect(card).not.toContainText(handoverText(new Date(times[0]), tz));
-    await expect(card).toContainText('只保留最近 3 次生成记录，更早的不再显示。');
+    await expect(card).toContainText(RECORDS_NOTE);
 
     const look = async (account, label) => {
       const ctx = await loggedIn(browser, account, '2027-06-23');
@@ -305,7 +310,7 @@ test('E-4（AC9、AC16、R7、R8）：同一单 4 个时刻各生成一次；刷
     await look(fin, '出园后财务');
     await page.goto(`/orders/${id}`);
     await expect(recordRows(page)).toHaveText(expectedRows);
-    await expect(page.getByRole('region', { name: '凭条生成记录' })).toContainText('这张单已结束，不能再生成凭条；以前的生成记录照常显示。');
+    await expect(page.getByRole('region', { name: '凭条生成记录' })).toContainText(endedRecordsNote('closed'));
     await context.close();
   } finally {
     await cleanup([], [front, otherFront, fin]);
@@ -328,7 +333,7 @@ test('E-5（AC11）：已登记苗圃的主管生成、打印、下载凭条', a
     expect(download.suggestedFilename()).toBe(`${id}_hx.html`);
     expect(await receiptCount(context, id)).toBe(1);
     await page.goto(`/orders/${id}`);
-    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', await TZ_OF(context, id))}${boss.name}（${boss.login}）`]);
+    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', await TZ_OF(context, id))}生成${boss.name}（${boss.login}）`]);
     await context.close();
   } finally {
     await cleanup([], [boss]);
@@ -343,11 +348,15 @@ async function expectDenied(browser, account, id, { note, reason, count }) {
   await expect(page.getByRole('button', { name: '生成凭条' })).toBeDisabled();
   await expect(page.getByRole('button', { name: '生成凭条' })).toHaveAttribute('title', reason);
   if (note === 'finance') await expect(page.locator('#action-notes')).toHaveText(FINANCE_NOTE);
-  else await expect(page.locator('#action-notes p').last()).toHaveText(`生成凭条：${reason}`);
+  else {
+    // 008：“生成凭条：…”一行按文字定位，下一行是“重打凭条：…”
+    await expect(page.locator('#action-notes p', { hasText: /^生成凭条：/ })).toHaveText(`生成凭条：${reason}`);
+    await expect(page.locator('#reprint-deny-note')).toHaveText(`重打凭条：${reason.replaceAll('生成', '重打')}`);
+  }
   await page.goto(`/orders/${id}/receipt`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('不能生成凭条');
-  await expect(page.locator('#receipt-reason')).toHaveText(reason);
-  await expect(page.locator('main')).toContainText('没有生成凭条，也没有生成下载文件，没有留下生成记录。');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('不能生成或重打凭条');
+  await expect(page.locator('#receipt-reason')).toHaveText(reason.replaceAll('生成', '生成或重打'));
+  await expect(page.locator('main')).toContainText(DENIED_NOTE);
   await expect(page.getByRole('link', { name: '返回寄养单详情' })).toBeVisible();
   await expect(page).toHaveTitle(`〔寄养〕盆栽交接凭条 · ${id}`);
   await expect(page.locator('.rc')).toHaveCount(0);
@@ -482,7 +491,7 @@ test('E-9（AC-106）：转苗圃改号后凭条印新单号，记录随单子�
     const page = await context.newPage();
     await page.goto(`/orders/${newId}`);
     const tz = await TZ_OF(context, newId);
-    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', tz)}${frontA.name}（${frontA.login}）`]);
+    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', tz)}生成${frontA.name}（${frontA.login}）`]);
     await page.goto(`/orders/${newId}/receipt`);
     await expect(page.locator('.rc-id')).toHaveText(newId);
     await expect(page.locator('.rc-no')).toHaveText(`PZ-${newId}`);

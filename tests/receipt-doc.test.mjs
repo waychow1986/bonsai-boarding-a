@@ -1,10 +1,12 @@
-// 007 计划 4.4～4.6、6.3：日期时间文字（U-3）、凭条元素树（U-4）、下载文件（U-5）、纸长（U-6）、原因句（U-7）。
+// 007 计划 4.4～4.6、6.3；008 计划 4.4、4.5、6.3（U-R3～U-R7）：日期时间文字（U-3）、凭条元素树（U-4）、下载文件（U-5）、纸长（U-6）、原因句（U-7）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   handoverText, longDate, receiptDenyText, isLongId, receiptPageHeightMm, receiptPageRule, receiptTree, htmlEl, receiptFileHtml,
-  RECEIPT_LAYOUT_MM,
+  RECEIPT_LAYOUT_MM, reprintMarkText, recordKindText, latestReceiptText, LATEST_HINT, REPRINT_HINT, REPRINT_NOT_GENERATED_TEXT,
+  RECORDS_NOTE, endedRecordsNote, reprintFlash, receiptInfoText, RECEIPT_TOOL_NOTE, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
+  latestReceiptLine,
 } from '../src/web/js/receipt-doc.mjs';
 import { FINANCE_NOTE } from '../src/web/js/pause-text.mjs';
 
@@ -12,7 +14,7 @@ const CSS = readFileSync(new URL('../src/web/receipt.css', import.meta.url), 'ut
 const receipt = (over = {}) => ({
   orderId: 'JY27QS0008', receiptNo: 'PZ-JY27QS0008', last4: '0008', generatedAt: '2027-06-20T06:32:59.000Z', timeZone: 'Asia/Shanghai',
   pickupDate: '2027-07-20', potCount: 3, pots: [{ seq: 1, diameterCm: '40' }, { seq: 2, diameterCm: '25' }, { seq: 3, diameterCm: '35.5' }],
-  fileName: 'JY27QS0008_hx.html', ...over,
+  fileName: 'JY27QS0008_hx.html', reprintNo: null, ...over,
 });
 const text = (html) => html.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
@@ -110,5 +112,117 @@ test('U-7 原因句逐字；带前缀与不带前缀', () => {
     '这张单在苗圃 LS，你的账号所属苗圃是 QS，只能为本苗圃的寄养单生成凭条。');
   assert.equal(receiptDenyText({ reason: 'voided' }, { prefix: true }), '生成凭条：这张单已作废，不能生成凭条。');
   assert.equal(receiptDenyText(null), '');
-  assert.equal(FINANCE_NOTE, '财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条。');
+  assert.equal(FINANCE_NOTE, '财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条、重打凭条。');
+});
+
+// ---------- 008 ----------
+
+const GEN_TEXT = '|留存联 · 苗圃留存|PZ-JY27QS0008|盆栽交接凭条|交接时点|2027年6月20日 14:32|寄养单号|JY27QS0008|盆数|3 盆|每盆盆径|'
+  + '第 1 盆|40 厘米|第 2 盆|25 厘米|第 3 盆|35.5 厘米|沿此撕开|交接联 · 客户保留|单号后四位|0008|约定取回日|2027年7月20日|'
+  + '凭此联取回盆栽，遗失请到前台补打|';
+
+test('U-R3 原因句三种动词与两种前缀逐字；缺省与现有逐字相同', () => {
+  const cases = {
+    finance: ['财务账号只能查看，不能', '凭条。'],
+    no_nursery: ['你的账号没有登记所属苗圃，不能', '凭条。请联系运维为账号登记所属苗圃。'],
+    voided: ['这张单已作废，不能', '凭条。'],
+  };
+  for (const [reason, [a, b]] of Object.entries(cases)) {
+    assert.equal(receiptDenyText({ reason }), `${a}生成${b}`);
+    assert.equal(receiptDenyText({ reason }, { verb: 'generate' }), `${a}生成${b}`);
+    assert.equal(receiptDenyText({ reason }, { verb: 'reprint' }), `${a}重打${b}`);
+    assert.equal(receiptDenyText({ reason }, { verb: 'both' }), `${a}生成或重打${b}`);
+    assert.equal(receiptDenyText({ reason }, { prefix: true, verb: 'reprint' }), `重打凭条：${a}重打${b}`);
+    assert.equal(receiptDenyText({ reason }, { prefix: true }), `生成凭条：${a}生成${b}`);
+    assert.equal(receiptDenyText({ reason }, { prefix: true, verb: 'both' }), `${a}生成或重打${b}`);
+  }
+  assert.equal(receiptDenyText({ reason: 'closed', checkOut: '2027-06-02' }, { prefix: true, verb: 'reprint' }),
+    '重打凭条：这张单已结束（2027年6月2日出园结算），不能重打凭条。');
+  assert.equal(receiptDenyText({ reason: 'other_nursery', orderNursery: 'LS', accountNursery: 'QS' }, { verb: 'both' }),
+    '这张单在苗圃 LS，你的账号所属苗圃是 QS，只能为本苗圃的寄养单生成或重打凭条。');
+  assert.equal(REPRINT_NOT_GENERATED_TEXT, '重打凭条：这张单还没有生成过凭条。第一次给客户凭条请点“生成凭条”。');
+});
+
+test('U-R4 重打的凭条：两处“第 N 次打印”，位置在标题后、交接联名称后；不含重打时刻', () => {
+  const html = receiptTree(receipt({ reprintNo: 2 }), htmlEl).html;
+  assert.equal(text(html), GEN_TEXT
+    .replace('|盆栽交接凭条|', '|盆栽交接凭条|第 2 次打印|')
+    .replace('|交接联 · 客户保留|', '|交接联 · 客户保留|第 2 次打印|'));
+  assert.ok(html.includes('<div class="rc-mark rc-mark-keep"><span>第 2 次打印</span></div>'));
+  assert.ok(html.includes('<div class="rc-mark rc-mark-give"><span>第 2 次打印</span></div>'));
+  assert.ok(html.indexOf('rc-mark-keep') > html.indexOf('rc-title') && html.indexOf('rc-mark-keep') < html.indexOf('rc-kv'));
+  const give = html.slice(html.indexOf('aria-label="交接联"'));
+  assert.ok(give.indexOf('rc-part') < give.indexOf('rc-mark-give') && give.indexOf('rc-mark-give') < give.indexOf('rc-last4'));
+  assert.equal((html.match(/14:32/g) ?? []).length, 1, '只有交接时点一处时刻');
+});
+
+test('U-R4 生成的凭条与现有 U-4 全文逐字相同、没有标记', () => {
+  const html = receiptTree(receipt(), htmlEl).html;
+  assert.equal(text(html), GEN_TEXT);
+  assert.ok(!html.includes('rc-mark'));
+  assert.equal(receiptTree(receipt({ reprintNo: undefined }), htmlEl).html, html);
+});
+
+test('U-R5 下载文件：重打凭条标题、文件名与生成凭条相同；正文两处标记；纸长多 13.5 毫米', () => {
+  const g = receiptFileHtml(receipt(), CSS);
+  const r = receiptFileHtml(receipt({ reprintNo: 4 }), CSS);
+  assert.ok(r.includes('<title>〔寄养〕盆栽交接凭条 · JY27QS0008</title>'));
+  assert.equal((r.match(/第 4 次打印/g) ?? []).length, 2);
+  assert.ok(!g.includes('次打印'));
+  assert.ok(g.includes('@page { size: 76mm 88mm; margin: 5mm; }'));
+  assert.ok(r.includes('@page { size: 76mm 101.5mm; margin: 5mm; }'));
+});
+
+test('U-R6 receipt.css 的标记高度与 RECEIPT_LAYOUT_MM.mark 一致；纸长差 13.5', () => {
+  const rule = (selector) => {
+    const line = CSS.split('\n').find((l) => l.startsWith(`${selector} {`));
+    assert.ok(line, selector);
+    return line;
+  };
+  const height = (sel) => Number(/(?:^|[ ;{])height: ([0-9.]+)mm/.exec(rule(sel))[1]);
+  const margins = (sel) => {
+    const m = /margin: ([0-9.]+)mm 0 ([0-9.]+)mm/.exec(rule(sel));
+    assert.ok(m, `${sel} margin`);
+    return [Number(m[1]), Number(m[2])];
+  };
+  const [kt, kb] = margins('.rc .rc-mark');
+  const [gt, gb] = margins('.rc .rc-give .rc-mark');
+  const keep = kt + height('.rc .rc-mark') + kb;
+  const give = gt + height('.rc .rc-mark') + gb;
+  assert.equal(keep, 7);
+  assert.equal(give, 6.5);
+  assert.equal(keep + give, RECEIPT_LAYOUT_MM.mark);
+  assert.equal(RECEIPT_LAYOUT_MM.mark, 13.5);
+  assert.equal(height('.rc .rc-mark span'), height('.rc .rc-mark'));
+  assert.match(rule('.rc .rc-mark span'), /border: 0\.35mm solid #000;/);
+  for (const n of [1, 2, 13]) {
+    for (const long of [false, true]) assert.equal(receiptPageHeightMm(n, long, true) - receiptPageHeightMm(n, long, false), 13.5);
+  }
+  assert.equal(receiptPageRule(receipt({ reprintNo: 1, orderId: 'JY27T123456789ABCDEF0001', potCount: 13 })),
+    `@page { size: 76mm ${10 + 65 + 7 * 4.5 + 9 + 4 + 13.5}mm; margin: 5mm; }`);
+});
+
+test('U-R7 页面文字逐字', () => {
+  const tz = 'Asia/Shanghai';
+  assert.equal(reprintMarkText(3), '第 3 次打印');
+  assert.equal(recordKindText({ kind: 'generate', reprintNo: null }), '生成');
+  assert.equal(recordKindText({ kind: 'reprint', reprintNo: 2 }), '重打 · 第 2 次打印');
+  assert.equal(latestReceiptText({ kind: 'reprint', reprintNo: 4 }), '重打 · 第 4 次打印');
+  assert.equal(latestReceiptText({ kind: 'generate', reprintNo: null }), '生成的凭条，没有“第 N 次打印”标记');
+  const line = latestReceiptLine({ kind: 'reprint', reprintNo: 4, handoverAt: '2027-06-20T06:32:10Z' }, 4, tz);
+  assert.deepEqual(line, ['最近一次给出的凭条：', '重打 · 第 4 次打印', '，交接时点 2027年6月20日 14:32。这张单累计重打 4 次。']);
+  assert.equal(line.join(''), '最近一次给出的凭条：重打 · 第 4 次打印，交接时点 2027年6月20日 14:32。这张单累计重打 4 次。');
+  assert.equal(LATEST_HINT, '客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。');
+  assert.equal(REPRINT_HINT, '客户的凭条丢了或弄脏了，要补一张：请点“重打凭条”（交接时点不变，凭条两联标题下印“第 N 次打印”）。“生成凭条”会生成一张交接时点为现在的新凭条。');
+  assert.equal(RECORDS_NOTE, '只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。');
+  assert.equal(endedRecordsNote('closed'), '这张单已结束，不能再生成或重打凭条；以前的记录照常显示。');
+  assert.equal(endedRecordsNote('voided'), '这张单已作废，不能再生成或重打凭条；以前的记录照常显示。');
+  const rp = receipt({ reprintNo: 2 });
+  assert.equal(reprintFlash(rp), '已重打凭条（第 2 次打印）。交接时点仍为 2027年6月20日 14:32，已记入这张单的凭条生成记录。请打印后交给客户。');
+  assert.equal(receiptInfoText(rp), '这是这张单最近一次重打的凭条（第 2 次打印，交接时点 2027年6月20日 14:32）。刷新或重新打开本页不算再次重打；客户还要补一张时，请回详情页点“重打凭条”。');
+  assert.equal(receiptInfoText(receipt()), '这是这张单最近一次生成的凭条（交接时点 2027年6月20日 14:32）。刷新或重新打开本页不算再次生成；客户的凭条丢了或弄脏了要补一张时，请回详情页点“重打凭条”。');
+  assert.equal(RECEIPT_TOOL_NOTE, '打印与下载都不算再次生成或重打，不另记记录，重打次数不变。下载文件只含下面这张凭条，内容与打印相同，可脱离系统用浏览器打开并打印。');
+  assert.equal(DENIED_NOTE, '没有生成或重打凭条，也没有生成下载文件，没有留下记录。');
+  assert.equal(NOT_GENERATED_TEXT, '请在寄养单详情页点“生成凭条”。还没有生成过凭条的单子不能重打。');
+  assert.equal(REPRINT_FAILED_TEXT, '保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。');
 });

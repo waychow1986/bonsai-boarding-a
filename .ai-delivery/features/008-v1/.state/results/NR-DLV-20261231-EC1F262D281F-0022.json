@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "已按批准计划实现凭条重打（重打接口与事务、累计次数表、详情页入口与记录块、凭条页各画面、两联“第 N 次打印”标记）；本会话实际运行：静态检查与构建检查通过（约 4 秒、不到 1 秒），单元 250 个全过（约 2 秒），集成 157 个全过（约 30 秒，含新增 I-R1～I-R14 共 15 个），对本机服务运行新端到端 E-R1～E-R12 共 12 个（连续两遍全过，各约 11 秒）以及改过的 receipt、finance 用例和冒烟中的 void、move 用例共 21 个全过（约 12 秒）；没有运行全量端到端，也没有在测试环境验证。",
+  "asks": [],
+  "outputs": [
+    "src/domain/receipt.mjs",
+    "src/web/js/receipt-doc.mjs",
+    "src/web/js/pause-text.mjs",
+    "src/web/receipt.css",
+    "src/db/schema.sql",
+    "src/db/repo.mjs",
+    "src/server/routes/receipts.mjs",
+    "src/server/routes/orders.mjs",
+    "src/server/views.mjs",
+    "src/web/js/order.mjs",
+    "src/web/js/receipt.mjs",
+    "src/web/style.css",
+    "docs/api.md",
+    "README.md",
+    "tests/receipt.test.mjs",
+    "tests/receipt-doc.test.mjs",
+    "tests-integration/receipt.test.mjs",
+    "tests-integration/receipt-reprint.test.mjs",
+    "e2e/receipt-reprint.spec.mjs",
+    "e2e/receipt.spec.mjs",
+    "e2e/finance.spec.mjs",
+    "e2e/support.mjs",
+    ".ai-delivery/features/008-v1/reports/implementation.md",
+    ".ai-delivery/features/008-v1/reports/screenshots/"
+  ],
+  "implementation": {
+    "selfDecided": [
+      { "title": "凭条生成记录表在重打或生成后不对最上面新增的一行加底色突出显示（原型有 row-new 底色）", "note": "偏离原型；按计划 D-6（FR-029 交给编码），进行中只显示“正在重打…”，与现有“生成凭条”做法一致" },
+      { "title": "记录表“类别”列的标签（“生成”“重打 · 第 N 次打印”）一律不换行", "note": "手机宽 390 下原型写法会把标签拆成三行；操作人一列照旧可换行" },
+      { "title": "凭条页刚重打时的成功提示首句“已重打凭条（第 N 次打印）。”加粗", "note": "照原型 receipt.html；文字与计划 6.3 逐字相同" }
+    ],
+    "smokeUpdates": [
+      { "id": "SMK-012", "command": "npm ci && npx playwright test e2e/receipt.spec.mjs", "reason": "命令不变；按 008 规格改写了断言的期望：按钮行最后一个按钮改为“重打凭条”（“生成凭条”在倒数第二个），不能生成时凭条页标题改为“不能生成或重打凭条”、原因句改为“生成或重打”版并另核对“重打凭条：…”一行，记录表列头改为“时刻、类别、操作人”且每行多“生成”，记录说明与再次打开凭条页的提示改为新文字" }
+    ]
+  }
+}

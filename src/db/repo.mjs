@@ -16,7 +16,7 @@ import { formatOrderId, orderYear, MAX_SERIAL } from '../domain/numbering.mjs';
 import { checkCustomer } from '../domain/customer.mjs';
 import { idsToLookUp, judgeRows } from '../domain/backfill.mjs';
 import { formatGroupId, groupOrderProblems } from '../domain/checkout-group.mjs';
-import { receiptDenied, RECEIPT_KEEP } from '../domain/receipt.mjs';
+import { receiptDenied, reprintDenied, RECEIPT_KEEP } from '../domain/receipt.mjs';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -560,26 +560,38 @@ export function moveOrder(pool, id, toNursery, ctx) {
   });
 }
 
-// ---------- 交接凭条（007 计划 4.2） ----------
+// ---------- 交接凭条（007 计划 4.2；008 计划 4.2） ----------
 
-const toReceiptRecord = (r) => ({ seq: r.seq, at: r.generated_at, byLogin: r.generated_by_login, byName: r.generated_by_name });
+const RECORD_COLUMNS = 'seq, generated_at, generated_by_login, generated_by_name, kind, reprint_no, handover_at';
 
-/** 这张单的生成记录，最近的在前，最多 3 条。 */
+/** kind：'generate' | 'reprint'；重打记录另有 reprintNo（第几次）与 handoverAt（沿用的交接时点），生成记录这两项为 null。 */
+const toReceiptRecord = (r) => ({
+  seq: r.seq, at: r.generated_at, byLogin: r.generated_by_login, byName: r.generated_by_name,
+  kind: r.kind, reprintNo: r.reprint_no, handoverAt: r.handover_at,
+});
+
+/** 这张单的生成与重打记录，最近的在前，最多 3 条（合计）。 */
 export async function listReceiptRecords(q, orderId) {
   const { rows } = await q.query(
-    `SELECT seq, generated_at, generated_by_login, generated_by_name FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC LIMIT ${RECEIPT_KEEP}`,
+    `SELECT ${RECORD_COLUMNS} FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC LIMIT ${RECEIPT_KEEP}`,
     [orderId],
   );
   return rows.map(toReceiptRecord);
 }
 
-/** 最近一条生成记录；没有时 null。 */
+/** 最近一条记录（生成或重打），即“最近一次给出的凭条”；没有时 null。 */
 export async function latestReceiptRecord(q, orderId) {
   const { rows } = await q.query(
-    'SELECT seq, generated_at, generated_by_login, generated_by_name FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC LIMIT 1',
+    `SELECT ${RECORD_COLUMNS} FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC LIMIT 1`,
     [orderId],
   );
   return rows.length ? toReceiptRecord(rows[0]) : null;
+}
+
+/** 这张单累计重打次数；没有记过为 0。 */
+export async function receiptReprintCount(q, orderId) {
+  const { rows } = await q.query('SELECT reprint_count FROM receipt_counters WHERE order_id = $1', [orderId]);
+  return rows.length ? rows[0].reprint_count : 0;
 }
 
 /**
@@ -600,7 +612,41 @@ export function generateReceipt(pool, id, account, ctx) {
       [order.id, seq, ctx.now, ctx.actor.login, ctx.actor.name],
     );
     await client.query('DELETE FROM receipt_records WHERE order_id = $1 AND seq <= $2', [order.id, seq - RECEIPT_KEEP]);
-    return { ok: true, order, record: { seq, at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name } };
+    return { ok: true, order, record: { seq, kind: 'generate', at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name, reprintNo: null, handoverAt: null } };
+  });
+}
+
+/**
+ * 重打凭条（008 计划 4.2）：锁住单子 → 取最新一条记录 → 判断能否重打 → 累计次数加 1 → 记一条重打记录（沿用交接时点）
+ * → 删掉第 4 条及更早的记录，同一事务。只写 receipt_records 与 receipt_counters。任一语句出错整个回滚并抛出。
+ */
+export function reprintReceipt(pool, id, account, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    const latest = await latestReceiptRecord(client, order.id);
+    const denied = reprintDenied(account, order, ctx.today, latest);
+    if (denied?.reason === 'not_generated') return { error: 'receipt_not_generated' };
+    if (denied) return { error: 'receipt_not_allowed', ...denied };
+    const counted = await client.query(
+      `INSERT INTO receipt_counters (order_id, reprint_count) VALUES ($1, 1)
+       ON CONFLICT (order_id) DO UPDATE SET reprint_count = receipt_counters.reprint_count + 1
+       RETURNING reprint_count`,
+      [order.id],
+    );
+    const reprintNo = counted.rows[0].reprint_count;
+    const handoverAt = latest.kind === 'reprint' ? latest.handoverAt : latest.at;
+    const seq = latest.seq + 1;
+    await client.query(
+      `INSERT INTO receipt_records (order_id, seq, generated_at, generated_by_login, generated_by_name, kind, reprint_no, handover_at)
+       VALUES ($1, $2, $3, $4, $5, 'reprint', $6, $7)`,
+      [order.id, seq, ctx.now, ctx.actor.login, ctx.actor.name, reprintNo, handoverAt],
+    );
+    await client.query('DELETE FROM receipt_records WHERE order_id = $1 AND seq <= $2', [order.id, seq - RECEIPT_KEEP]);
+    return {
+      ok: true, order,
+      record: { seq, kind: 'reprint', at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name, reprintNo, handoverAt },
+    };
   });
 }
 

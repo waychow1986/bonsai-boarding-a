@@ -30,6 +30,13 @@
 .rc .rc-pots { list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; }
 .rc .rc-pots li { display: flex; justify-content: space-between; height: 4.5mm; line-height: 4.5mm; font-size: 2.9mm; }
 
+/* 重打标记（008）：留存联 上边距 0.5 + 高 5 + 下边距 1.5 = 7；交接联 上边距 1 + 高 5 + 下边距 0.5 = 6.5；合计 13.5（RECEIPT_LAYOUT_MM.mark）。
+   黑色实线框，黑白打印能看清，不靠颜色 */
+.rc .rc-mark { display: flex; justify-content: center; margin: 0.5mm 0 1.5mm; height: 5mm; }
+.rc .rc-mark span { display: inline-block; height: 5mm; line-height: 4.4mm; padding: 0 2.5mm; border: 0.35mm solid #000; font-size: 3mm; font-weight: 700; letter-spacing: 0.3mm; }
+.rc .rc-give .rc-mark { margin: 1mm 0 0.5mm; }
+.rc .rc-give .rc-mark span { font-size: 3.4mm; }
+
 /* 撕线：高 8，两侧虚线 */
 .rc .rc-tear { display: flex; align-items: center; gap: 2mm; height: 8mm; line-height: 8mm; font-size: 2.6mm; color: #333; }
 .rc .rc-tear::before, .rc .rc-tear::after { content: ""; flex: 1; border-top: 0.3mm dashed #000; }

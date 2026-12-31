@@ -90,7 +90,7 @@ test('I-1：已登记苗圃的前台、主管对本苗圃在养、待取、代�
       const last = (await allRows(id)).at(-1);
       assert.deepEqual([last.generated_by_login, last.generated_by_name], [login, name]);
       const d = (await c.get(`/api/v1/orders/${id}`)).body.receipt;
-      assert.deepEqual(d.records[0], { at: '2027-07-09T01:05:00.000Z', byName: name, byLogin: login });
+      assert.deepEqual(d.records[0], { at: '2027-07-09T01:05:00.000Z', byName: name, byLogin: login, kind: 'generate', reprintNo: null });
       assert.equal(d.canGenerate, true);
       assert.equal(d.deniedReason, null);
       assert.equal(d.accountNursery, OWN);
@@ -129,7 +129,7 @@ test('I-4：没生成过 404 receipt_not_generated；读最近一次、连续读
   assert.deepEqual(first[0], first[2]);
   assert.deepEqual(first[0], {
     orderId: id, receiptNo: `PZ-${id}`, last4: id.slice(-4), generatedAt: AT_ISO, timeZone: 'Asia/Shanghai', pickupDate: '2027-07-20',
-    potCount: 2, pots: [{ seq: 1, diameterCm: '40' }, { seq: 2, diameterCm: '25.5' }], fileName: `${id}_hx.html`,
+    potCount: 2, pots: [{ seq: 1, diameterCm: '40' }, { seq: 2, diameterCm: '25.5' }], fileName: `${id}_hx.html`, reprintNo: null,
   });
   await generate(users.boss, id, '2027-06-21T08:00:00+08:00');
   const again = (await users.front.get(`/api/v1/orders/${id}/receipt`)).body.receipt;
@@ -224,7 +224,10 @@ test('I-3：拒绝矩阵——三个接口的状态码、code、reason、附加�
   }
   // 详情页的 deniedReason 与 accountNursery
   const panel = async (who, id) => (await users[who].get(`/api/v1/orders/${id}`)).body.receipt;
-  assert.deepEqual(await panel('fin', own), { canGenerate: false, deniedReason: 'finance', accountNursery: null, timeZone: 'Asia/Shanghai', records: [] });
+  assert.deepEqual(await panel('fin', own), {
+    canGenerate: false, deniedReason: 'finance', accountNursery: null, timeZone: 'Asia/Shanghai', records: [],
+    canReprint: false, reprintDeniedReason: 'finance', reprintCount: 0, latest: null,
+  });
   assert.equal((await panel('frontNo', own)).deniedReason, 'no_nursery');
   assert.equal((await panel('frontNo', own)).accountNursery, null);
   assert.equal((await panel('front', voidedOther)).deniedReason, 'voided');
@@ -247,7 +250,7 @@ test('I-3：先生成过、再出园或作废 → 读凭条与下载被拒绝；
     assert.equal(await rowCount(id), 1);
     for (const who of ['front', 'fin', 'otherFront', 'frontNo']) {
       const recs = (await users[who].get(`/api/v1/orders/${id}`)).body.receipt.records;
-      assert.deepEqual(recs, [{ at: AT_ISO, byName: '王敏', byLogin: 'test-it-rf' }], `${who} ${reason}`);
+      assert.deepEqual(recs, [{ at: AT_ISO, byName: '王敏', byLogin: 'test-it-rf', kind: 'generate', reprintNo: null }], `${who} ${reason}`);
     }
   }
   // 能生成但没生成过：拒绝在“没生成过”之前返回
@@ -329,7 +332,7 @@ test('I-9：转苗圃改号后记录随单子；新单号的凭条印新单号�
   const newId = mv.body.order.id;
   assert.notEqual(newId, id);
   const d = (await users.front.get(`/api/v1/orders/${newId}`)).body.receipt;
-  assert.deepEqual(d.records, [{ at: AT_ISO, byName: '周前台', byLogin: 'test-it-rfo' }]);
+  assert.deepEqual(d.records, [{ at: AT_ISO, byName: '周前台', byLogin: 'test-it-rfo', kind: 'generate', reprintNo: null }]);
   const r = (await users.front.get(`/api/v1/orders/${newId}/receipt`)).body.receipt;
   assert.deepEqual([r.orderId, r.receiptNo, r.last4, r.fileName], [newId, `PZ-${newId}`, newId.slice(-4), `${newId}_hx.html`]);
   const old = await users.front.get(`/api/v1/orders/${id}/receipt`);

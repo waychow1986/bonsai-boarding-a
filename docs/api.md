@@ -53,8 +53,8 @@
 | 409 | `void_not_allowed` | 已续成新单（`reason: "renewed"`，带 `renewedTo`）或已出园结算（`reason: "closed"`）的单子作废 |
 | 409 | `move_not_allowed` | 待处置、已结束的单子转苗圃（带 `status`） |
 | 409 | `serial_exhausted` | 续寄、转苗圃给号时该苗圃该年流水已编到 9999；带 `serial: { nursery, year, lastId }` |
-| 403 / 409 | `receipt_not_allowed` | 不能生成凭条（007，第 8 节）：`reason` 为 `finance`（只出现在两个读接口）、`no_nursery`、`other_nursery`（403）或 `voided`、`closed`（409） |
-| 404 | `receipt_not_generated` | 读凭条或下载凭条文件时，这张单还没有生成过凭条（007） |
+| 403 / 409 | `receipt_not_allowed` | 不能生成凭条（007，第 8 节）或不能重打凭条（008，8.6 节）：`reason` 为 `finance`（只出现在两个读接口）、`no_nursery`、`other_nursery`（403）或 `voided`、`closed`（409）；消息在生成接口与两个读接口为“生成”版原因句，在重打接口为“重打”版原因句 |
+| 404 / 409 | `receipt_not_generated` | 读凭条或下载凭条文件时，这张单还没有生成过凭条（007，404）；重打时这张单还没有生成过凭条（008，409） |
 | 413 | `payload_too_large` | 请求体超过 64 KB |
 | 415 | `unsupported_media_type` | 写操作不是 `application/json` |
 | 422 | `validation_failed` | 请求体字段不合要求，`fields` 全部列出 |
@@ -338,7 +338,7 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 | `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
 | `/orders`、`/orders/{id}`、`/orders/{id}/checkout`、`/orders/{id}/settlement`、`/orders/{id}/renew`、`/orders/{id}/transfer` | 列表、详情、登记出园、结算、续寄、转待处置确认 | 302 到 `/login?reason=required&next=…` |
 | `/orders/{id}/pauses/new`、`/orders/{id}/pauses/{seq}/edit`、`/orders/{id}/pauses/{seq}/revoke`、`/orders/{id}/void`、`/orders/{id}/move` | 登记参展暂停、修改回园日、撤销确认、作废、转苗圃 | 同上 |
-| `/orders/{id}/receipt`（007） | 交接凭条：显示这张单最近一次生成的凭条（打开不算生成），可打印、下载留底；不能生成、没生成过、生成失败、停用单号时显示相应说明 | 同上 |
+| `/orders/{id}/receipt`（007；008 加重打） | 交接凭条：显示这张单最近一次给出的凭条（生成的或重打的；打开不算生成或重打），可打印、下载留底；不能生成或重打、没生成过、生成或重打失败、停用单号时显示相应说明 | 同上 |
 | `/statements`、`/statements/export`、`/checkout-groups/{groupId}`（005） | 月度对账单（地址上的 `nursery`、`month` 原样交给接口）、直接导出对账单、一起结账结果页 | 同上 |
 | `/exports/orders`（004） | 直接请求导出：页面检查地址上的 `page`、`pageSize`（合要求的去掉、不合要求的逐条提示且不导出），其余参数原样转给 `GET /api/v1/exports/orders`；主管就地导出并下载，前台显示“不能导出” | 同上 |
 | `/assets/*` | CSS、JS、图标（不含数据，不要求登录） | — |
@@ -365,7 +365,7 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 ### 7.1 账号与角色
 
 - `Account`：前台、财务为 `{ login, name, role, roleLabel }`；主管多一项 `nursery`（所属苗圃代码，没有登记时 `null`）。007 起前台账号也可由运维登记所属苗圃（只用于凭条的苗圃限制），但 `Account` 形状不变：前台仍不返回 `nursery`，页面需要时从详情的 `receipt.accountNursery` 取。`role` 为 `front`／`supervisor`／`finance`，`roleLabel` 为“前台”“主管”“财务”。`POST /api/v1/session` 与 `GET /api/v1/me` 返回同样的形状。
-- 财务只读：下列写操作对财务一律 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”，在路由的查询参数检查之后、读请求体之前判断（带多余查询参数时先得到 400 `invalid_query`，同样不改任何数据）：`POST …/notices`、`POST …/checkout`、`POST …/renewal`、`POST …/transfer`、`POST …/pauses`、`PATCH …/pauses/{seq}`、`POST …/pauses/{seq}/revoke`、`POST …/void`、`POST …/move`、`POST /api/v1/checkout-groups`、`POST …/receipts`（007 生成凭条）。前台、主管不变。
+- 财务只读：下列写操作对财务一律 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”，在路由的查询参数检查之后、读请求体之前判断（带多余查询参数时先得到 400 `invalid_query`，同样不改任何数据）：`POST …/notices`、`POST …/checkout`、`POST …/renewal`、`POST …/transfer`、`POST …/pauses`、`PATCH …/pauses/{seq}`、`POST …/pauses/{seq}/revoke`、`POST …/void`、`POST …/move`、`POST /api/v1/checkout-groups`、`POST …/receipts`（007 生成凭条）、`POST …/receipt-reprints`（008 重打凭条）。前台、主管不变。
 - 详情 `permissions` 对财务全部不可用：`canCheckout`、`canRenew`、`canNote`、`canTransfer`、`canPause`、`canVoid`、`canMove` 都为 `false`，`actionsDeniedReason`、`transferDeniedReason`、`pauseDeniedReason`、`voidDeniedReason`、`moveDeniedReason` 都为 `"finance"`。寄养单导出仍只有主管可用。
 
 ### 7.2 `GET /api/v1/statements` 月度对账单（只读，不写库）
@@ -435,9 +435,9 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 - `GET /api/v1/orders/{id}/settlement`：多一项与 `settlement` 并列的 `group`：一起结账的单为 `{ id, total, orderIds }`（同组全部单号，按单号排列），其余为 `null`；`settlement` 本身不变。
 - `GET /api/v1/orders/{id}`：`order` 多一项 `checkoutGroup`，形状同上。
 
-## 8. 交接凭条（007）
+## 8. 交接凭条（007；008 加重打）
 
-凭条不存库，只存生成记录：凭条内容 = 这张单**最近一条**生成记录的时刻（交接时点）+ 这张单**当前**的单号、盆数、盆径、约定取回日。生成是唯一的写操作；读凭条、下载都只读。三个凭条接口都**不接受任何查询参数**：带任何参数（未识别的名字、重复、空值）都返回 400 `invalid_query`，`params: [{ name, reason }]`，不回显原值，在查库与写库之前返回。
+凭条不存库，只存生成与重打记录：凭条内容 = 这张单**最近一条**记录（“最近一次给出的凭条”）的交接时点 + 这张单**当前**的单号、盆数、盆径、约定取回日；最近一条是重打记录时另带“第 N 次打印”标记（008）。生成、重打是写操作；读凭条、下载都只读。四个凭条接口都**不接受任何查询参数**：带任何参数（未识别的名字、重复、空值）都返回 400 `invalid_query`，`params: [{ name, reason }]`，不回显原值，在查库与写库之前返回。
 
 能否生成只看当前账号与单子当前状态，按下列先后取第一个成立的原因（与以前是否生成过无关）：财务 `finance` → 没有登记所属苗圃 `no_nursery` → 已作废 `voided` → 已结束 `closed` → 单子当前苗圃不是账号所属苗圃 `other_nursery`。可生成的状态为在养、待取、代管、待处置。原因句：
 
@@ -459,11 +459,16 @@ receipt = {
   deniedReason: null | "finance" | "no_nursery" | "voided" | "closed" | "other_nursery",
   accountNursery: string | null,        // 当前账号的所属苗圃（财务为 null）
   timeZone: string,                     // 苗圃时区（AIDH_CONFIG_NURSERY_TIME_ZONE）
-  records: [ { at: "2027-06-20T06:32:10.000Z", byName: "王敏", byLogin: "qiantai01" } ]   // 最近的在前，最多 3 条；没有为 []
+  canReprint: boolean,                  // 008：能否重打
+  reprintDeniedReason: null | "finance" | "no_nursery" | "voided" | "closed" | "other_nursery" | "not_generated",  // 008：先后同上，最后是“还没有生成过凭条”
+  reprintCount: 0,                      // 008：这张单累计重打次数，不因记录只留 3 条而减少
+  latest: null | { kind: "generate" | "reprint", reprintNo: integer | null, handoverAt: "2027-06-20T06:32:10.000Z" },  // 008：最近一次给出的凭条；从没生成过为 null
+  records: [ { at: "2027-06-20T06:32:10.000Z", byName: "王敏", byLogin: "qiantai01", kind: "generate", reprintNo: null } ]
+    // 最近的在前，最多 3 条（生成与重打合计）；没有为 []。at 为这条记录的时刻（生成或重打时刻）；008 起带 kind 与 reprintNo（重打记录的 N）
 }
 ```
 
-所有能打开详情的账号（含财务、别的苗圃、没有所属苗圃的账号；已结束、已作废的单子）都返回 `records`。
+所有能打开详情的账号（含财务、别的苗圃、没有所属苗圃的账号；已结束、已作废的单子）都返回这些字段。
 
 ### 8.2 `Receipt` 对象
 
@@ -473,9 +478,12 @@ receipt = {
   "generatedAt": "2027-06-20T06:32:10.000Z",   // 交接时点（最近一次生成的时刻，业务时钟）
   "timeZone": "Asia/Shanghai", "pickupDate": "2027-07-20", "potCount": 2,
   "pots": [ { "seq": 1, "diameterCm": "40" }, { "seq": 2, "diameterCm": "25" } ],
-  "fileName": "JY27QS0008_hx.html"
+  "fileName": "JY27QS0008_hx.html",
+  "reprintNo": null                              // 008：重打的凭条为 N（第 N 次打印），生成的凭条为 null
 }
 ```
+
+重打的凭条 `generatedAt` 为沿用的交接时点（重打时这张单最近一次给出的凭条的交接时点），不是重打时刻。
 
 不带客户、苗圃、操作人、日单价与任何金额。
 
@@ -483,7 +491,7 @@ receipt = {
 
 请求体须为 `application/json`，内容忽略。成功 201 `{ receipt: Receipt }`，同一事务已记下一条生成记录（时刻为业务时钟，操作人为会话账号）并只留这张单最近 3 条。判断顺序：401 → 400 `invalid_query` → 403 `forbidden`（财务，`finance_read_only`）→ 415 → 404 `not_found`“寄养单不存在。”／409 `number_retired`（带 `currentId`）→ 403/409 `receipt_not_allowed` → 500 `internal_error`（保存生成记录出错，整个回滚，没有记录也没有凭条）。
 
-### 8.4 `GET /api/v1/orders/{id}/receipt` 读最近一次生成的凭条
+### 8.4 `GET /api/v1/orders/{id}/receipt` 读最近一次给出的凭条（生成的或重打的）
 
 200 `{ receipt: Receipt }`，不写库。判断顺序：401 → 400 → 404 `not_found`（停用单号另带 `currentId`、`movedOn`，消息“单号 {停用单号} 已于 {日期} 转苗圃改为 {当前单号}。”）→ 403/409 `receipt_not_allowed`（不带任何寄养信息）→ 404 `receipt_not_generated`“这张单还没有生成过凭条。”。
 
@@ -499,3 +507,11 @@ receipt = {
 | `Cache-Control` | `no-store` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Content-Security-Policy` | `default-src 'none'; style-src 'unsafe-inline'` |
+
+重打的凭条在留存联标题后、交接联名称后各有一个“第 N 次打印”标记，`@page` 纸长多 13.5 毫米；文件名、标题、响应头不变。
+
+### 8.6 `POST /api/v1/orders/{id}/receipt-reprints` 重打凭条（008）
+
+重打这张单最近一次给出的凭条：交接时点不变，另印“第 N 次打印”（N 为这张单累计第几次重打）。请求体须为 `application/json`，内容忽略；不接受任何查询参数。成功 201 `{ receipt: Receipt }`，`receipt.reprintNo` 为本次的 N、`generatedAt` 为沿用的交接时点；同一事务已记下一条重打记录（时刻为业务时钟，操作人为会话账号）、累计次数加 1，并只留这张单最近 3 条记录（生成与重打合计）。同一张单几乎同时的重打按先后排队，N 不会相同。不改寄养单及其他任何数据。
+
+判断顺序：401 → 400 `invalid_query` → 403 `forbidden`（财务，`finance_read_only`）→ 415 → 404 `not_found`“寄养单不存在。”／409 `number_retired`（带 `currentId`）→ 403/409 `receipt_not_allowed`（原因与先后同生成，消息为“重打”版原因句，如“这张单已作废，不能重打凭条。”，不带寄养信息）→ 409 `receipt_not_generated`“这张单还没有生成过凭条。” → 500 `internal_error`（保存重打记录出错，整个回滚：没有记录，次数不变，不返回凭条）。
