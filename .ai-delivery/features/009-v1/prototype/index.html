@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>〔寄养〕原型目录 · 重打凭条逐次留底（苗圃前台）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= 2027 年 7 月 5 日，本功能上线 = 2027 年 7 月 1 日</span><span class="grow"></span><a href="index.html">返回原型目录</a></div>
+<header class="topbar"><span class="brand">苗圃寄养</span><nav aria-label="主导航"><a class="on" href="index.html">原型目录</a></nav><span class="user">第 1 轮</span></header>
+<main>
+<div class="page-head"><div><h1>原型目录 · 重打凭条逐次留底（苗圃前台）</h1>
+<span class="muted">第 1 轮 · 改动的画面：寄养单详情页“凭条生成记录”（全部记录、每条重打记录的下载入口）、按记录下载得到的凭条文件、重打成功与出错的提示；凭条本身、生成与重打的按钮、其他页面与现有系统相同</span></div></div>
+
+<div class="card"><h2>从这里开始</h2>
+<p class="actions">
+<a class="btn primary" href="order.html#r=qt&amp;id=JY27QS0021">前台打开一张生成过凭条的单子，连续点两次“重打凭条”</a>
+<a class="btn" href="order.html#r=qt&amp;id=JY27QS0026">生成后已重打 4 次（共 5 条记录）</a>
+<a class="btn" href="order.html#r=qt&amp;id=JY27QS0018">上线前、上线后的重打都有</a>
+</p>
+<ul>
+<li>每个页面顶部黄条可以切换账号：前台 · QS（王小雨）、主管 · QS（何晓东）、前台 · LS（李娜）、主管 · 未登记苗圃（杜鹏）、财务（苏敏）。</li>
+<li>“凭条生成记录”加了“留底”一列：上线后的每条重打记录写“下载 {单号}_hx_R{N}.html”，点了得到那一次重打时给出的凭条；上线前的重打写“上线前的重打没有留底”；生成记录写“—”（本次不提供下载）。</li>
+<li>记录全部保留并全部列出，最近的在前，不再有“只保留最近 3 条”的说明。</li>
+<li>点了“重打凭条”后回到详情页，记录最上面多一条可下载的“重打 · 第 N 次打印”；再点“生成凭条”或再重打，之前那条下载到的内容不变。</li>
+<li>凭条页的“打印”“下载留底（{单号}_hx.html）”照旧是最近一次给出的凭条。</li>
+<li>画面上带黄色虚线框“待定 Rn”的地方，是意图没有写、原型先按推荐做法画出来的规则，见本页最下面。</li>
+</ul></div>
+
+<div class="card"><h2>按验收标准</h2><table class="idx-table"><thead><tr><th>编号</th><th>要看的</th><th>页面</th></tr></thead><tbody>
+<tr><td><b>AC1</b></td><td>生成后连续重打 2 次，“第 1 次打印”那条下载到的印“第 1 次打印”，“第 2 次打印”那条印“第 2 次打印”；交接时点、单号、盆数、盆径、约定取回日与当次相同</td><td><a href="order.html#r=qt&amp;id=JY27QS0021&amp;ops=rr">0021 重打 2 次后的记录</a><a href="file.html#r=qt&amp;id=JY27QS0021&amp;ops=rr&amp;kind=rec&amp;n=1">下载第 1 次</a><a href="file.html#r=qt&amp;id=JY27QS0021&amp;ops=rr&amp;kind=rec&amp;n=2">下载第 2 次</a></td></tr>
+<tr><td><b>AC2</b></td><td>第 1 次重打后再重打、再生成，第 1 次那条下载到的内容不变</td><td><a href="file.html#r=qt&amp;id=JY27QS0021&amp;ops=r&amp;kind=rec&amp;n=1">刚重打完下载第 1 次</a><a href="file.html#r=qt&amp;id=JY27QS0021&amp;ops=rrg&amp;kind=rec&amp;n=1">又重打、又生成后再下载第 1 次</a><a href="order.html#r=qt&amp;id=JY27QS0021&amp;ops=rrg">那时的记录表</a></td></tr>
+<tr><td><b>AC3</b></td><td>重打后转苗圃改了单号，转入苗圃的前台下载，凭条上印重打当时的单号</td><td><a href="order.html#r=ls&amp;id=JY27LS0031">LS 前台看 JY27LS0031（原 JY27QS0019）</a><a href="file.html#r=ls&amp;id=JY27LS0031&amp;kind=rec&amp;n=1">下载第 1 次（印 JY27QS0019）</a><a href="receipt.html#r=ls&amp;id=JY27LS0031">对比：凭条页最近一次给出的凭条</a></td></tr>
+<tr><td><b>AC4</b></td><td>本苗圃前台或主管，在养、待取、代管、待处置的单子上，每条上线后的重打记录都有下载入口</td><td><a href="order.html#r=qt&amp;id=JY27QS0026">在养 0026</a><a href="order.html#r=zg&amp;id=JY27QS0018">待取 0018（主管）</a><a href="order.html#r=qt&amp;id=JY27QS0012&amp;ops=r">代管 0012 重打 1 次后</a><a href="order.html#r=qt&amp;id=JY27QS0016&amp;ops=r">待处置 0016（12 盆）重打 1 次后</a><a href="file.html#r=qt&amp;id=JY27QS0016&amp;ops=r&amp;kind=rec&amp;n=2">0016 下载的长凭条</a></td></tr>
+<tr><td><b>AC5</b></td><td>已结束、已作废：“重打凭条”不可用，每条重打记录都下载不到并写原因；“下载留底”也下载不到；记录照常列出</td><td><a href="order.html#r=qt&amp;id=JY27QS0009">已结束 0009</a><a href="order.html#r=qt&amp;id=JY27QS0007">已作废 0007</a><a href="file.html#r=qt&amp;id=JY27QS0009&amp;kind=rec&amp;n=2">直接打开 0009 下载地址</a><a href="file.html#r=qt&amp;id=JY27QS0007&amp;kind=rec&amp;n=1">直接打开 0007 下载地址</a><a href="receipt.html#r=qt&amp;id=JY27QS0009">0009 凭条页</a></td></tr>
+<tr><td><b>AC6</b></td><td>财务、别的苗圃的前台主管、没有所属苗圃的账号下载不到，原因与现有相同</td><td><a href="order.html#r=cw&amp;id=JY27QS0026">财务</a><a href="order.html#r=nn&amp;id=JY27QS0026">未登记苗圃的主管</a><a href="order.html#r=qt&amp;id=JY27LS0004">QS 前台看 LS 的单子</a><a href="order.html#r=qt&amp;id=JY27LS0031">QS 前台看已转走的 0031</a><a href="file.html#r=cw&amp;id=JY27QS0026&amp;kind=rec&amp;n=1">财务直接打开下载地址</a></td></tr>
+<tr><td><b>AC7</b></td><td>按记录下载后记录条数、累计重打次数不变；凭条页与“下载留底”仍是最近一次给出的凭条</td><td><a href="file.html#r=qt&amp;id=JY27QS0026&amp;kind=rec&amp;n=1">0026 下载第 1 次</a><a href="order.html#r=qt&amp;id=JY27QS0026">回到详情页（仍 5 条、重打 4 次）</a><a href="receipt.html#r=qt&amp;id=JY27QS0026">凭条页（第 4 次打印）</a></td></tr>
+<tr><td><b>AC8</b></td><td>生成后重打 4 次，5 条全部列出，最近的在前；4 条重打都能下载；没有“只保留最近 3 条”的说明</td><td><a href="order.html#r=qt&amp;id=JY27QS0026">0026（写死的 5 条）</a><a href="order.html#r=qt&amp;id=JY27QS0021&amp;ops=rrrr">0021 现场重打 4 次后</a><a href="order.html#r=qt&amp;id=JY27QS0033">记录很多：0033 共 15 条</a></td></tr>
+<tr><td><b>AC9</b></td><td>上线前的重打照常列出、没有下载入口，注明“上线前的重打没有留底”；同一张单上线后的重打能下载</td><td><a href="order.html#r=qt&amp;id=JY27QS0018">0018（第 1 次上线前、第 2 次上线后）</a><a href="order.html#r=qt&amp;id=JY27QS0012">0012（全是上线前的）</a><a href="file.html#r=qt&amp;id=JY27QS0018&amp;kind=rec&amp;n=1">直接打开上线前那条的下载地址</a></td></tr>
+<tr><td>出错</td><td>重打时记录和留底没有存上；下载时读取留底出错</td><td><a href="order.html#r=qt&amp;id=JY27QS0021&amp;fail=1">点“重打凭条”看保存出错</a><a href="file.html#r=qt&amp;id=JY27QS0026&amp;kind=rec&amp;n=3&amp;err=1">下载出错</a></td></tr>
+<tr><td>为空</td><td>从没生成过凭条的单子</td><td><a href="order.html#r=qt&amp;id=JY27QS0025">在养 0025</a></td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>待定的规则（第 1 轮，详见 ROUNDS.md）</h2>
+<p class="muted small">意图没有写、原型先按推荐做法画出来的，等产品负责人决定。</p><ul>
+<li><b>R1</b> 下载入口放在哪、怎么写：记录表加“留底”列，上线后的重打写“下载 {单号}_hx_R{N}.html”，上线前的重打写“上线前的重打没有留底”，生成记录写“—”。</li>
+<li><b>R2</b> 点“下载”后：直接下载文件，不先打开预览页，不弹确认。</li>
+<li><b>R3</b> 改过单号的单子，下载文件名用重打当时的单号（如 JY27QS0019_hx_R1.html）。</li>
+<li><b>R4</b> 改过单号的单子，记录表在那条记录下注明“当时单号 JY27QS0019”。</li>
+<li><b>R5</b> 不能下载时：下载按钮灰掉，表下写一行“下载凭条：……”，原因句与生成、重打相同，只把动词换成“下载”。</li>
+<li><b>R6</b> 记录表下方说明改为“生成和重打的记录全部保留……”。</li>
+<li><b>R7</b> 记录很多时全部列出，不分页、不折叠（表格区域内滚动）。</li>
+<li><b>R8</b> 重打时记录和留底一起保存；留底存不上，这次重打不算。</li>
+<li><b>R9</b> 下载时读取留底出错：显示“没有下载到凭条……请稍后再试”，记录与次数不变。</li>
+</ul></div>
+</main>
+</body>
+</html>
