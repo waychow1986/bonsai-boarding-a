@@ -445,8 +445,8 @@ body.rc-file { margin: 0; padding: 5mm; background: #fff; }
 .print-preview { background: #7d8287; min-height: 100vh; padding: 24px 0; }
 .print-preview .sheet { width: 76mm; margin: 0 auto; background: #fff; padding: 5mm; box-sizing: border-box; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
 
-/* 重打标记（待定 R1）：留存联标题下一行（高 6），交接联后四位下一行（高 6）；黑白打印用实线框，不靠颜色 */
+/* 重打标记“第 N 次打印”（R1 已定）：留存联标题下、交接联名称下各一行；黑白打印用实线框，不靠颜色 */
 .rc .rc-mark { display: flex; justify-content: center; margin: 0.5mm 0 1.5mm; height: 5mm; }
 .rc .rc-mark span { display: inline-block; height: 5mm; line-height: 4.4mm; padding: 0 2.5mm; border: 0.35mm solid #000; font-size: 3mm; font-weight: 700; letter-spacing: 0.3mm; }
-.rc .rc-give .rc-mark { justify-content: flex-start; margin: 0.5mm 0 0.5mm; }
+.rc .rc-give .rc-mark { justify-content: center; margin: 1mm 0 0.5mm; }
 .rc .rc-give .rc-mark span { font-size: 3.4mm; }

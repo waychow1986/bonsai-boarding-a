@@ -108,7 +108,7 @@ function historyOf(id, ops, acc) {
   let n = 0;
   return list.map((e) => (e.t === 'r' ? { ...e, n: ++n } : { ...e }));
 }
-/** 当前凭条：交接时点 = 最近一次“生成凭条”的时刻；最近一条是重打时带重打标记“第 n 次”。 */
+/** 当前凭条：交接时点 = 最近一次“生成凭条”的时刻；最近一条是重打时带重打标记“第 N 次打印”（N = 这张单累计重打次数，从 1 起）。 */
 function currentReceipt(id, hist) {
   if (!hist.length) return null;
   const o = ORDERS[id];
@@ -148,7 +148,7 @@ function chrome(s, extra) {
     Object.entries(ACCOUNTS).map(([k, a]) => h('option', { value: k, selected: k === s.r }, a.label)));
   const bar = h('div', { class: 'proto-bar' },
     h('span', {}, '界面原型 · 数据写死 · 演示用“今天”= 2027 年 7 月 5 日'), h('label', {}, '当前账号 ', sel), extra || null,
-    h('span', { class: 'grow' }), h('span', {}, '黄色虚线框“待定 Rn”是等产品负责人决定的规则'), h('a', { href: 'index.html' }, '返回原型目录'));
+    h('span', { class: 'grow' }), h('a', { href: 'index.html' }, '返回原型目录'));
   const roleCls = { supervisor: ' mgr', finance: ' fin' }[acc.role] || '';
   const top = h('header', { class: 'topbar' }, h('span', { class: 'brand' }, '苗圃寄养'),
     h('nav', { 'aria-label': '主导航' }, h('a', { class: 'on', href: 'index.html' }, '寄养单'), acc.role !== 'front' ? h('a', { href: 'index.html' }, '对账单') : null),
@@ -156,9 +156,9 @@ function chrome(s, extra) {
   return [bar, top];
 }
 
-// ---------- 凭条（与现有凭条相同，只多重打标记：待定 R1 / Q2） ----------
+// ---------- 凭条（与现有凭条相同，只多重打标记：R1 / Q2 已定，第 2 轮回答：两联标题下印“第 N 次打印”） ----------
 function receiptTree(rc, onScreen) {
-  const mark = (cls) => (rc.reprintNo ? h('div', { class: `rc-mark ${cls}` }, h('span', { class: onScreen ? 'pend' : null }, `重打 · 第 ${rc.reprintNo} 次`)) : null);
+  const mark = (cls) => (rc.reprintNo ? h('div', { class: `rc-mark ${cls}` }, h('span', {}, `第 ${rc.reprintNo} 次打印`)) : null);
   return h('article', { class: 'rc', 'aria-label': '盆栽交接凭条' },
     h('section', { class: 'rc-keep', 'aria-label': '留存联' },
       h('div', { class: 'rc-head' }, h('span', { class: 'rc-part' }, '留存联 · 苗圃留存'), h('span', { class: 'rc-no' }, rc.receiptNo)),
@@ -173,13 +173,13 @@ function receiptTree(rc, onScreen) {
     h('div', { class: 'rc-tear' }, '沿此撕开'),
     h('section', { class: 'rc-give', 'aria-label': '交接联' },
       h('div', { class: 'rc-part' }, '交接联 · 客户保留'),
-      h('dl', { class: 'rc-kv' },
-        h('dt', { class: 'rc-last4-k' }, '单号后四位'), h('dd', { class: 'rc-last4' }, rc.last4)),
       mark('rc-mark-give'),
-      h('dl', { class: 'rc-kv' }, h('dt', {}, '约定取回日'), h('dd', {}, longDate(rc.pickup)))),
+      h('dl', { class: 'rc-kv' },
+        h('dt', { class: 'rc-last4-k' }, '单号后四位'), h('dd', { class: 'rc-last4' }, rc.last4),
+        h('dt', {}, '约定取回日'), h('dd', {}, longDate(rc.pickup)))),
     h('footer', { class: 'rc-foot' }, '凭此联取回盆栽，遗失请到前台补打'));
 }
-const markWord = (rc) => (rc.reprintNo ? `重打 · 第 ${rc.reprintNo} 次` : '原凭条，没有重打标记');
+const markWord = (rc) => (rc.reprintNo ? `重打 · 第 ${rc.reprintNo} 次打印` : '生成的凭条，没有“第 N 次打印”标记');
 
 // ---------- 单子详情页 ----------
 const dis = (label, title, id) => h('button', { type: 'button', class: 'btn', disabled: true, 'aria-disabled': 'true', title, id }, label);
@@ -212,7 +212,7 @@ function renderOrder() {
     finance || ended ? dis('办理续寄') : inert('办理续寄'),
     finance || ended ? dis('转苗圃') : inert('转苗圃'),
     o.st === 'zf' ? null : (acc.role === 'supervisor' && !ended ? inert('作废', 'warn') : dis('作废')),
-    genBtn, rpBtn, !d && rc ? h('span', { title: '点了直接重打，不弹确认' }, pendTag('R2')) : null);
+    genBtn, rpBtn);
 
   // 不能用的原因（现有：财务只写一句；其他逐条写，不能生成凭条的以“生成凭条：”开头）
   const notes = [];
@@ -223,13 +223,13 @@ function renderOrder() {
     if (o.st !== 'zf' && acc.role !== 'supervisor') notes.push('只有主管可以作废单子。需要作废时请联系主管。');
     if (d) {
       notes.push(`生成凭条：${denyText(d, o, acc, '生成')}`);
-      notes.push(h('span', { class: 'pend', id: 'reprint-deny-note' }, `重打凭条：${denyText(d, o, acc, '重打')}`, pendTag('R5')));
+      notes.push(h('span', { id: 'reprint-deny-note' }, `重打凭条：${denyText(d, o, acc, '重打')}`));
     } else if (!rc) {
       notes.push(h('span', { id: 'reprint-deny-note' }, '重打凭条：这张单还没有生成过凭条。第一次给客户凭条请点“生成凭条”。'));
     }
   }
   const hint = !d && rc ? h('p', { class: 'small btn-hint', id: 'reprint-hint' },
-    '客户的凭条丢了或弄脏了，要补一张：请点“重打凭条”（交接时点不变，凭条上印重打标记）。“生成凭条”会生成一张交接时点为现在的新凭条。') : null;
+    '客户的凭条丢了或弄脏了，要补一张：请点“重打凭条”（交接时点不变，凭条两联标题下印“第 N 次打印”）。“生成凭条”会生成一张交接时点为现在的新凭条。') : null;
 
   put(main, 
     h('nav', { class: 'crumb', 'aria-label': '面包屑' }, h('a', { href: 'index.html' }, '寄养单'), ` › ${s.id}`),
@@ -282,15 +282,15 @@ function recordsCard(s, o, hist, rc) {
   }
   const shown = hist.slice(-3).reverse();
   return h('section', { class: 'card receipt-records', id: 'receipt-records', 'aria-label': '凭条生成记录' }, h('h2', {}, '凭条生成记录'),
-    h('div', { class: 'cur-receipt pend', id: 'current-receipt' },
+    h('div', { class: 'cur-receipt', id: 'current-receipt' },
       '最近一次给出的凭条：', h('b', {}, markWord(rc)), `，交接时点 ${atText(rc.at)}。`,
-      `这张单累计重打 ${rc.totalReprints} 次。`, pendTag('R4'),
-      h('div', { class: 'muted small' }, '客户拿来的凭条上没有重打标记、交接时点不同的，是更早生成的凭条。')),
-    h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '凭条生成记录', class: 'pend' },
-      h('thead', {}, h('tr', {}, h('th', {}, '时刻'), h('th', {}, h('span', {}, '类别'), pendTag('R3')), h('th', {}, '操作人'))),
+      `这张单累计重打 ${rc.totalReprints} 次。`,
+      h('div', { class: 'muted small' }, '客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。')),
+    h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '凭条生成记录' },
+      h('thead', {}, h('tr', {}, h('th', {}, '时刻'), h('th', {}, '类别'), h('th', {}, '操作人'))),
       h('tbody', {}, shown.map((e, i) => h('tr', { class: i === 0 && s.ops ? 'row-new' : null },
         h('td', { class: 'dates' }, atText(e.at)),
-        h('td', {}, e.t === 'r' ? h('span', { class: 'tag rp' }, `重打 · 第 ${e.n} 次`) : h('span', { class: 'tag gen' }, '生成')),
+        h('td', {}, e.t === 'r' ? h('span', { class: 'tag rp' }, `重打 · 第 ${e.n} 次打印`) : h('span', { class: 'tag gen' }, '生成')),
         h('td', {}, `${PEOPLE[e.by]}（${e.by}）`)))))),
     h('p', { class: 'muted small' }, '只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。'),
     ended ? h('p', { class: 'muted small' }, `这张单已${o.st === 'js' ? '结束' : '作废'}，不能再生成或重打凭条；以前的记录照常显示。`) : null);
@@ -323,8 +323,8 @@ function renderReceipt() {
   // 保存重打记录出错（R6）：不记记录、不改次数
   if (s.flash === 'fail') {
     put(main, crumb,
-      h('div', { class: 'alert err pend', id: 'receipt-error', role: 'alert' }, h('b', {}, '凭条没有重打。'),
-        '保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。', pendTag('R6')),
+      h('div', { class: 'alert err', id: 'receipt-error', role: 'alert' }, h('b', {}, '凭条没有重打。'),
+        '保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。'),
       h('div', { class: 'actions' }, h('a', { class: 'btn primary', href: hrefOf('receipt.html', { ...s, fail: '', ops: s.ops + 'r', flash: 'rp' }) }, '重试'), back));
     return;
   }
@@ -339,19 +339,19 @@ function renderReceipt() {
   let alert;
   if (s.flash === 'rp') {
     alert = h('div', { class: 'alert ok', role: 'status', id: 'receipt-flash' },
-      h('b', {}, `已重打凭条（重打 · 第 ${rc.reprintNo} 次）。`), `交接时点仍为 ${at}，已记入这张单的凭条生成记录。请打印后交给客户。`);
+      h('b', {}, `已重打凭条（第 ${rc.reprintNo} 次打印）。`), `交接时点仍为 ${at}，已记入这张单的凭条生成记录。请打印后交给客户。`);
   } else if (s.flash === 'gen') {
     alert = h('div', { class: 'alert ok', role: 'status', id: 'receipt-flash' }, `已生成凭条，交接时点 ${at}，已记入这张单的凭条生成记录。`);
   } else {
     alert = h('div', { class: 'alert info', role: 'status', id: 'receipt-flash' },
       rc.reprintNo
-        ? `这是这张单最近一次重打的凭条（重打 · 第 ${rc.reprintNo} 次，交接时点 ${at}）。刷新或重新打开本页不算再次重打；客户还要补一张时，请回详情页点“重打凭条”。`
+        ? `这是这张单最近一次重打的凭条（第 ${rc.reprintNo} 次打印，交接时点 ${at}）。刷新或重新打开本页不算再次重打；客户还要补一张时，请回详情页点“重打凭条”。`
         : `这是这张单最近一次生成的凭条（交接时点 ${at}）。刷新或重新打开本页不算再次生成；客户的凭条丢了或弄脏了要补一张时，请回详情页点“重打凭条”。`);
   }
   const keep = { ...s, flash: '' };
   put(main, crumb,
     h('div', { class: 'receipt-tools' },
-      h('div', { class: 'page-head' }, h('h1', {}, `盆栽交接凭条 · ${s.id}`, rc.reprintNo ? [' ', h('span', { class: 'tag rp' }, `重打 · 第 ${rc.reprintNo} 次`)] : null)),
+      h('div', { class: 'page-head' }, h('h1', {}, `盆栽交接凭条 · ${s.id}`, rc.reprintNo ? [' ', h('span', { class: 'tag rp' }, `第 ${rc.reprintNo} 次打印`)] : null)),
       alert,
       h('div', { class: 'card' },
         h('div', { class: 'actions' },
@@ -361,7 +361,7 @@ function renderReceipt() {
         h('p', { class: 'muted small' },
           `打印与下载都不算再次生成或重打，不另记记录，凭条上的${rc.reprintNo ? '重打次数' : '内容'}也不变。下载文件只含下面这张凭条，内容与打印相同，可脱离系统用浏览器打开并打印。`))),
     h('div', { class: 'paper' }, receiptTree(rc, true)),
-    rc.reprintNo ? h('div', { class: 'pend-box' }, pendTag('R1'), ' 重打标记“重打 · 第 n 次”印在两处：留存联标题下方、交接联单号后四位下方（意图问题 Q2 的推荐做法）；不印重打时刻。凭条其他内容、纸宽、页边距、标题、页脚、编号与现有凭条相同，纸长随重打标记的两行加长。') : null);
+    rc.reprintNo ? h('div', { class: 'alert info small' }, '重打标记（已定，产品负责人第 2 轮的回答）：留存联和交接联都在标题下印“第 N 次打印”，N 是这张单累计第几次重打，从 1 起；不印重打时刻。凭条其他内容、纸宽、页边距、标题、页脚、编号与现有凭条相同，纸长随标记的两行加长。') : null);
 }
 
 // ---------- 打印预览、下载文件用浏览器打开的样子 ----------
