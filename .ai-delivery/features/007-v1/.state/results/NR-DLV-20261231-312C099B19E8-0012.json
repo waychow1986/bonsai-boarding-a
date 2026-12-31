@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按 5 条计划审查意见修订编码计划（全部接受）：打印时只留凭条纸面并把外层边距归零，E-3 加从 PDF 读出凭条实际位置的断言（已实验验证读法）；凭条各行不换行、单号长于 12 字符时用固定两行排法；生成接口对财务沿用 denyFinance 并加入财务写操作清单；补上先生成再出园或作废、财务与别的苗圃看生成记录的用例；补列迁移用例的快照断言修改。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/007-v1/plan.md",
+    ".ai-delivery/features/007-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [
+    "FR-011（凭条页、打印与下载文件内容相同）：凭条页和下载各自读取最近一次生成；如果打开凭条页之后、点下载之前有人为同一张单又生成了一次，下载文件印的是新的交接时点（计划 11.1 第 4 条）。原因：FR-044 不允许给接口加参数指定读哪一次，为这种极少见的并发情况另加机制不划算。"
+  ],
+  "testChanges": [
+    "tests/accounts.test.mjs",
+    "tests-integration/finance.test.mjs",
+    "e2e/finance.spec.mjs"
+  ]
+}
