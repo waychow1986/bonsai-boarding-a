@@ -2,7 +2,7 @@
 
 依据：已确认意图第 2 版（AC1～AC16、假设 1～8）、已接受规格 `spec.md`（FR-001～FR-060、BR-1～BR-4、ER-1～ER-3、SEC-1～SEC-4、AC-101～AC-117、LF-001～LF-009）、批准原型 `prototype/`（提交 a9bae94）与产品负责人批准原型时的决定 GR-b6a84889395242f3b488eed04a002ca9:1（R1～R14）、系统现状 `.ai-delivery/system-current.md`（下称“现状”）。
 
-本版为第 2 版：按计划审查意见修订了打印规则、长单号排法、生成接口的财务拒绝与若干用例，逐条处理见第 14 节。
+本版为第 3 版：第 2 版按计划审查意见修订了打印规则、长单号排法、生成接口的财务拒绝与若干用例；第 3 版补写凭条页根元素的类与端到端打印 PDF 时打开背景打印。逐条处理见第 14 节。
 
 本计划只写本次改什么。现状中的模块划分、代码约定（路由对象、`{ ok } / { error }` 结果、页面只用 `textContent` 建元素、纯函数放 `src/domain/`、库访问集中在 `repo.mjs`、改动单子的事务先锁单子）、测试三层、造数与清理入口、测试时钟、日志与部署方式全部沿用，不再复述。
 
@@ -57,7 +57,7 @@
 
 | 文件 | 改什么 |
 | --- | --- |
-| `src/web/receipt.html`（新） | 凭条页骨架：`<title>〔寄养〕盆栽交接凭条</title>`，引用 `/assets/style.css`、`/assets/receipt.css`、`/assets/js/receipt.mjs` |
+| `src/web/receipt.html`（新） | 凭条页骨架：`<body class="receipt-page">`（打印规则依赖此类，4.6；脚本显示凭条时再加 `has-receipt`，6.2），`<title>〔寄养〕盆栽交接凭条</title>`，引用 `/assets/style.css`、`/assets/receipt.css`、`/assets/js/receipt.mjs` |
 | `src/web/js/receipt.mjs`（新） | 凭条页脚本（6.2） |
 | `src/web/js/order.mjs` | 按钮行最后加“生成凭条”；`#action-notes` 加凭条原因；盆栽下方加“凭条生成记录”一块（6.1） |
 | `src/web/style.css` | 只加详情页“凭条生成记录”一块与凭条页操作区需要的少量样式；凭条本身的样式都在 `receipt.css` |
@@ -217,7 +217,7 @@ article.rc（单号长于 12 个字符时为 article.rc.rc-long，见 4.6） [ar
   - 普通排法（`article.rc`）：首行左“留存联 · 苗圃留存”、右 `PZ-{单号}`；“寄养单号”的 `dt` 与 `dd` 同一行。字号：首行 2.8 毫米，取值 3.2 毫米。
   - 长排法（`article.rc.rc-long`）：首行改为固定高度的两行——第一行“留存联 · 苗圃留存”，第二行 `PZ-{单号}` 靠右（仍在凭条右上角，在标题之上）；“寄养单号”一项 `dt` 在上、`dd` 在下各占一行；这两处的单号字号为 2.4 毫米，`font-variant-numeric: tabular-nums`。按每字符最宽 0.95 em 估算，27 个字符 × 0.95 × 2.4 毫米 = 61.6 毫米 < 66 毫米，换用任何后备字体都放得下。多出的两行高度即 `longExtra`。
   - 交接联只印后四位、页脚为固定 16 个字，普通字号即放得下，不随单号长度变化。
-- **凭条页打印时只印凭条纸面**（审查意见 1）：凭条页 `main` 的子元素固定为 `nav.crumb`（面包屑）、`div.receipt-tools`（操作区）、`div.paper`（纸面，内为 `.rc`），见 6.2；显示凭条时给 `body` 加类 `has-receipt`。`receipt.css` 中：
+- **凭条页打印时只印凭条纸面**（审查意见 1）：凭条页 `main` 的子元素固定为 `nav.crumb`（面包屑）、`div.receipt-tools`（操作区）、`div.paper`（纸面，内为 `.rc`），见 6.2；凭条页骨架 `receipt.html` 的 `body` 固定带类 `receipt-page`（写在静态 HTML 里，第 2 节第 4 步），显示凭条时脚本再给 `body` 加类 `has-receipt`；下面的打印规则要求两个类同时存在（`receipt-page` 把规则限定在凭条页，`has-receipt` 保证不能生成凭条、没生成过时的提示页照常打印），E-3 断言打印时面包屑等不可见，漏掉任一个类即失败。`receipt.css` 中：
 
   ```css
   @media print {
@@ -382,7 +382,7 @@ Receipt = {
 
 | 情况 | 画面（自上而下） | 标签页标题 |
 | --- | --- | --- |
-| 200 | `main` 的子元素依次为：`nav.crumb` 面包屑“寄养单 › {单号} › 交接凭条”；`div.receipt-tools` 中 `h1`“盆栽交接凭条 · {单号}”、提示条（有 flash 时为 flash 文字，`role="status"`；没有时为“这是这张单最近一次生成的凭条（交接时点 {handoverText}）。刷新或重新打开本页不算再次生成；要补打新的凭条，请回详情页再点“生成凭条”。”）、按钮“打印”（`#receipt-print`，调 `window.print()`）、按钮“下载留底（{fileName}）”（`#receipt-download`）、链接“返回寄养单详情”、说明 `#receipt-note`“打印与下载都不算再次生成，不另记生成记录。下载文件只含下面这张凭条，内容与打印相同，可脱离系统用浏览器打开并打印。”、下载结果 `#receipt-download-status`（`role="status"`）；`div.paper` 中为 `receiptTree(receipt, h)`。`main` 中不放其他元素，`body` 加类 `has-receipt`（打印规则据此只留纸面，4.6） | 〔寄养〕盆栽交接凭条 · {单号} |
+| 200 | `main` 的子元素依次为：`nav.crumb` 面包屑“寄养单 › {单号} › 交接凭条”；`div.receipt-tools` 中 `h1`“盆栽交接凭条 · {单号}”、提示条（有 flash 时为 flash 文字，`role="status"`；没有时为“这是这张单最近一次生成的凭条（交接时点 {handoverText}）。刷新或重新打开本页不算再次生成；要补打新的凭条，请回详情页再点“生成凭条”。”）、按钮“打印”（`#receipt-print`，调 `window.print()`）、按钮“下载留底（{fileName}）”（`#receipt-download`）、链接“返回寄养单详情”、说明 `#receipt-note`“打印与下载都不算再次生成，不另记生成记录。下载文件只含下面这张凭条，内容与打印相同，可脱离系统用浏览器打开并打印。”、下载结果 `#receipt-download-status`（`role="status"`）；`div.paper` 中为 `receiptTree(receipt, h)`。`main` 中不放其他元素，`body`（骨架中已带 `receipt-page`）加类 `has-receipt`（打印规则据此只留纸面，4.6） | 〔寄养〕盆栽交接凭条 · {单号} |
 | 403/409 `receipt_not_allowed` | 面包屑；`div.card`：`h1`“不能生成凭条”、`p#receipt-reason`{原因句，不带前缀}、`p.muted`“没有生成凭条，也没有生成下载文件，没有留下生成记录。”、链接“返回寄养单详情”。不显示任何寄养信息（FR-040、LF-006） | 同上 |
 | 404 `receipt_not_generated` | 面包屑；`div.card`：`h1`“这张单还没有生成过凭条”、`p`“请在寄养单详情页点“生成凭条”。”、链接“返回寄养单详情”（LF-007） | 同上 |
 | 404 带 `currentId` | 沿用 `sub-page.mjs` 的停用单号画法：“单号已停用”“单号 {原单号} 已于 {日期}转苗圃改为 {当前单号}。”与链接“查看 {当前单号}”（FR-042） | 〔寄养〕盆栽交接凭条 · {原单号} |
@@ -459,9 +459,9 @@ Receipt = {
 
 - 命令：`npm ci && npx playwright test`（`functionalTests`，不变），平台对着测试环境执行；读取 `AIDH_SERVICE_WEB_URL`、`AIDH_SECRET_TEST_HOOK_TOKEN`（不变）。期望的日期时间文字用接口返回的 `receipt.timeZone` 与同一个 `receipt-doc.mjs` 算出，不另读环境变量。
 - 新文件 `e2e/receipt.spec.mjs` 沿用 `e2e/support.mjs` 的夹具：`nursery()` 自取测试苗圃，`createAccount(…, { nursery })` 建一次性前台、主管、财务账号，`createSystemOrder` 建单，`loggedIn` / `setToday` 设测试时钟，结束时自动清理；用例互不依赖、可重复、可与其他文件并行。
-- 打印版式（AC8）的测法：Chromium 中 `page.pdf({ preferCSSPageSize: true })` 打印凭条页与下载文件，读出 PDF：
+- 打印版式（AC8）的测法：Chromium 中 `page.pdf({ preferCSSPageSize: true, printBackground: true })` 打印凭条页与下载文件，读出 PDF（`printBackground` 缺省为 `false`，不打开时下面的背景色矩形不会进 PDF；打开它不影响 `@page` 纸张尺寸、边距与排版，凭条本身不用背景色，产品打印结果不变）：
   - 页数与 `MediaBox`：只有 1 页、宽 215.4±0.5 pt（76 毫米）；
-  - **凭条实际位置**（审查意见 1）：打印前用 `page.addStyleTag` 给 `.rc` 加一个只改背景色的规则 `.rc { background: #123456 !important; }`（背景不影响排版），再打印；`e2e/support.mjs` 新增 `pdfFillBoxesMm(buffer, [0.0706, 0.2039, 0.3373])`：用 Node.js 自带 `zlib.inflateSync` 解开各内容流，按顺序累乘 `cm` 变换，找出填充色为该颜色之后的 `re` 矩形，换算成以纸面左上角为原点的毫米坐标。断言：这样的矩形只有一个（凭条没被分页）；左边 5±0.3 毫米、上边 5±0.3 毫米；右边 ≤ 71.3 毫米；宽 66±0.3 毫米（没有被浏览器缩小）；下边 ≤ 纸长 − 5 毫米。不引入新依赖（第 13 节实验 3 用同一读法实测过）；
+  - **凭条实际位置**（审查意见 1）：打印前用 `page.addStyleTag` 给 `.rc` 加一个只改背景色的规则 `.rc { background: #123456 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }`（背景不影响排版；强制按原色打印与上一条的 `printBackground: true` 双重保证该矩形进 PDF），再用上一条的参数打印；`e2e/support.mjs` 新增 `pdfFillBoxesMm(buffer, [0.0706, 0.2039, 0.3373])`：用 Node.js 自带 `zlib.inflateSync` 解开各内容流，按顺序累乘 `cm` 变换，找出填充色为该颜色之后的 `re` 矩形，换算成以纸面左上角为原点的毫米坐标。断言：这样的矩形只有一个（凭条没被分页）；左边 5±0.3 毫米、上边 5±0.3 毫米；右边 ≤ 71.3 毫米；宽 66±0.3 毫米（没有被浏览器缩小）；下边 ≤ 纸长 − 5 毫米。不引入新依赖（第 13 节实验 3 用同一读法实测过，实验时打开了背景打印，第 3 版补写进计划）；
   - `page.emulateMedia({ media: 'print' })` 后 `main` 中除 `.paper` 外的元素（面包屑、标题、提示条、按钮、说明）都不可见；凭条内每个元素 `scrollWidth ≤ clientWidth`（没有溢出），每个不换行的行高度等于样式表里的固定高度（没有换行）；
   - 从样式表读出 `@page` 规则的 `margin` 为 `5mm`（规则核对，位置由上面的 PDF 断言证明）。
 
@@ -519,7 +519,7 @@ Receipt = {
 | --- | --- | --- |
 | E-1 | 已登记苗圃的前台打开本苗圃在养单详情：“生成凭条”是按钮行最后一个按钮；点击后同一标签页到 `/orders/{id}/receipt`（`page.on('popup')` 未触发、`window.print` 未被调用，先用 `addInitScript` 记录调用次数）；标签页标题、凭条各处文字（PZ 编号、标题、交接时点 = 点击时设的 `X-Test-Now`、单号、盆数、每盆盆径与详情页一致、后四位、约定取回日、撕线、页脚）；凭条上没有“元”、没有 `svg/canvas/img`、没有客户姓名与电话；点“打印”后 `window.print` 被调用 1 次 | AC1、AC4～AC7、AC10、AC15、AC-105 |
 | E-2 | 点“下载留底（{单号}_hx.html）”：`download.suggestedFilename()` 为 `{单号}_hx.html`；把文件内容在新的空白页（新上下文、不登录、拦截一切网络请求）中打开，`<title>` 正确，`.rc` 的 `innerText` 与凭条页 `.rc` 的 `innerText` 相同；`getComputedStyle(.rc).fontFamily` 以 `"Source Han Sans SC"` 开头；详情页记录条数不变 | AC2、AC-116、AC-117、FR-012 |
-| E-3 | 打印版式：在 4 位测试苗圃代码（`nursery(4)`，系统单号 12 个字符，普通排法）下建 1 盆单与 13 盆单，在 16 位测试苗圃代码（`nursery(16)`，系统单号 24 个字符、PZ 编号 27 个字符，长排法）下建 13 盆单，凭条页与下载文件分别 `page.pdf({ preferCSSPageSize: true })`，按 7.5 的测法断言：都只有 1 页，宽 76 毫米（215.4±0.5 pt），13 盆的纸长大于 1 盆的；凭条矩形左上角距纸边 5 毫米、宽 66 毫米、右边不超出 71 毫米、只有一个；`emulateMedia('print')` 后面包屑等都不可见、只有 `.paper` 内的 `.rc`；凭条内没有溢出与换行；长单号那张的 `.rc-no` 为完整的 `PZ-{单号}`；样式表中 `@page` 的 `margin` 为 `5mm` | AC1 细化、AC8、LF-005、FR-031 |
+| E-3 | 打印版式：在 4 位测试苗圃代码（`nursery(4)`，系统单号 12 个字符，普通排法）下建 1 盆单与 13 盆单，在 16 位测试苗圃代码（`nursery(16)`，系统单号 24 个字符、PZ 编号 27 个字符，长排法）下建 13 盆单，凭条页与下载文件分别 `page.pdf({ preferCSSPageSize: true, printBackground: true })`，按 7.5 的测法断言：都只有 1 页，宽 76 毫米（215.4±0.5 pt），13 盆的纸长大于 1 盆的；凭条矩形左上角距纸边 5 毫米、宽 66 毫米、右边不超出 71 毫米、只有一个；`emulateMedia('print')` 后面包屑等都不可见、只有 `.paper` 内的 `.rc`；凭条内没有溢出与换行；长单号那张的 `.rc-no` 为完整的 `PZ-{单号}`；样式表中 `@page` 的 `margin` 为 `5mm` | AC1 细化、AC8、LF-005、FR-031 |
 | E-4 | 同一单在 4 个不同时刻（`X-Test-Now`）各点一次“生成凭条”：每次凭条页交接时点为那次的时刻、其余内容相同；刷新凭条页、重新打开地址后交接时点不变；详情页“凭条生成记录”只显示 3 行、最近的在前，没有第 1 次的时刻，下方注明“只保留最近 3 次…”，操作人为“姓名（账号）”；**再用财务与别的苗圃的前台打开同一张单**（审查意见 2）：“凭条生成记录”表格的 3 行与生成人看到的逐字相同，没有任何操作；之后主管出园这张单，财务与生成人再打开，记录仍是这 3 行（R7、R8） | AC9、AC16、AC-101 |
 | E-5 | 已登记苗圃的主管：生成、打印、下载 | AC11 |
 | E-6 | 不能生成的五种情况（财务、没有所属苗圃的前台与主管、已作废、已结束、别的苗圃），其中已作废、已结束各用一张**先生成过一次凭条、再作废或出园**的单（审查意见 2）：详情页“生成凭条”禁用、`#action-notes` 中的原因句逐字（财务为整句）；直接打开凭条地址：“不能生成凭条”、同一原因句、“返回寄养单详情”，页面上没有单号以外的寄养信息；直接请求两个读接口拿不到凭条与文件；记录条数不变；“已作废 + 别的苗圃”只显示“已作废”那句 | AC3、AC12～AC14、AC-104 |
@@ -633,7 +633,7 @@ Receipt = {
 | --- | --- | --- |
 | `@page { size: 76mm auto; }`、`size: 76mm`、`size: 76mm 120mm` 打出来的纸张 | 依次为 Letter 612×792 pt（写法被忽略）、76×76 毫米多页、76×120 毫米 | 4.6 按盆数算纸长；11.1 第 1 条 |
 | 页面带 `Content-Security-Policy: default-src 'self'` 时，外部脚本用 `sheet.insertRule('@page { size: 76mm 130mm; … }')` 是否生效 | 生效，PDF 为 215×369 pt（76×130 毫米） | 4.5 凭条页用 CSSOM 设纸长，不需要放宽 CSP |
-| 实验 3（第 2 版，审查意见 1）：照现有 `main { margin: 20px auto 48px; padding: 0 24px; }` 加面包屑、内放 66 毫米宽的凭条，按第 1 版打印规则与第 2 版打印规则各打印一次；能否从 PDF 读出凭条的实际位置 | 第 1 版规则：凭条矩形右移 24px、下移 59px，且整页被缩小（每 px 0.686 pt，应为 0.75 pt），面包屑印出，与审查意见一致；第 2 版规则：凭条矩形左上角 (5.03, 5.03) 毫米、宽 65.9 毫米、右边 70.9 毫米。用 Node.js `zlib.inflateSync` 解开内容流、累乘 `cm`、找指定填充色后的 `re` 即可读出位置（脚本在 `/tmp/exp007b`，已删除） | 4.6 打印规则；7.5、E-3 的 PDF 位置断言 |
+| 实验 3（第 2 版，审查意见 1）：照现有 `main { margin: 20px auto 48px; padding: 0 24px; }` 加面包屑、内放 66 毫米宽的凭条，按第 1 版打印规则与第 2 版打印规则各打印一次；能否从 PDF 读出凭条的实际位置 | 第 1 版规则：凭条矩形右移 24px、下移 59px，且整页被缩小（每 px 0.686 pt，应为 0.75 pt），面包屑印出，与审查意见一致；第 2 版规则：凭条矩形左上角 (5.03, 5.03) 毫米、宽 65.9 毫米、右边 70.9 毫米。用 Node.js `zlib.inflateSync` 解开内容流、累乘 `cm`、找指定填充色后的 `re` 即可读出位置；打印时打开了背景打印（`printBackground: true`），不打开时该填充色矩形不进 PDF（脚本在 `/tmp/exp007b`，已删除） | 4.6 打印规则；7.5、E-3 的 PDF 位置断言 |
 
 待验证假设：无。第 1 版会话中现有单元测试作为基线已运行（225 个全部通过）；第 2 版只改计划，没有改代码。
 
@@ -641,7 +641,7 @@ Receipt = {
 
 ## 14. 计划审查意见的处理
 
-本版为第 2 版，按第 1 版的 5 条计划审查意见修订，全部接受，没有不同意的。
+第 2 版按第 1 版的 5 条计划审查意见修订，全部接受，没有不同意的（下表前 5 行）。第 3 版按第 2 版的 2 条计划审查意见修订，全部接受，没有不同意的（下表第 6、7 行）；两条都只涉及测试能否写对与计划写全，产品行为不变。
 
 | 意见 | 处理 | 改动位置 |
 | --- | --- | --- |
@@ -650,3 +650,5 @@ Receipt = {
 | 3 生成接口对财务的拒绝绕开了现有 `denyFinance` | 接受。生成接口在查询参数检查之后调用 `denyFinance`（403 `forbidden`、`finance_read_only`、现有消息），然后才检查请求体；页面遇到它时显示 R9 的财务原因句；接口加入 `finance.test.mjs` 的写操作清单。两个读接口不是写操作，仍用 `receipt_not_allowed`／`finance` | 5.3、5.4、5.8、6.1、6.2、6.3、I-3、8.4 ④、D-12 |
 | 4 单号较长时首行或取值行换行，多出一页 | 接受。凭条内每一行都不换行、固定高度；单号长于 12 个字符时用固定的两行排法、单号字号 2.4 毫米（27 个字符最宽约 61.6 毫米），纸长公式加 `longExtra`；E-3 加 16 位苗圃代码的单子，断言没有溢出、没有换行、只有一页 | 4.5、4.6、U-4、U-6、E-3、D-13、第 13 节 |
 | 5 迁移用例的账号快照断言漏列 | 接受。8.4 第 ① 项写明 `finance.test.mjs` 第 47～48 行的快照期望改为 `test-old-f` 的所属苗圃为 `QS` | 8.4 |
+| 6（第 2 版）E-3 读凭条位置靠背景色，但打印 PDF 时没写打开背景打印 | 接受。7.5 与 E-3 的 `page.pdf` 参数加 `printBackground: true`，临时规则同时设 `print-color-adjust: exact`（含 `-webkit-` 前缀）；第 13 节实验 3 写明实验时打开了背景打印 | 7.5、E-3、第 13 节实验 3 |
+| 7（第 2 版）打印规则依赖 `body.receipt-page`，凭条页骨架没写这个类 | 接受。第 2 节第 4 步 `receipt.html` 一行写明 `<body class="receipt-page">`；4.6、6.2 写明该类在静态骨架中固定带上、`has-receipt` 由脚本添加。保留两个类同时成立的条件，使不能生成凭条或没生成过时的提示页照常打印 | 第 2 节第 4 步、4.6、6.2 |

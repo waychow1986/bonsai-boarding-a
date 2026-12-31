@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按第 2 版的 2 条计划审查意见修订编码计划（第 3 版，全部接受，产品行为不变）：凭条页骨架 receipt.html 写明 <body class=\"receipt-page\">，has-receipt 由脚本添加；7.5 与 E-3 打印 PDF 时打开 printBackground，临时背景色规则同时设 print-color-adjust: exact，并在实验 3 中补记实验时打开了背景打印。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/007-v1/plan.md"
+  ],
+  "narrowings": [
+    "FR-011（凭条页、打印与下载文件内容相同）：凭条页和下载各自读取最近一次生成；如果打开凭条页之后、点下载之前有人为同一张单又生成了一次，下载文件印的是新的交接时点（计划 11.1 第 4 条）。原因：FR-044 不允许给接口加参数指定读哪一次，为这种极少见的并发情况另加机制不划算。"
+  ],
+  "testChanges": [
+    "tests/accounts.test.mjs",
+    "tests-integration/finance.test.mjs",
+    "e2e/finance.spec.mjs"
+  ]
+}
