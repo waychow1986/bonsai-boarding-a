@@ -230,6 +230,14 @@ export async function generateAt(context, id, instant, restore = null) {
   return r;
 }
 
+/** 008：以 instant 为重打时刻调重打接口；之后把业务时钟恢复为 restore（不给则保持 instant）。 */
+export async function reprintAt(context, id, instant, restore = null) {
+  await setToday(context, instant);
+  const r = await apiPost(context, `/api/v1/orders/${encodeURIComponent(id)}/receipt-reprints`, {});
+  if (restore) await setToday(context, restore);
+  return r;
+}
+
 const PT_TO_MM = 25.4 / 72;
 
 /** PDF 的页数与第一页纸张大小（毫米）。 */

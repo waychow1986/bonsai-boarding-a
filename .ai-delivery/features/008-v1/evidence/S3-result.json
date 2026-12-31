@@ -1,0 +1,678 @@
+{
+  "checkout": 201,
+  "renewal": {
+    "settlement": {
+      "orderId": "JY27TVQS0010",
+      "kind": "renewal",
+      "checkIn": "2027-06-01",
+      "pickupDate": "2027-07-20",
+      "checkOut": "2027-07-05",
+      "careDays": 34,
+      "minimumFillDays": 0,
+      "surchargeDays": 0,
+      "pots": [
+        {
+          "seq": 1,
+          "diameterCm": "30",
+          "dailyPrice": "4.00",
+          "multiplier": "1",
+          "isLarge": false,
+          "normal": {
+            "days": 34,
+            "unitPrice": "4.00"
+          },
+          "custodySurcharge": {
+            "days": 0,
+            "unitPrice": "8.00"
+          },
+          "disposalSurcharge": {
+            "days": 0,
+            "unitPrice": "8.00"
+          },
+          "minimumFill": {
+            "days": 0,
+            "unitPrice": "4.00"
+          },
+          "amount": "136.00"
+        }
+      ],
+      "potsSum": "136.00",
+      "total": "136.0",
+      "ranges": [
+        {
+          "from": "2027-06-02",
+          "to": "2027-07-05",
+          "days": 34,
+          "type": "normal"
+        }
+      ],
+      "daily": [
+        {
+          "date": "2027-06-02",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-03",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-04",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-05",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-06",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-07",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-08",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-09",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-10",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-11",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-12",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-13",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-14",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-15",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-16",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-17",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-18",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-19",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-20",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-21",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-22",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-23",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-24",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-25",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-26",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-27",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-28",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-29",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-06-30",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-07-01",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-07-02",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-07-03",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-07-04",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        },
+        {
+          "date": "2027-07-05",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "4.00"
+          ]
+        }
+      ],
+      "rules": {
+        "version": 2,
+        "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+        "shortName": "第 2 版",
+        "effectiveFrom": "2027-03-01",
+        "largePotCm": 35,
+        "custodyFromDay": 6,
+        "custodyStart": "2027-07-26"
+      }
+    },
+    "newOrder": {
+      "id": "JY27TVQS0011"
+    }
+  },
+  "void": 200,
+  "closed": {
+    "btnDisabled": true,
+    "btnTitle": "这张单已结束（2027年7月5日出园结算），不能重打凭条。",
+    "notes": "已结束的单子不能再登记出园或续寄。\n\n单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。\n\n已出园结算的单子不能作废。\n\n生成凭条：这张单已结束（2027年7月5日出园结算），不能生成凭条。\n\n重打凭条：这张单已结束（2027年7月5日出园结算），不能重打凭条。",
+    "hint": 0,
+    "records": "凭条生成记录\n最近一次给出的凭条：重打 · 第 1 次打印，交接时点 2027年7月1日 08:15。这张单累计重打 1 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月2日 09:00\t重打 · 第 1 次打印\t核验前台（test-verify-qiantai）\n2027年7月1日 08:15\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。\n\n这张单已结束，不能再生成或重打凭条；以前的记录照常显示。",
+    "receiptPage": "寄养单 › JY27TVQS0009 › 交接凭条\n不能生成或重打凭条\n\n这张单已结束（2027年7月5日出园结算），不能生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 409,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"这张单已结束（2027年7月5日出园结算），不能生成凭条。\",\"reason\":\"closed\",\"checkOut\":\"2027-07-05\"}}"
+    },
+    "readApi": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单已结束（2027年7月5日出园结算），不能生成凭条。",
+          "reason": "closed",
+          "checkOut": "2027-07-05"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单已结束（2027年7月5日出园结算），不能重打凭条。",
+          "reason": "closed",
+          "checkOut": "2027-07-05"
+        }
+      }
+    }
+  },
+  "renewed": {
+    "btnDisabled": true,
+    "btnTitle": "这张单已结束（2027年7月5日出园结算），不能重打凭条。",
+    "notes": "已结束的单子不能再登记出园或续寄。\n\n单子当前为“已结束”，不能转苗圃（只有在养、待取、代管的单子可以转）。\n\n这张单已续成新单 JY27TVQS0011，不能作废。\n\n生成凭条：这张单已结束（2027年7月5日出园结算），不能生成凭条。\n\n重打凭条：这张单已结束（2027年7月5日出园结算），不能重打凭条。",
+    "hint": 0,
+    "records": "凭条生成记录\n最近一次给出的凭条：生成的凭条，没有“第 N 次打印”标记，交接时点 2027年7月1日 08:15。这张单累计重打 0 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月1日 08:15\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。\n\n这张单已结束，不能再生成或重打凭条；以前的记录照常显示。",
+    "receiptPage": "寄养单 › JY27TVQS0010 › 交接凭条\n不能生成或重打凭条\n\n这张单已结束（2027年7月5日出园结算），不能生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 409,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"这张单已结束（2027年7月5日出园结算），不能生成凭条。\",\"reason\":\"closed\",\"checkOut\":\"2027-07-05\"}}"
+    },
+    "readApi": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单已结束（2027年7月5日出园结算），不能生成凭条。",
+          "reason": "closed",
+          "checkOut": "2027-07-05"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单已结束（2027年7月5日出园结算），不能重打凭条。",
+          "reason": "closed",
+          "checkOut": "2027-07-05"
+        }
+      }
+    }
+  },
+  "voided": {
+    "btnDisabled": true,
+    "btnTitle": "这张单已作废，不能重打凭条。",
+    "notes": "单子已作废，不能再办理任何业务；作废不可恢复。\n\n生成凭条：这张单已作废，不能生成凭条。\n\n重打凭条：这张单已作废，不能重打凭条。",
+    "hint": 0,
+    "records": "凭条生成记录\n最近一次给出的凭条：重打 · 第 1 次打印，交接时点 2027年7月1日 08:15。这张单累计重打 1 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月2日 09:00\t重打 · 第 1 次打印\t核验前台（test-verify-qiantai）\n2027年7月1日 08:15\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。\n\n这张单已作废，不能再生成或重打凭条；以前的记录照常显示。",
+    "receiptPage": "寄养单 › JY27TVQS0012 › 交接凭条\n不能生成或重打凭条\n\n这张单已作废，不能生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 409,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"这张单已作废，不能生成凭条。\",\"reason\":\"voided\"}}"
+    },
+    "readApi": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单已作废，不能生成凭条。",
+          "reason": "voided"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单已作废，不能重打凭条。",
+          "reason": "voided"
+        }
+      }
+    }
+  },
+  "okId": "JY27TVQS0013",
+  "fin": {
+    "btnDisabled": true,
+    "btnTitle": "财务账号只能查看，不能重打凭条。",
+    "notes": "财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条、重打凭条。",
+    "hint": 0,
+    "records": "凭条生成记录\n最近一次给出的凭条：生成的凭条，没有“第 N 次打印”标记，交接时点 2027年7月1日 08:15。这张单累计重打 0 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月1日 08:15\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。",
+    "receiptPage": "寄养单 › JY27TVQS0013 › 交接凭条\n不能生成或重打凭条\n\n财务账号只能查看，不能生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 403,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"财务账号只能查看，不能生成凭条。\",\"reason\":\"finance\"}}"
+    },
+    "readApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "财务账号只能查看，不能生成凭条。",
+          "reason": "finance"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "forbidden",
+          "message": "财务账号不能办理寄养单业务。",
+          "reason": "finance_read_only"
+        }
+      }
+    }
+  },
+  "frontNo": {
+    "btnDisabled": true,
+    "btnTitle": "你的账号没有登记所属苗圃，不能重打凭条。请联系运维为账号登记所属苗圃。",
+    "notes": "系统中没有其他苗圃可以转入。\n\n只有主管可以作废单子。需要作废时请联系主管。\n\n生成凭条：你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。\n\n重打凭条：你的账号没有登记所属苗圃，不能重打凭条。请联系运维为账号登记所属苗圃。",
+    "hint": 0,
+    "records": "凭条生成记录\n最近一次给出的凭条：生成的凭条，没有“第 N 次打印”标记，交接时点 2027年7月1日 08:15。这张单累计重打 0 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月1日 08:15\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。",
+    "receiptPage": "寄养单 › JY27TVQS0013 › 交接凭条\n不能生成或重打凭条\n\n你的账号没有登记所属苗圃，不能生成或重打凭条。请联系运维为账号登记所属苗圃。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 403,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。\",\"reason\":\"no_nursery\"}}"
+    },
+    "readApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+          "reason": "no_nursery"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "你的账号没有登记所属苗圃，不能重打凭条。请联系运维为账号登记所属苗圃。",
+          "reason": "no_nursery"
+        }
+      }
+    }
+  },
+  "supNo": {
+    "btnDisabled": true,
+    "btnTitle": "你的账号没有登记所属苗圃，不能重打凭条。请联系运维为账号登记所属苗圃。",
+    "notes": "系统中没有其他苗圃可以转入。\n\n生成凭条：你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。\n\n重打凭条：你的账号没有登记所属苗圃，不能重打凭条。请联系运维为账号登记所属苗圃。",
+    "hint": 0,
+    "records": "凭条生成记录\n最近一次给出的凭条：生成的凭条，没有“第 N 次打印”标记，交接时点 2027年7月1日 08:15。这张单累计重打 0 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月1日 08:15\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。",
+    "receiptPage": "寄养单 › JY27TVQS0013 › 交接凭条\n不能生成或重打凭条\n\n你的账号没有登记所属苗圃，不能生成或重打凭条。请联系运维为账号登记所属苗圃。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 403,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。\",\"reason\":\"no_nursery\"}}"
+    },
+    "readApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。",
+          "reason": "no_nursery"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "你的账号没有登记所属苗圃，不能重打凭条。请联系运维为账号登记所属苗圃。",
+          "reason": "no_nursery"
+        }
+      }
+    }
+  },
+  "lsFresh": {
+    "btnDisabled": true,
+    "btnTitle": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单重打凭条。",
+    "notes": "只有主管可以作废单子。需要作废时请联系主管。\n\n生成凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。\n\n重打凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单重打凭条。",
+    "hint": 0,
+    "records": "凭条生成记录\n\n还没有生成过凭条。",
+    "receiptPage": "寄养单 › JY27TVLS0001 › 交接凭条\n不能生成或重打凭条\n\n这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 403,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。\",\"reason\":\"other_nursery\",\"orderNursery\":\"TVLS\",\"accountNursery\":\"TVQS\"}}"
+    },
+    "readApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+          "reason": "other_nursery",
+          "orderNursery": "TVLS",
+          "accountNursery": "TVQS"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单重打凭条。",
+          "reason": "other_nursery",
+          "orderNursery": "TVLS",
+          "accountNursery": "TVQS"
+        }
+      }
+    }
+  },
+  "move": {
+    "from": "JY27TVQS0014",
+    "res": {
+      "order": {
+        "id": "JY27TVLS0002",
+        "nursery": "TVLS",
+        "formerId": "JY27TVQS0014"
+      }
+    }
+  },
+  "moved": {
+    "btnDisabled": true,
+    "btnTitle": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单重打凭条。",
+    "notes": "只有主管可以作废单子。需要作废时请联系主管。\n\n生成凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。\n\n重打凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单重打凭条。",
+    "hint": 0,
+    "records": "凭条生成记录\n最近一次给出的凭条：重打 · 第 1 次打印，交接时点 2027年7月1日 08:15。这张单累计重打 1 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月2日 09:00\t重打 · 第 1 次打印\t核验前台（test-verify-qiantai）\n2027年7月1日 08:15\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。",
+    "receiptPage": "寄养单 › JY27TVLS0002 › 交接凭条\n不能生成或重打凭条\n\n这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+    "receiptHasRc": 0,
+    "receiptHtmlHasInfo": false,
+    "file": {
+      "status": 403,
+      "cd": null,
+      "body": "{\"error\":{\"code\":\"receipt_not_allowed\",\"message\":\"这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。\",\"reason\":\"other_nursery\",\"orderNursery\":\"TVLS\",\"accountNursery\":\"TVQS\"}}"
+    },
+    "readApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。",
+          "reason": "other_nursery",
+          "orderNursery": "TVLS",
+          "accountNursery": "TVQS"
+        }
+      }
+    },
+    "reprintApi": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "receipt_not_allowed",
+          "message": "这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单重打凭条。",
+          "reason": "other_nursery",
+          "orderNursery": "TVLS",
+          "accountNursery": "TVQS"
+        }
+      }
+    }
+  },
+  "retired": {
+    "error": {
+      "code": "number_retired",
+      "message": "单号 JY27TVQS0014 已于 2027-07-05 转苗圃改为 JY27TVLS0002，请按新单号办理。",
+      "currentId": "JY27TVLS0002"
+    }
+  },
+  "countsAfterDenied": {
+    "closed": {
+      "reprintCount": 1,
+      "records": [
+        "reprint1@2027-07-02T01:00:00.000Z",
+        "generate@2027-07-01T00:15:00.000Z"
+      ]
+    },
+    "voided": {
+      "reprintCount": 1,
+      "records": [
+        "reprint1@2027-07-02T01:00:00.000Z",
+        "generate@2027-07-01T00:15:00.000Z"
+      ]
+    },
+    "ok": {
+      "reprintCount": 0,
+      "records": [
+        "generate@2027-07-01T00:15:00.000Z"
+      ]
+    },
+    "moved": {
+      "reprintCount": 1,
+      "records": [
+        "reprint1@2027-07-02T01:00:00.000Z",
+        "generate@2027-07-01T00:15:00.000Z"
+      ]
+    }
+  },
+  "mobileOverflow": 390
+}

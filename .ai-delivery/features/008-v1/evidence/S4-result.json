@@ -1,0 +1,152 @@
+{
+  "stale": {
+    "checkout": {
+      "id": "JY27TVQS0024",
+      "newId": "JY27TVQS0024",
+      "action": 201,
+      "enabledBefore": true,
+      "reprintResp": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已结束（2027年7月5日出园结算），不能重打凭条。",
+            "reason": "closed",
+            "checkOut": "2027-07-05"
+          }
+        }
+      },
+      "page": "寄养单 › JY27TVQS0024 › 交接凭条\n不能生成或重打凭条\n\n这张单已结束（2027年7月5日出园结算），不能生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+      "rc": 0,
+      "before": {
+        "reprintCount": 1,
+        "records": [
+          "reprint1@2027-07-02T00:00:00.000Z",
+          "generate@2027-07-01T00:00:00.000Z"
+        ]
+      },
+      "after": {
+        "reprintCount": 1,
+        "records": [
+          "reprint1@2027-07-02T00:00:00.000Z",
+          "generate@2027-07-01T00:00:00.000Z"
+        ]
+      }
+    },
+    "void": {
+      "id": "JY27TVQS0025",
+      "newId": "JY27TVQS0025",
+      "action": 200,
+      "enabledBefore": true,
+      "reprintResp": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "receipt_not_allowed",
+            "message": "这张单已作废，不能重打凭条。",
+            "reason": "voided"
+          }
+        }
+      },
+      "page": "寄养单 › JY27TVQS0025 › 交接凭条\n不能生成或重打凭条\n\n这张单已作废，不能生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+      "rc": 0,
+      "before": {
+        "reprintCount": 1,
+        "records": [
+          "reprint1@2027-07-02T00:00:00.000Z",
+          "generate@2027-07-01T00:00:00.000Z"
+        ]
+      },
+      "after": {
+        "reprintCount": 1,
+        "records": [
+          "reprint1@2027-07-02T00:00:00.000Z",
+          "generate@2027-07-01T00:00:00.000Z"
+        ]
+      }
+    },
+    "move": {
+      "id": "JY27TVQS0026",
+      "newId": "JY27TVLS0005",
+      "action": 200,
+      "enabledBefore": true,
+      "reprintResp": {
+        "status": 409,
+        "body": {
+          "error": {
+            "code": "number_retired",
+            "message": "单号 JY27TVQS0026 已于 2027-07-05 转苗圃改为 JY27TVLS0005，请按新单号办理。",
+            "currentId": "JY27TVLS0005"
+          }
+        }
+      },
+      "page": "寄养单\n🪴\n单号已停用\n\n单号 JY27TVQS0026 已于 7 月 5 日转苗圃改为 JY27TVLS0005。\n\n返回寄养单列表 查看 JY27TVLS0005",
+      "rc": 0,
+      "before": {
+        "reprintCount": 1,
+        "records": [
+          "reprint1@2027-07-02T00:00:00.000Z",
+          "generate@2027-07-01T00:00:00.000Z"
+        ]
+      },
+      "after": {
+        "reprintCount": 1,
+        "records": [
+          "reprint1@2027-07-02T00:00:00.000Z",
+          "generate@2027-07-01T00:00:00.000Z"
+        ]
+      }
+    }
+  },
+  "error": {
+    "id": "JY27TVQS0027",
+    "before": {
+      "reprintCount": 2,
+      "records": [
+        "reprint2@2027-07-03T00:00:00.000Z",
+        "reprint1@2027-07-02T00:00:00.000Z",
+        "generate@2027-07-01T00:00:00.000Z"
+      ]
+    },
+    "err1440h1count": 0,
+    "err1440": {
+      "main": "寄养单 › JY27TVQS0027 › 交接凭条\n凭条没有重打。保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。\n重试\n返回寄养单详情",
+      "rc": 0,
+      "printBtn": 0,
+      "dlBtn": 0,
+      "alert": "凭条没有重打。保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。",
+      "retry": "重试"
+    },
+    "afterError": {
+      "reprintCount": 2,
+      "records": [
+        "reprint2@2027-07-03T00:00:00.000Z",
+        "reprint1@2027-07-02T00:00:00.000Z",
+        "generate@2027-07-01T00:00:00.000Z"
+      ]
+    },
+    "detailAfterError": "凭条生成记录\n最近一次给出的凭条：重打 · 第 2 次打印，交接时点 2027年7月1日 08:00。这张单累计重打 2 次。\n客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。\n时刻\t类别\t操作人\n2027年7月3日 08:00\t重打 · 第 2 次打印\t核验前台（test-verify-qiantai）\n2027年7月2日 08:00\t重打 · 第 1 次打印\t核验前台（test-verify-qiantai）\n2027年7月1日 08:00\t生成\t核验前台（test-verify-qiantai）\n\n只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。",
+    "retry": {
+      "h1": "盆栽交接凭条 · JY27TVQS0027 第 3 次打印",
+      "status": "已重打凭条（第 3 次打印）。交接时点仍为 2027年7月1日 08:00，已记入这张单的凭条生成记录。请打印后交给客户。",
+      "keep": "第 3 次打印"
+    },
+    "afterRetry": {
+      "reprintCount": 3,
+      "records": [
+        "reprint3@2027-07-05T02:20:00.000Z",
+        "reprint2@2027-07-03T00:00:00.000Z",
+        "reprint1@2027-07-02T00:00:00.000Z"
+      ]
+    },
+    "err390h1count": 0,
+    "err390": {
+      "main": "寄养单 › JY27TVQS0027 › 交接凭条\n凭条没有重打。保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。\n重试\n返回寄养单详情",
+      "rc": 0,
+      "printBtn": 0,
+      "dlBtn": 0,
+      "alert": "凭条没有重打。保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。",
+      "retry": "重试"
+    }
+  }
+}

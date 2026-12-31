@@ -136,8 +136,9 @@ export const orderRoutes = [
       const summary = order.checkOut ? await repo.getSettlementSummary(pool, order.id) : null;
       const group = order.checkOut ? await repo.groupOfOrder(pool, order.id) : null;
       const detail = orderDetailView(order, clock.today, account, summary, await repo.listNurseries(pool), group);
-      // 007 计划 5.1：凭条的能否生成与生成记录放在新的顶层 receipt，order、permissions 不变
-      const receipt = receiptPanelView(account, order, clock.today, await repo.listReceiptRecords(pool, order.id), config.timeZone);
+      // 007 计划 5.1：凭条的能否生成与生成记录放在新的顶层 receipt，order、permissions 不变；008 计划 5.1：另带能否重打、累计重打次数
+      const receipt = receiptPanelView(account, order, clock.today, await repo.listReceiptRecords(pool, order.id), config.timeZone,
+        await repo.receiptReprintCount(pool, order.id));
       return sendJson(res, 200, { ...detail, receipt });
     },
   },

@@ -233,3 +233,25 @@ BEGIN
     ALTER TABLE accounts ADD CONSTRAINT accounts_nursery_supervisor CHECK (nursery IS NULL OR role IN ('front', 'supervisor'));
   END IF;
 END $$;
+
+-- ---------- 008：凭条重打（008 编码计划第 3 节）。可重复执行。 ----------
+-- kind 缺省 'generate'：加列时已有的行都是生成；回退到旧代码后旧代码插入的行也自动是生成。
+-- 重打记录另记这次是第几次（reprint_no）与它沿用的交接时点（handover_at）；累计重打次数单独存在 receipt_counters，不因删记录而变。
+
+ALTER TABLE receipt_records ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'generate';
+ALTER TABLE receipt_records ADD COLUMN IF NOT EXISTS reprint_no integer NULL;
+ALTER TABLE receipt_records ADD COLUMN IF NOT EXISTS handover_at timestamptz NULL;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'receipt_records'::regclass AND conname = 'receipt_records_kind_shape') THEN
+    ALTER TABLE receipt_records ADD CONSTRAINT receipt_records_kind_shape CHECK (
+      (kind = 'generate' AND reprint_no IS NULL AND handover_at IS NULL)
+      OR (kind = 'reprint' AND reprint_no >= 1 AND handover_at IS NOT NULL));
+  END IF;
+END $$;
+
+CREATE TABLE IF NOT EXISTS receipt_counters (
+  order_id text PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  reprint_count integer NOT NULL CHECK (reprint_count >= 1)
+);

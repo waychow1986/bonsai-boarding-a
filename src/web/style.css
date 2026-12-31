@@ -359,3 +359,13 @@ span.gtag { cursor: default; }
 @media screen {
   .receipt-page .paper { width: 76mm; box-sizing: border-box; margin: 0 auto 48px; padding: 5mm; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
 }
+
+/* ---------- 008 重打凭条：记录类别标签、“最近一次给出的凭条”、能重打时的提示（取值照已批准原型） ---------- */
+.tag.rp { background: #fde9d6; color: #9a4a00; font-weight: 600; }
+.tag.gen { background: #e3f4ea; color: #1f7a4a; }
+.receipt-records td .tag { margin-left: 0; white-space: nowrap; }
+.receipt-latest { background: #f6f8f7; border: 1px solid #dde3e0; border-radius: 4px; padding: 8px 12px; margin: 0 0 10px; font-size: 13px; }
+.receipt-latest b { color: #1d4d3a; }
+.receipt-latest .small { margin-top: 4px; }
+.reprint-hint p { margin: 0; font-size: 13px; }
+.page-head h1 .tag.rp { vertical-align: middle; }

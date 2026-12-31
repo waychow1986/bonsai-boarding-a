@@ -9,7 +9,10 @@ import { badge, progressNodes, timelineList } from './progress.mjs';
 import { dash, monthDay, yearOf } from './format.mjs';
 import { transferCard, noticesTable, groupBanner } from './order-parts.mjs';
 import { listHref } from './list-memory.mjs';
-import { handoverText, receiptDenyText } from './receipt-doc.mjs';
+import {
+  handoverText, receiptDenyText, generateFlash, reprintFlash, recordKindText, latestReceiptLine, LATEST_HINT, REPRINT_HINT,
+  REPRINT_NOT_GENERATED_TEXT, RECORDS_NOTE, endedRecordsNote,
+} from './receipt-doc.mjs';
 import {
   activePauseLabel, pauseDenyText, pauseEditDenyText, voidDenyText, moveDenyText, actionsDenyText, retiredText,
   PAUSE_RULES, PAUSE_EFFECT, MAX_PAUSES_PER_YEAR, FINANCE_NOTE,
@@ -44,8 +47,7 @@ async function generateReceipt(event, order) {
   const target = `/orders/${enc(order.id)}/receipt`;
   const res = await post(`/api/v1/orders/${enc(order.id)}/receipts`, {});
   if (res.status === 201) {
-    const r = res.data.receipt;
-    setFlash(`已生成凭条，交接时点 ${handoverText(r.generatedAt, r.timeZone)}，已记入这张单的凭条生成记录。`);
+    setFlash(generateFlash(res.data.receipt));
   } else if (![403, 404, 409].includes(res.status)) {
     // 500、网络出错：凭条页显示“凭条没有生成”与“重试”；拒绝等情况由凭条页按当时的情况显示原因
     try { sessionStorage.setItem('boarding.receiptFailed', order.id); } catch { /* 忽略 */ }
@@ -59,6 +61,41 @@ function receiptButton(data) {
   return h('button', { type: 'button', class: 'btn', id: 'receipt-generate', onclick: (e) => generateReceipt(e, data.order) }, '生成凭条');
 }
 
+/** 详情 receipt 中不能重打的原因 → receiptDenyText 的参数；没生成过为 { reason: 'not_generated' }。 */
+const reprintDenied = (data) => (data.receipt.reprintDeniedReason ? {
+  reason: data.receipt.reprintDeniedReason, checkOut: data.order.checkOut, orderNursery: data.order.nursery, accountNursery: data.receipt.accountNursery,
+} : null);
+
+/** “重打凭条”（008 FR-006、FR-007、计划 6.1）：不弹确认，点一下即重打，同一标签页打开凭条页；保存出错时凭条页显示“凭条没有重打”与“重试”。 */
+async function reprintReceipt(event, order) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = '正在重打…';
+  const res = await post(`/api/v1/orders/${enc(order.id)}/receipt-reprints`, {});
+  if (res.status === 201) setFlash(reprintFlash(res.data.receipt));
+  else if (![403, 404, 409].includes(res.status)) {
+    // 500、网络出错；拒绝、没生成过、停用单号由凭条页按当时的情况显示
+    try { sessionStorage.setItem('boarding.reprintFailed', order.id); } catch { /* 忽略 */ }
+  }
+  location.assign(`/orders/${enc(order.id)}/receipt`);
+}
+
+function reprintButton(data) {
+  const denied = reprintDenied(data);
+  if (denied) {
+    const title = denied.reason === 'not_generated' ? '这张单还没有生成过凭条。' : receiptDenyText(denied, { verb: 'reprint' });
+    const button = disabledBtn('重打凭条', title);
+    button.id = 'receipt-reprint';
+    return button;
+  }
+  return h('button', { type: 'button', class: 'btn primary', id: 'receipt-reprint', onclick: (e) => reprintReceipt(e, data.order) }, '重打凭条');
+}
+
+/** 能重打时按钮行下方的提示（FR-005）。 */
+const reprintHint = (data) => (data.receipt.canReprint
+  ? h('div', { class: 'alert info reprint-hint', role: 'note' }, h('p', { id: 'reprint-hint' }, REPRINT_HINT))
+  : null);
+
 /** 按钮区：登记出园、办理续寄、转苗圃、作废、生成凭条；不能用的为禁用按钮，下方逐条写原因（LF-006）。 */
 function headActions(data) {
   const { order, permissions: p } = data;
@@ -71,7 +108,8 @@ function headActions(data) {
     p.canMove ? h('a', { class: 'btn', href: `${base}/move` }, '转苗圃') : disabledBtn('转苗圃', moveDenyText(p.moveDeniedReason, order.status.label)),
     voided ? null
       : p.canVoid ? h('a', { class: 'btn warn', href: `${base}/void` }, '作废') : disabledBtn('作废', voidDenyText(p.voidDeniedReason, p.voidRenewedTo)),
-    receiptButton(data));
+    receiptButton(data),
+    reprintButton(data));
 }
 
 const isFinance = (p) => p.actionsDeniedReason === 'finance';
@@ -85,8 +123,11 @@ function actionNotes(data) {
   if (p.voidDeniedReason && p.voidDeniedReason !== 'voided') notes.push(voidDenyText(p.voidDeniedReason, p.voidRenewedTo));
   const receiptNote = receiptDenyText(receiptDenied(data), { prefix: true });
   if (receiptNote) notes.push(receiptNote);
-  if (!notes.length) return null;
-  return h('div', { class: 'card action-notes', id: 'action-notes' }, notes.map((t) => h('p', { class: 'muted small' }, t)));
+  const rd = reprintDenied(data);
+  const reprintNote = rd?.reason === 'not_generated' ? REPRINT_NOT_GENERATED_TEXT : receiptDenyText(rd, { prefix: true, verb: 'reprint' });
+  if (!notes.length && !reprintNote) return null;
+  return h('div', { class: 'card action-notes', id: 'action-notes' }, notes.map((t) => h('p', { class: 'muted small' }, t)),
+    reprintNote ? h('p', { class: 'muted small', id: 'reprint-deny-note' }, reprintNote) : null);
 }
 
 function renamedLines(order) {
@@ -146,20 +187,26 @@ export function customerCard(customer) {
     customer ? null : h('p', { class: 'muted small', id: 'customer-note' }, '这张单还没有补录客户资料，按客户电话查不到。客户资料由运维补录，网页上不能填写。'));
 }
 
-/** “凭条生成记录”（007 FR-037、FR-038、计划 6.1）：盆栽下方一块，最近的在前，只读。 */
+/** “凭条生成记录”（007 FR-037、FR-038；008 FR-019～FR-022、计划 6.1）：最近一次给出的凭条、生成与重打记录（最近的在前），只读。 */
 function receiptRecordsCard(data) {
   const { receipt, order } = data;
-  const ended = order.status.code === 'closed' || order.status.code === 'voided';
+  const code = order.status.code;
+  const ended = code === 'closed' || code === 'voided';
+  const latest = receipt.latest;
+  const [lead, which, rest] = latest ? latestReceiptLine(latest, receipt.reprintCount, receipt.timeZone) : [];
   return h('section', { class: 'card receipt-records', id: 'receipt-records', 'aria-label': '凭条生成记录' }, h('h2', {}, '凭条生成记录'),
     receipt.records.length
       ? [
+        latest ? h('div', { class: 'receipt-latest', id: 'receipt-latest' }, lead, h('b', {}, which), rest,
+          h('div', { class: 'muted small' }, LATEST_HINT)) : null,
         h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '凭条生成记录' },
-          h('thead', {}, h('tr', {}, h('th', {}, '生成时刻'), h('th', {}, '操作人'))),
+          h('thead', {}, h('tr', {}, h('th', {}, '时刻'), h('th', {}, '类别'), h('th', {}, '操作人'))),
           h('tbody', {}, receipt.records.map((r) => h('tr', {},
             h('td', { class: 'dates' }, handoverText(r.at, receipt.timeZone)),
+            h('td', {}, h('span', { class: r.kind === 'reprint' ? 'tag rp' : 'tag gen' }, recordKindText(r))),
             h('td', {}, `${r.byName}（${r.byLogin}）`)))))),
-        h('p', { class: 'muted small' }, '只保留最近 3 次生成记录，更早的不再显示。'),
-        ended ? h('p', { class: 'muted small' }, `这张单已${order.status.code === 'closed' ? '结束' : '作废'}，不能再生成凭条；以前的生成记录照常显示。`) : null,
+        h('p', { class: 'muted small' }, RECORDS_NOTE),
+        ended ? h('p', { class: 'muted small' }, endedRecordsNote(code)) : null,
       ]
       : h('p', { class: 'muted' }, '还没有生成过凭条。'));
 }
@@ -315,6 +362,7 @@ async function render() {
       h('div', { class: 'big' }, h('h1', {}, h('span', { class: 'ono' }, order.id), ' ', badge(order.status)),
         h('span', { class: 'muted' }, progressNodes(order.status), renamedLines(order).map((n) => [' · ', n]))),
       headActions(data)),
+    reprintHint(data),
     actionNotes(data),
     flashBar(takeFlash()),
     pauseBanner(order),

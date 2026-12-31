@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "stepId": "prototype",
+  "result": "continue",
+  "reply": "第 2 轮原型已按您对 R1～R6 的回答改好，入口仍是 prototype/index.html。\n\n这一轮改了：\n- R1：重打的凭条在留存联、交接联的标题下面都印“第 N 次打印”。N 是这张单第几次重打，从 1 起，不印重打时刻；生成的凭条照旧不印。交接联本身没有大标题，所以印在“交接联 · 客户保留”这一行下面、单号后四位上面。凭条页提示、打印出来的样子、下载文件都改成了同样的写法。\n- R3、R4：记录表“类别”列里，重打写“重打 · 第 N 次打印”，生成写“生成”。表上方“最近一次给出的凭条”也改成同样的写法。说明写明生成和重打合计只保留最近 3 条。\n- R2、R5、R6：按推荐做法保留，去掉了“待定”标注。\n\n本轮没有新的待定规则。\n\n有一点请您留意：按“N 从 1 起算”，第一次重打的凭条印“第 1 次打印”，最早生成的那张凭条不印标记。原型就是这样画的。如果您的意思是把生成的那张算作第 1 次、第一次重打印“第 2 次打印”，请告诉我，我再改。",
+  "summary": "第 2 轮原型：按回答把重打标记改为两联标题下的“第 N 次打印”，记录表写“重打 · 第 N 次打印”，R1～R6 改为已定，没有新的待定规则。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/008-v1/prototype/index.html",
+    ".ai-delivery/features/008-v1/prototype/order.html",
+    ".ai-delivery/features/008-v1/prototype/receipt.html",
+    ".ai-delivery/features/008-v1/prototype/file.html",
+    ".ai-delivery/features/008-v1/prototype/app.js",
+    ".ai-delivery/features/008-v1/prototype/style.css",
+    ".ai-delivery/features/008-v1/prototype/ROUNDS.md"
+  ],
+  "prototype": {
+    "entry": "prototype/index.html",
+    "round": 2,
+    "commitSha": null,
+    "newRules": []
+  }
+}

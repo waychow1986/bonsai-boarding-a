@@ -1,4 +1,4 @@
-// 交接凭条（007 计划 4.1、4.3）：能否生成、凭条内容、下载文件名。纯函数。
+// 交接凭条（007 计划 4.1、4.3；008 计划 4.1、4.3）：能否生成、能否重打、凭条内容、下载文件名。纯函数。
 
 import { orderStatus } from './status.mjs';
 import { formatDecimal } from './decimal.mjs';
@@ -22,20 +22,33 @@ export function receiptDenied(account, order, today) {
   return null;
 }
 
+/**
+ * 能否重打（008 计划 4.1）：先按生成的五个原因（同样的先后），都不成立时再看生成过没有。
+ * latest 为这张单最新一条记录（生成或重打），没有时为 null。
+ */
+export function reprintDenied(account, order, today, latest) {
+  return receiptDenied(account, order, today) ?? (latest ? null : { reason: 'not_generated' });
+}
+
 export const receiptFileName = (id) => `${id}_hx.html`;
 
-/** 接口返回的 Receipt：最近一条生成记录的时刻 + 单子当前的单号、盆数、盆径、约定取回日。不带客户、苗圃、操作人、价格。 */
+/**
+ * 接口返回的 Receipt：交接时点 + 单子当前的单号、盆数、盆径、约定取回日。不带客户、苗圃、操作人、价格。
+ * record 为这张单最新一条记录（008 计划 4.3）：生成记录的交接时点为它的时刻；重打记录为它沿用的 handoverAt，另带 reprintNo。
+ */
 export function receiptView(order, record, timeZone) {
+  const reprinted = record.kind === 'reprint';
   const pots = [...order.pots].sort((a, b) => a.seq - b.seq);
   return {
     orderId: order.id,
     receiptNo: `PZ-${order.id}`,
     last4: order.id.slice(-4),
-    generatedAt: new Date(record.at).toISOString(),
+    generatedAt: new Date(reprinted ? record.handoverAt : record.at).toISOString(),
     timeZone,
     pickupDate: order.pickupDate,
     potCount: pots.length,
     pots: pots.map((p) => ({ seq: p.seq, diameterCm: formatDecimal(p.diameterCm) })),
     fileName: receiptFileName(order.id),
+    reprintNo: reprinted ? record.reprintNo : null,
   };
 }

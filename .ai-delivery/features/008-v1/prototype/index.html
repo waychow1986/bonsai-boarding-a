@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>〔寄养〕原型目录 · 交接凭条重打（苗圃前台）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 演示用“今天”= 2027 年 7 月 5 日</span><span class="grow"></span><a href="index.html">返回原型目录</a></div>
+<header class="topbar"><span class="brand">苗圃寄养</span><nav aria-label="主导航"><a class="on" href="index.html">原型目录</a></nav><span class="user">第 2 轮</span></header>
+<main>
+<div class="page-head"><div><h1>原型目录 · 交接凭条重打（苗圃前台）</h1>
+<span class="muted">第 2 轮（R1～R6 已定：重打的凭条两联标题下印“第 N 次打印”） · 画面：寄养单详情页的“重打凭条”与“凭条生成记录”、重打后的凭条页、打印与下载的凭条；其他页面与现有系统一致</span></div></div>
+
+<div class="card"><h2>从这里开始</h2>
+<p class="actions">
+<a class="btn primary" href="order.html#r=qt&amp;id=JY27QS0021">前台打开一张生成过凭条的单子，点“重打凭条”</a>
+<a class="btn" href="order.html#r=qt&amp;id=JY27QS0012">已重打 3 次的单子（再重打就是第 4 次）</a>
+</p>
+<ul>
+<li>每个页面顶部黄条可以切换账号：前台 · QS（王小雨）、主管 · QS（何晓东）、前台 · LS（李娜）、主管 · 未登记苗圃（杜鹏）、财务（苏敏）。</li>
+<li>详情页点“重打凭条”：打开凭条页，交接时点不变，凭条两联标题下都印“第 N 次打印”（N 是这张单第几次重打，从 1 起）；回到详情页，“凭条生成记录”最上面多一条“重打 · 第 N 次打印”。点了直接重打，不弹确认。可以连续点，看次数累加、第 4 条出现时最早的一条不再显示。</li>
+<li>凭条页点“打印”“下载留底”：看打印出来、下载文件打开的样子；回到详情页记录不增加、次数不变。</li>
+<li>点“生成凭条”照旧生成交接时点为现在的新凭条（不印“第 N 次打印”）；之后再重打，次数接着累计。</li>
+<li>想看重打时保存出错的样子：打开 <a href="order.html#r=qt&amp;id=JY27QS0021&amp;fail=1">这个地址</a> 再点“重打凭条”。</li>
+<li>页面上的日期时间用浏览器自带的 Intl.DateTimeFormat（zh-CN）显示；凭条的版式、纸宽、页边距、标题、页脚、编号、下载文件名与现有凭条相同。</li>
+</ul></div>
+
+<div class="card"><h2>按验收标准</h2><table class="idx-table"><thead><tr><th>编号</th><th>要看的</th><th>页面</th></tr></thead><tbody>
+<tr><td><b>AC1</b></td><td>前台或主管打开本苗圃在养、待取、代管、待处置且生成过凭条的单子，“重打凭条”可以点；点了看到重打的凭条，能打印、能下载</td><td><a href="order.html#r=qt&amp;id=JY27QS0021">在养 0021</a><a href="order.html#r=zg&amp;id=JY27QS0018">待取 0018（主管）</a><a href="order.html#r=qt&amp;id=JY27QS0012">代管 0012</a><a href="order.html#r=qt&amp;id=JY27QS0016">待处置 0016（12 盆）</a></td></tr>
+<tr><td><b>AC2</b></td><td>重打的凭条交接时点与最近一次生成的相同，印重打标记；每次重打标记不同</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0021&amp;ops=r&amp;flash=rp">0021 第 1 次重打</a><a href="receipt.html#r=qt&amp;id=JY27QS0021&amp;ops=rr&amp;flash=rp">0021 第 2 次重打</a><a href="file.html#r=qt&amp;id=JY27QS0021&amp;ops=rr&amp;kind=print">打印出来</a><a href="file.html#r=qt&amp;id=JY27QS0021&amp;ops=rr&amp;kind=file">下载文件</a></td></tr>
+<tr><td><b>AC3</b></td><td>重打后打印、下载任意多次，记录不增加，次数不变</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0018&amp;ops=r&amp;flash=rp">0018 第 3 次重打后的凭条页</a><a href="order.html#r=qt&amp;id=JY27QS0018&amp;ops=r">回到详情页看记录</a></td></tr>
+<tr><td><b>AC4</b></td><td>已结束、已作废的单子“重打凭条”不能点并写原因；直接打开凭条页、下载地址只显示原因</td><td><a href="order.html#r=qt&amp;id=JY27QS0009">已结束 0009</a><a href="order.html#r=qt&amp;id=JY27QS0007">已作废 0007</a><a href="receipt.html#r=qt&amp;id=JY27QS0009">直接打开 0009 凭条页</a><a href="receipt.html#r=qt&amp;id=JY27QS0007">直接打开 0007 凭条页</a></td></tr>
+<tr><td><b>AC5</b></td><td>从没生成过凭条的单子，“重打凭条”不能点并提示还没生成过</td><td><a href="order.html#r=qt&amp;id=JY27QS0025">在养 0025</a><a href="receipt.html#r=qt&amp;id=JY27QS0025">直接打开 0025 凭条页</a></td></tr>
+<tr><td><b>AC6</b></td><td>财务、没有所属苗圃的账号、别的苗圃的前台主管不能重打，原因与“生成凭条”相同</td><td><a href="order.html#r=cw&amp;id=JY27QS0021">财务</a><a href="order.html#r=nn&amp;id=JY27QS0021">未登记苗圃的主管</a><a href="order.html#r=qt&amp;id=JY27LS0004">QS 前台看 LS 的单子</a><a href="receipt.html#r=cw&amp;id=JY27QS0021">财务直接打开凭条页</a></td></tr>
+<tr><td><b>AC7</b></td><td>每重打一次，记录表最上面多一条“重打”（时刻到分钟、操作人“姓名（账号）”）；生成的不标重打；最多 3 条</td><td><a href="order.html#r=qt&amp;id=JY27QS0018">0018（生成 + 重打 2 次）</a><a href="order.html#r=qt&amp;id=JY27QS0018&amp;ops=r">0018 再重打 1 次后（生成那条不再显示）</a></td></tr>
+<tr><td><b>AC8</b></td><td>连续重打 4 次，第 4 次标第 4 次；生成记录不在表中时交接时点仍是那次生成的时刻</td><td><a href="order.html#r=qt&amp;id=JY27QS0012">0012（已重打 3 次）</a><a href="receipt.html#r=qt&amp;id=JY27QS0012&amp;ops=r&amp;flash=rp">0012 第 4 次重打的凭条（交接时点 5 月 2 日 11:20）</a></td></tr>
+<tr><td><b>AC9</b></td><td>生成过凭条的单子仍有“生成凭条”，点了生成交接时点为现在的新凭条；补打的提示指向“重打凭条”</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0021&amp;ops=g&amp;flash=gen">0021 再点“生成凭条”</a><a href="receipt.html#r=qt&amp;id=JY27QS0021">0021 凭条页的提示</a><a href="order.html#r=qt&amp;id=JY27QS0016">0016 重打后又生成过（A5）</a></td></tr>
+<tr><td><b>AC10</b></td><td>重打后单子的状态、日期、盆栽、客户资料不变</td><td><a href="order.html#r=qt&amp;id=JY27QS0021">0021 重打前</a><a href="order.html#r=qt&amp;id=JY27QS0021&amp;ops=rr">0021 重打 2 次后</a></td></tr>
+<tr><td>出错</td><td>保存重打记录出错：没有重打、不记记录、次数不变，可重试</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0021&amp;flash=fail">重打出错</a></td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>已定的规则（第 2 轮，详见 ROUNDS.md）</h2><ul>
+<li><b>R1（意图问题 Q2）</b> 重打的凭条在留存联、交接联的标题下都印“第 N 次打印”，N 从 1 起；不印重打时刻。</li>
+<li><b>R2</b> 点“重打凭条”不确认，点了就重打。</li>
+<li><b>R3</b> 记录表加“类别”列：生成写“生成”，重打写“重打 · 第 N 次打印”；生成和重打合计只保留最近 3 条。</li>
+<li><b>R4</b> 记录表上方写最近一次给出的凭条、交接时点和累计重打次数。</li>
+<li><b>R5</b> 不能重打时，“生成凭条：…”下面另写一行“重打凭条：…”。</li>
+<li><b>R6</b> 重打时保存出错：不算重打、不记记录、次数不变，可重试。</li>
+</ul><p class="muted small">本轮没有新的待定规则。</p></div>
+</main>
+</body>
+</html>

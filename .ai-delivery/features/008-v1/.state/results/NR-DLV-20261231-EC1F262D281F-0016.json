@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "按计划审查意见与技术负责人的回答修订编码计划：把交接联另印“第 N 次打印”记为本交付的例外 X-1（领域定义在交付外修改）；在要修改的已有测试中补上 e2e/receipt.spec.mjs 第 57～59 行与 tests-integration/receipt.test.mjs 第 250 行；E-R8、I-R9 按单号来源分开写转苗圃的期望。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/008-v1/plan.md",
+    ".ai-delivery/features/008-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/receipt.test.mjs",
+    "tests/receipt-doc.test.mjs",
+    "tests-integration/receipt.test.mjs",
+    "e2e/receipt.spec.mjs",
+    "e2e/finance.spec.mjs",
+    "e2e/support.mjs"
+  ]
+}

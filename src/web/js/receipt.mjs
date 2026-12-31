@@ -1,12 +1,15 @@
-// 凭条页 /orders/{id}/receipt（007 计划 6.2；FR-010～FR-014、FR-040、FR-042、FR-060、LF-003～LF-008）。
-// 打开本页只读最近一次生成的凭条，不算再次生成；“打印”只调 window.print()，不自动弹出；下载文件由服务端返回。
+// 凭条页 /orders/{id}/receipt（007 计划 6.2；008 计划 6.2：FR-013～FR-018、FR-024、LF-007～LF-010）。
+// 打开本页只读最近一次给出的凭条（生成的或重打的），不算再次生成或重打；“打印”只调 window.print()，不自动弹出；下载文件由服务端返回。
 
 import { h, clear, enc, orderIdFromPath, takeFlash, setFlash } from './dom.mjs';
 import { get, post, loginUrl } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { listHref } from './list-memory.mjs';
 import { retiredText } from './pause-text.mjs';
-import { receiptTree, receiptPageRule, receiptDenyText, handoverText, RECEIPT_FINANCE_TEXT } from './receipt-doc.mjs';
+import {
+  receiptTree, receiptPageRule, receiptDenyText, generateFlash, reprintFlash, reprintMarkText, receiptInfoText,
+  RECEIPT_TOOL_NOTE, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
+} from './receipt-doc.mjs';
 
 const main = document.getElementById('main');
 const id = orderIdFromPath();
@@ -14,11 +17,11 @@ const detailHref = `/orders/${enc(id)}`;
 const selfHref = `${detailHref}/receipt`;
 const TITLE = `〔寄养〕盆栽交接凭条 · ${id}`;
 
-/** 详情页生成失败时留下的标记：只认本单号，读后即删（刷新不会再显示失败）。 */
-function takeFailed() {
+/** 详情页生成（boarding.receiptFailed）或重打（boarding.reprintFailed）失败时留下的标记：只认本单号，读后即删（刷新不会再显示失败）。 */
+function takeFailed(key) {
   try {
-    const value = sessionStorage.getItem('boarding.receiptFailed');
-    sessionStorage.removeItem('boarding.receiptFailed');
+    const value = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
     return value === id;
   } catch {
     return false;
@@ -84,26 +87,28 @@ async function download(receipt, button, status) {
   status.textContent = `没有下载：${message}`;
 }
 
+/** 刚重打的成功提示：首句“已重打凭条（第 N 次打印）。”加粗（照原型）；其他提示原样。 */
+function flashParts(flash) {
+  const head = /^已重打凭条（[^）]*）。/.exec(flash)?.[0];
+  return head ? [h('b', {}, head), flash.slice(head.length)] : flash;
+}
+
 function showReceipt(receipt, flash) {
-  const at = handoverText(receipt.generatedAt, receipt.timeZone);
   const status = h('p', { class: 'muted small', id: 'receipt-download-status', role: 'status' });
   const dl = h('button', { type: 'button', class: 'btn', id: 'receipt-download', onclick: () => download(receipt, dl, status) }, `下载留底（${receipt.fileName}）`);
   clear(main);
   main.append(
     crumb(),
     h('div', { class: 'receipt-tools' },
-      h('div', { class: 'page-head' }, h('h1', {}, `盆栽交接凭条 · ${receipt.orderId}`)),
-      flash
-        ? h('div', { class: 'alert ok', role: 'status' }, flash)
-        : h('div', { class: 'alert info', role: 'status' },
-          `这是这张单最近一次生成的凭条（交接时点 ${at}）。刷新或重新打开本页不算再次生成；要补打新的凭条，请回详情页再点“生成凭条”。`),
+      h('div', { class: 'page-head' }, h('h1', {}, `盆栽交接凭条 · ${receipt.orderId}`,
+        receipt.reprintNo ? [' ', h('span', { class: 'tag rp' }, reprintMarkText(receipt.reprintNo))] : null)),
+      h('div', { class: flash ? 'alert ok' : 'alert info', role: 'status' }, flash ? flashParts(flash) : receiptInfoText(receipt)),
       h('div', { class: 'card' },
         h('div', { class: 'actions' },
           h('button', { type: 'button', class: 'btn primary', id: 'receipt-print', onclick: () => window.print() }, '打印'),
           dl,
           backLink()),
-        h('p', { class: 'muted small', id: 'receipt-note' },
-          '打印与下载都不算再次生成，不另记生成记录。下载文件只含下面这张凭条，内容与打印相同，可脱离系统用浏览器打开并打印。'),
+        h('p', { class: 'muted small', id: 'receipt-note' }, RECEIPT_TOOL_NOTE),
         status)),
     h('div', { class: 'paper' }, receiptTree(receipt, h)));
   setPageSize(receipt);
@@ -111,18 +116,18 @@ function showReceipt(receipt, flash) {
 }
 
 function showDenied(error) {
-  const text = error.code === 'forbidden' ? RECEIPT_FINANCE_TEXT : receiptDenyText(error);
+  const denied = error.code === 'forbidden' ? { reason: 'finance' } : error;
   show(h('div', { class: 'card receipt-state' },
-    h('h1', {}, '不能生成凭条'),
-    h('p', { id: 'receipt-reason' }, text),
-    h('p', { class: 'muted' }, '没有生成凭条，也没有生成下载文件，没有留下生成记录。'),
+    h('h1', {}, '不能生成或重打凭条'),
+    h('p', { id: 'receipt-reason' }, receiptDenyText(denied, { verb: 'both' })),
+    h('p', { class: 'muted' }, DENIED_NOTE),
     h('p', {}, backLink())));
 }
 
 function showNotGenerated() {
   show(h('div', { class: 'card receipt-state' },
     h('h1', {}, '这张单还没有生成过凭条'),
-    h('p', {}, '请在寄养单详情页点“生成凭条”。'),
+    h('p', {}, NOT_GENERATED_TEXT),
     h('p', {}, backLink())));
 }
 
@@ -132,17 +137,23 @@ function showRetired(error) {
   main.querySelector('.empty').append(' ', h('a', { class: 'btn primary', href: `/orders/${enc(error.currentId)}` }, `查看 ${error.currentId}`));
 }
 
-function showFailed() {
+/** 生成或重打保存出错（007 FR-060；008 FR-024、LF-010）：没有凭条可打印或下载，只有“重试”。 */
+const FAILED = {
+  generate: { path: 'receipts', busy: '正在生成…', head: '凭条没有生成。', text: '保存生成记录时出错，这次没有记下，也没有凭条可打印或下载。请重试。', flash: generateFlash },
+  reprint: { path: 'receipt-reprints', busy: '正在重打…', head: '凭条没有重打。', text: REPRINT_FAILED_TEXT, flash: reprintFlash },
+};
+
+function showFailed(kind) {
+  const f = FAILED[kind];
   const retry = h('button', {
     type: 'button', class: 'btn primary', id: 'receipt-retry',
     async onclick() {
       retry.disabled = true;
-      retry.textContent = '正在生成…';
-      const res = await post(`/api/v1/orders/${enc(id)}/receipts`, {});
+      retry.textContent = f.busy;
+      const res = await post(`/api/v1/orders/${enc(id)}/${f.path}`, {});
       const err = res.data?.error;
       if (res.status === 201) {
-        const r = res.data.receipt;
-        setFlash(`已生成凭条，交接时点 ${handoverText(r.generatedAt, r.timeZone)}，已记入这张单的凭条生成记录。`);
+        setFlash(f.flash(res.data.receipt));
         location.replace(selfHref);
         return;
       }
@@ -150,7 +161,7 @@ function showFailed() {
         showDenied(err);
         return;
       }
-      if (err?.code === 'not_found' || err?.code === 'number_retired') {
+      if (['not_found', 'number_retired', 'receipt_not_generated'].includes(err?.code)) {
         load();
         return;
       }
@@ -159,8 +170,7 @@ function showFailed() {
     },
   }, '重试');
   show(
-    h('div', { class: 'alert err', id: 'receipt-error', role: 'alert' },
-      h('b', {}, '凭条没有生成。'), '保存生成记录时出错，这次没有记下，也没有凭条可打印或下载。请重试。'),
+    h('div', { class: 'alert err', id: 'receipt-error', role: 'alert' }, h('b', {}, f.head), f.text),
     h('div', { class: 'actions' }, retry, backLink()));
 }
 
@@ -178,5 +188,10 @@ async function load() {
 }
 
 document.title = TITLE;
-const failed = takeFailed();
-loadTopbar().then(() => (failed ? showFailed() : load()));
+const reprintFailed = takeFailed('boarding.reprintFailed');
+const generateFailed = takeFailed('boarding.receiptFailed');
+loadTopbar().then(() => {
+  if (reprintFailed) return showFailed('reprint');
+  if (generateFailed) return showFailed('generate');
+  return load();
+});

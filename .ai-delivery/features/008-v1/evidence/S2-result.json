@@ -1,0 +1,262 @@
+{
+  "notice2027-05-02": 201,
+  "notice2027-05-10": 201,
+  "transfer": 200,
+  "statuses": {
+    "待取": {
+      "id": "JY27TVQS0003",
+      "generate": 201,
+      "handoverGenerated": "2027-07-05T01:00:00.000Z",
+      "statusApi": "待取",
+      "reprintBtnDisabled": false,
+      "h1": "盆栽交接凭条 · JY27TVQS0003 第 1 次打印",
+      "keep": "第 1 次打印",
+      "handoverShown": "交接时点"
+    },
+    "代管": {
+      "id": "JY27TVQS0004",
+      "generate": 201,
+      "handoverGenerated": "2027-07-05T01:01:00.000Z",
+      "statusApi": "代管",
+      "reprintBtnDisabled": false,
+      "h1": "盆栽交接凭条 · JY27TVQS0004 第 1 次打印",
+      "keep": "第 1 次打印",
+      "handoverShown": "交接时点"
+    },
+    "待处置": {
+      "id": "JY27TVQS0005",
+      "generate": 201,
+      "handoverGenerated": "2027-07-05T01:02:00.000Z",
+      "statusApi": "待处置",
+      "reprintBtnDisabled": false,
+      "h1": "盆栽交接凭条 · JY27TVQS0005 第 1 次打印",
+      "keep": "第 1 次打印",
+      "handoverShown": "交接时点"
+    }
+  },
+  "concurrent": {
+    "id": "JY27TVQS0006",
+    "round1": [
+      201,
+      1,
+      201,
+      2
+    ],
+    "round2": [
+      201,
+      3,
+      201,
+      4
+    ],
+    "handover": [
+      "2027-07-01T00:00:00.000Z",
+      "2027-07-01T00:00:00.000Z"
+    ],
+    "after": {
+      "canGenerate": true,
+      "deniedReason": null,
+      "accountNursery": "TVQS",
+      "timeZone": "Asia/Shanghai",
+      "canReprint": true,
+      "reprintDeniedReason": null,
+      "reprintCount": 4,
+      "latest": {
+        "kind": "reprint",
+        "reprintNo": 4,
+        "handoverAt": "2027-07-01T00:00:00.000Z"
+      },
+      "records": [
+        {
+          "at": "2027-07-01T01:01:00.000Z",
+          "byName": "核验主管",
+          "byLogin": "test-verify-zhuguan",
+          "kind": "reprint",
+          "reprintNo": 4
+        },
+        {
+          "at": "2027-07-01T01:01:00.000Z",
+          "byName": "核验前台",
+          "byLogin": "test-verify-qiantai",
+          "kind": "reprint",
+          "reprintNo": 3
+        },
+        {
+          "at": "2027-07-01T01:00:00.000Z",
+          "byName": "核验主管",
+          "byLogin": "test-verify-zhuguan",
+          "kind": "reprint",
+          "reprintNo": 2
+        }
+      ]
+    }
+  },
+  "query": {
+    "id": "JY27TVQS0007",
+    "before": {
+      "reprintCount": 0,
+      "records": 1
+    },
+    "?x=1": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_query",
+          "message": "查询条件不合要求：x不认识。",
+          "params": [
+            {
+              "name": "x",
+              "reason": "unknown"
+            }
+          ]
+        }
+      },
+      "echoesValue": false
+    },
+    "?copies=SECRETVALUE123": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_query",
+          "message": "查询条件不合要求：copies不认识。",
+          "params": [
+            {
+              "name": "copies",
+              "reason": "unknown"
+            }
+          ]
+        }
+      },
+      "echoesValue": false
+    },
+    "?a=1&a=2": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_query",
+          "message": "查询条件不合要求：a不认识。",
+          "params": [
+            {
+              "name": "a",
+              "reason": "unknown"
+            }
+          ]
+        }
+      },
+      "echoesValue": false
+    },
+    "?a=": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_query",
+          "message": "查询条件不合要求：a不认识。",
+          "params": [
+            {
+              "name": "a",
+              "reason": "unknown"
+            }
+          ]
+        }
+      },
+      "echoesValue": false
+    },
+    "?reprint=1&x=": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_query",
+          "message": "查询条件不合要求：reprint不认识；x不认识。",
+          "params": [
+            {
+              "name": "reprint",
+              "reason": "unknown"
+            },
+            {
+              "name": "x",
+              "reason": "unknown"
+            }
+          ]
+        }
+      },
+      "echoesValue": false
+    },
+    "after": {
+      "reprintCount": 0,
+      "records": 1,
+      "latest": {
+        "kind": "generate",
+        "reprintNo": null,
+        "handoverAt": "2027-07-01T00:00:00.000Z"
+      }
+    }
+  },
+  "ac10": {
+    "id": "JY27TVQS0008",
+    "notice": 201,
+    "pause": 201,
+    "generate": 201,
+    "identical": true,
+    "receipt": {
+      "canGenerate": true,
+      "deniedReason": null,
+      "accountNursery": "TVQS",
+      "timeZone": "Asia/Shanghai",
+      "canReprint": true,
+      "reprintDeniedReason": null,
+      "reprintCount": 1,
+      "latest": {
+        "kind": "reprint",
+        "reprintNo": 1,
+        "handoverAt": "2027-07-05T00:30:00.000Z"
+      },
+      "records": [
+        {
+          "at": "2027-07-05T01:40:00.000Z",
+          "byName": "核验前台",
+          "byLogin": "test-verify-qiantai",
+          "kind": "reprint",
+          "reprintNo": 1
+        },
+        {
+          "at": "2027-07-05T00:30:00.000Z",
+          "byName": "核验前台",
+          "byLogin": "test-verify-qiantai",
+          "kind": "generate",
+          "reprintNo": null
+        }
+      ]
+    },
+    "receiptApi": {
+      "receipt": {
+        "orderId": "JY27TVQS0008",
+        "receiptNo": "PZ-JY27TVQS0008",
+        "last4": "0008",
+        "generatedAt": "2027-07-05T00:30:00.000Z",
+        "timeZone": "Asia/Shanghai",
+        "pickupDate": "2027-07-03",
+        "potCount": 2,
+        "pots": [
+          {
+            "seq": 1,
+            "diameterCm": "40"
+          },
+          {
+            "seq": 2,
+            "diameterCm": "25"
+          }
+        ],
+        "fileName": "JY27TVQS0008_hx.html",
+        "reprintNo": 1
+      }
+    },
+    "receiptApiHasCustomer": false,
+    "file": {
+      "status": 200,
+      "headers": {
+        "cd": "attachment; filename=\"JY27TVQS0008_hx.html\"; filename*=UTF-8''JY27TVQS0008_hx.html",
+        "ver": "1"
+      },
+      "hasCustomer": false
+    }
+  }
+}
