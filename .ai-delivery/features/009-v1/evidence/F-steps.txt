@@ -1,0 +1,11 @@
+记通知 2026-10-02: 201
+记通知 2026-10-10: 201
+转待处置 200 {"order":{"id":"JY26TVQS0013","status":{"code":"pending_disposal","label":"待处置","transferredOn":"2027-01-01","transferre
+[test-verify-qiantai] JY26TVQS0010（在养）：点 R1 链接下载 JY26TVQS0010_hx_R1.html，5961 字节，含“第 1 次打印”=true
+[test-verify-qiantai] JY26TVQS0011（待取）：点 R1 链接下载 JY26TVQS0011_hx_R1.html，5962 字节，含“第 1 次打印”=true
+[test-verify-qiantai] JY26TVQS0012（代管）：点 R1 链接下载 JY26TVQS0012_hx_R1.html，5962 字节，含“第 1 次打印”=true
+[test-verify-qiantai] JY26TVQS0013（待处置）：点 R1 链接下载 JY26TVQS0013_hx_R1.html，5961 字节，含“第 1 次打印”=true
+[test-verify-zhuguan] JY26TVQS0010（在养）：点 R1 链接下载 JY26TVQS0010_hx_R1.html，5961 字节，含“第 1 次打印”=true
+[test-verify-zhuguan] JY26TVQS0011（待取）：点 R1 链接下载 JY26TVQS0011_hx_R1.html，5962 字节，含“第 1 次打印”=true
+[test-verify-zhuguan] JY26TVQS0012（代管）：点 R1 链接下载 JY26TVQS0012_hx_R1.html，5962 字节，含“第 1 次打印”=true
+[test-verify-zhuguan] JY26TVQS0013（待处置）：点 R1 链接下载 JY26TVQS0013_hx_R1.html，5961 字节，含“第 1 次打印”=true

@@ -1,0 +1,24 @@
+{
+ "file": "A-record-download-JY26TVQS0003_hx_R1.html",
+ "title": "〔寄养〕盆栽交接凭条 · JY26TVQS0003",
+ "scripts": 0,
+ "buttons": 0,
+ "externalRequests": [],
+ "marks": [
+  "第 1 次打印",
+  "第 1 次打印"
+ ],
+ "text": "留存联 · 苗圃留存\nPZ-JY26TVQS0003\n盆栽交接凭条\n第 1 次打印\n交接时点\n2027年1月1日 05:22\n寄养单号\nJY26TVQS0003\n盆数\n2 盆\n每盆盆径\n第 1 盆\n30 厘米\n第 2 盆\n42 厘米\n沿此撕开\n交接联 · 客户保留\n第 1 次打印\n单号后四位\n0003\n约定取回日\n2027年1月20日\n凭此联取回盆栽，遗失请到前台补打"
+}
+{
+ "file": "A-record-download-JY26TVQS0003_hx_R2.html",
+ "title": "〔寄养〕盆栽交接凭条 · JY26TVQS0003",
+ "scripts": 0,
+ "buttons": 0,
+ "externalRequests": [],
+ "marks": [
+  "第 2 次打印",
+  "第 2 次打印"
+ ],
+ "text": "留存联 · 苗圃留存\nPZ-JY26TVQS0003\n盆栽交接凭条\n第 2 次打印\n交接时点\n2027年1月1日 05:22\n寄养单号\nJY26TVQS0003\n盆数\n2 盆\n每盆盆径\n第 1 盆\n30 厘米\n第 2 盆\n42 厘米\n沿此撕开\n交接联 · 客户保留\n第 2 次打印\n单号后四位\n0003\n约定取回日\n2027年1月20日\n凭此联取回盆栽，遗失请到前台补打"
+}

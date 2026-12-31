@@ -1,0 +1,22 @@
+AC8：JY26TVQS0014 生成 1 次、重打 4 次（X-Test-Now 08:00 起每次加 1 分钟）
+AC-103 15 条：JY26TVQS0015 生成 1 次、重打 14 次（X-Test-Now 08:00 起每次加 1 分钟）
+8 条：JY26TVQS0016 生成 1 次、重打 7 次（X-Test-Now 08:00 起每次加 1 分钟）
+
+[AC8] JY26TVQS0014 计数=共 5 条；行：
+  2027年1月1日 08:04 重打 · 第 4 次打印 核验前台（test-verify-qiantai） 下载 JY26TVQS0014_hx_R4.html
+  2027年1月1日 08:03 重打 · 第 3 次打印 核验前台（test-verify-qiantai） 下载 JY26TVQS0014_hx_R3.html
+  2027年1月1日 08:02 重打 · 第 2 次打印 核验前台（test-verify-qiantai） 下载 JY26TVQS0014_hx_R2.html
+  2027年1月1日 08:01 重打 · 第 1 次打印 核验前台（test-verify-qiantai） 下载 JY26TVQS0014_hx_R1.html
+  2027年1月1日 08:00 生成 核验前台（test-verify-qiantai） —
+  整页含“只保留最近 3 条”=false；#records-note=生成和重打的记录全部保留，最近的在前。每次重打都留一份底，下载到的是那一次给出的凭条原样，不会被后来的重打或生成替换；2027 年 1 月 1 日以前的重打没有留底，不能下载。生成的凭条不另存留底，最近一次给出的凭条请在凭条页“下载留底”。
+  下载 R1：JY26TVQS0014_hx_R1.html，标记=1,1
+  下载 R2：JY26TVQS0014_hx_R2.html，标记=2,2
+  下载 R3：JY26TVQS0014_hx_R3.html，标记=3,3
+  下载 R4：JY26TVQS0014_hx_R4.html，标记=4,4
+
+[15 条] JY26TVQS0015 计数=共 15 条，表格外层 {"cls":"table-wrap rec-many","sh":1300,"ch":420,"rows":15,"overflowY":"auto"}，分页/折叠控件 0 个
+  第一行：2027年1月1日 08:14 重打 · 第 14 次打印 核验前台（test-verify-qiantai） 下载 JY26TVQS0015_hx_R14.html；最后一行：2027年1月1日 08:00 生成 核验前台（test-verify-qiantai） —
+  滚到底后：{"wrapTop":240.4375,"thTop":240.4375,"scrollTop":880}（表头上沿应等于区域上沿）
+
+[8 条] JY26TVQS0016 计数=共 8 条，表格外层 {"cls":"table-wrap","sh":711,"ch":711,"rows":8,"overflowY":"auto"}，分页/折叠控件 0 个
+  第一行：2027年1月1日 08:07 重打 · 第 7 次打印 核验前台（test-verify-qiantai） 下载 JY26TVQS0016_hx_R7.html；最后一行：2027年1月1日 08:00 生成 核验前台（test-verify-qiantai） —

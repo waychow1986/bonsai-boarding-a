@@ -1,0 +1,136 @@
+{
+  "before": {
+    "canGenerate": true,
+    "deniedReason": null,
+    "accountNursery": "TVQS",
+    "timeZone": "Asia/Shanghai",
+    "canReprint": true,
+    "reprintDeniedReason": null,
+    "reprintCount": 3,
+    "latest": {
+      "kind": "generate",
+      "reprintNo": null,
+      "handoverAt": "2026-12-31T21:23:26.026Z"
+    },
+    "copiesSince": "2027-01-01",
+    "records": [
+      {
+        "at": "2026-12-31T21:23:26.026Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "generate",
+        "reprintNo": null,
+        "idAt": "JY26TVQS0003",
+        "copy": null,
+        "copyFileName": null
+      },
+      {
+        "at": "2026-12-31T21:23:24.611Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "reprint",
+        "reprintNo": 3,
+        "idAt": "JY26TVQS0003",
+        "copy": "kept",
+        "copyFileName": "JY26TVQS0003_hx_R3.html"
+      },
+      {
+        "at": "2026-12-31T21:22:55.161Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "reprint",
+        "reprintNo": 2,
+        "idAt": "JY26TVQS0003",
+        "copy": "kept",
+        "copyFileName": "JY26TVQS0003_hx_R2.html"
+      },
+      {
+        "at": "2026-12-31T21:22:53.661Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "reprint",
+        "reprintNo": 1,
+        "idAt": "JY26TVQS0003",
+        "copy": "kept",
+        "copyFileName": "JY26TVQS0003_hx_R1.html"
+      },
+      {
+        "at": "2026-12-31T21:22:52.164Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "generate",
+        "reprintNo": null,
+        "idAt": "JY26TVQS0003",
+        "copy": null,
+        "copyFileName": null
+      }
+    ]
+  },
+  "after": {
+    "canGenerate": true,
+    "deniedReason": null,
+    "accountNursery": "TVQS",
+    "timeZone": "Asia/Shanghai",
+    "canReprint": true,
+    "reprintDeniedReason": null,
+    "reprintCount": 3,
+    "latest": {
+      "kind": "generate",
+      "reprintNo": null,
+      "handoverAt": "2026-12-31T21:23:26.026Z"
+    },
+    "copiesSince": "2027-01-01",
+    "records": [
+      {
+        "at": "2026-12-31T21:23:26.026Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "generate",
+        "reprintNo": null,
+        "idAt": "JY26TVQS0003",
+        "copy": null,
+        "copyFileName": null
+      },
+      {
+        "at": "2026-12-31T21:23:24.611Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "reprint",
+        "reprintNo": 3,
+        "idAt": "JY26TVQS0003",
+        "copy": "kept",
+        "copyFileName": "JY26TVQS0003_hx_R3.html"
+      },
+      {
+        "at": "2026-12-31T21:22:55.161Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "reprint",
+        "reprintNo": 2,
+        "idAt": "JY26TVQS0003",
+        "copy": "kept",
+        "copyFileName": "JY26TVQS0003_hx_R2.html"
+      },
+      {
+        "at": "2026-12-31T21:22:53.661Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "reprint",
+        "reprintNo": 1,
+        "idAt": "JY26TVQS0003",
+        "copy": "kept",
+        "copyFileName": "JY26TVQS0003_hx_R1.html"
+      },
+      {
+        "at": "2026-12-31T21:22:52.164Z",
+        "byName": "核验前台",
+        "byLogin": "test-verify-qiantai",
+        "kind": "generate",
+        "reprintNo": null,
+        "idAt": "JY26TVQS0003",
+        "copy": null,
+        "copyFileName": null
+      }
+    ]
+  }
+}

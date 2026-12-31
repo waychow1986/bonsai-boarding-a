@@ -1,0 +1,26 @@
+成功 T/1 → 200 X-Receipt-Ver=1 CT=text/html; charset=utf-8 CD=attachment; filename="JY26TVQS0018_hx_R1.html"; filename*=UTF-8''JY26TVQS0018_hx_R1.html 正文=[凭条 HTML 5961 字节]
+AC-105 T/5（只重打 2 次） → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"receipt_reprint_not_found","message":"寄养单 JY26TVQS0018 没有第 5 次重打的记录。"}}
+AC-109 A/3（A 重打 1 次，B 重打 3 次） → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"receipt_reprint_not_found","message":"寄养单 JY26TVQS0006 没有第 3 次重打的记录。"}}
+n=0 → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"receipt_reprint_not_found","message":"寄养单 JY26TVQS0018 没有这一次重打的记录（第几次须为正整数）。"}}
+n=abc → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"receipt_reprint_not_found","message":"寄养单 JY26TVQS0018 没有这一次重打的记录（第几次须为正整数）。"}}
+n=01 → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"receipt_reprint_not_found","message":"寄养单 JY26TVQS0018 没有这一次重打的记录（第几次须为正整数）。"}}
+n=1234567890 → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"receipt_reprint_not_found","message":"寄养单 JY26TVQS0018 没有这一次重打的记录（第几次须为正整数）。"}}
+n=%E8%AF%B7%E8%87%B4%E7%94%B5 → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"receipt_reprint_not_found","message":"寄养单 JY26TVQS0018 没有这一次重打的记录（第几次须为正整数）。"}}
+路径编码不合法 n=%E0 → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"not_found","message":"找不到该资源。"}}
+单号不存在 → 404 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"not_found","message":"寄养单不存在。"}}
+AC-108 ?x=1 → 400 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"invalid_query","message":"查询条件不合要求：x不认识。","params":[{"name":"x","reason":"unknown"}]}}
+AC-108 ?n= → 400 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"invalid_query","message":"查询条件不合要求：n不认识。","params":[{"name":"n","reason":"unknown"}]}}
+AC-108 ?n=2&n=2 → 400 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"invalid_query","message":"查询条件不合要求：n不认识。","params":[{"name":"n","reason":"unknown"}]}}
+AC-108 ?n=abc → 400 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"invalid_query","message":"查询条件不合要求：n不认识。","params":[{"name":"n","reason":"unknown"}]}}
+AC-111 未登录 → 401 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+AC-111 未登录 + ?x=1 → 401 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"unauthenticated","message":"请先登录。登录后才能查看寄养单。"}}
+对照 现有 /receipt/file ?x=1 → 400 X-Receipt-Ver=1 CT=application/json; charset=utf-8 CD=- 正文={"error":{"code":"invalid_query","message":"查询条件不合要求：x不认识。","params":[{"name":"x","reason":"unknown"}]}}
+A 详情 reprintCount=1；B 的单号出现在 A/3 响应中？见上
+未登录打开下载页 → 302 Location=/login?reason=required&next=%2Forders%2FJY26TVQS0018%2Freceipt-reprints%2F1
+页面 /orders/JY26TVQS0018/receipt-reprints/5：标题=〔寄养〕下载凭条留底 · JY26TVQS0018 · 第 5 次重打；寄养单 › JY26TVQS0018 › 凭条留底 | 没有这条重打记录 | 寄养单 JY26TVQS0018 没有第 5 次重打的记录。 | 返回寄养单详情
+页面 /orders/JY26TVQS0006/receipt-reprints/3：标题=〔寄养〕下载凭条留底 · JY26TVQS0006 · 第 3 次重打；寄养单 › JY26TVQS0006 › 凭条留底 | 没有这条重打记录 | 寄养单 JY26TVQS0006 没有第 3 次重打的记录。 | 返回寄养单详情
+页面 /orders/JY26TVQS0018/receipt-reprints/abc：标题=〔寄养〕下载凭条留底 · JY26TVQS0018；寄养单 › JY26TVQS0018 › 凭条留底 | 没有这条重打记录 | 寄养单 JY26TVQS0018 没有这一次重打的记录（第几次须为正整数）。 | 返回寄养单详情
+页面 /orders/JY26TVQS9999/receipt-reprints/1：标题=〔寄养〕下载凭条留底 · JY26TVQS9999 · 第 1 次重打；寄养单 › JY26TVQS9999 › 凭条留底 | 没有这张寄养单 | 没有这张寄养单，请检查单号。 | 返回寄养单详情
+以上页面下载事件 0 次
+未登录浏览器打开下载页 → https://cand-ec05077b7041.eastus2.cloudapp.azure.com/login?reason=required&next=%2Forders%2FJY26TVQS0018%2Freceipt-reprints%2F1
+登录后 → https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0018/receipt-reprints/1，得到下载 JY26TVQS0018_hx_R1.html；页面：寄养单 › JY26TVQS0018 › 凭条留底 | 已下载凭条留底 | 已下载 JY26TVQS0018_hx_R1.html。下载不算生成或重打，凭条记录与重打次数不变。 | 再下载一次 | 返回寄养单详情

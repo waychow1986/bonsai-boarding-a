@@ -1,0 +1,19 @@
+[AC-101 页面部分] JY26TVQS0018：浏览器端拦截第一次重打请求返回 500。页面 https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0018/receipt：
+寄养单 › JY26TVQS0018 › 交接凭条
+凭条没有重打。保存重打记录和留底时出错，这次没有记下，也没有留底，重打次数不变，没有凭条可打印或下载。请重试。
+重试
+返回寄养单详情
+#receipt-error=凭条没有重打。保存重打记录和留底时出错，这次没有记下，也没有留底，重打次数不变，没有凭条可打印或下载。请重试。
+出错后详情：records 2→2，reprintCount 1→1
+点“重试”：已重打凭条（第 2 次打印）。交接时点仍为 2027年1月1日 05:26，已记入这张单的凭条生成记录，并留了一份底（JY26TVQS0018_hx_R2.html），以后可在记录里再下载这一次的凭条。请打印后交给客户。
+重试后详情：共 共 3 条，R2 链接 1 个
+
+[AC-102 页面部分] 拦截第一次按记录下载返回 500：地址 https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0018/receipt-reprints/1，标题 〔寄养〕下载凭条留底 · JY26TVQS0018 · 第 1 次重打，下载事件 0；
+寄养单 › JY26TVQS0018 › 凭条留底
+没有下载到凭条
+
+读取这一次的留底时出错，请稍后再试。凭条记录与重打次数不变。
+
+返回寄养单详情
+点“返回寄养单详情”→ https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0018；records 3→3，reprintCount 2→2
+再点 R1 下载成功：JY26TVQS0018_hx_R1.html

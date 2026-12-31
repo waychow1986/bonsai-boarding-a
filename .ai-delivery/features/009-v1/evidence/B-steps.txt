@@ -1,0 +1,8 @@
+续用 AC1 的单 JY26TVQS0003；此前 R1 下载 sha256 297ccf83a978dda3d4f9d144f6bbf11d12f946c90e3a788e7e291a656d6e2431
+第 3 次重打提示：已重打凭条（第 3 次打印）。交接时点仍为 2027年1月1日 05:22，已记入这张单的凭条生成记录，并留了一份底（JY26TVQS0003_hx_R3.html），以后可在记录里再下载这一次的凭条。请打印后交给客户。
+再点“生成凭条”提示：已生成凭条，交接时点 2027年1月1日 05:23，已记入这张单的凭条生成记录。
+凭条页“下载留底”：JY26TVQS0003_hx.html，含“次打印”=false（应为生成的凭条，不含）
+再下载 R1：JY26TVQS0003_hx_R1.html sha256 297ccf83a978dda3d4f9d144f6bbf11d12f946c90e3a788e7e291a656d6e2431；与第一次相同=true
+下载 R3：JY26TVQS0003_hx_R3.html，标记 3,3
+下载前 records=5、reprintCount=3、latest={"kind":"generate","reprintNo":null,"handoverAt":"2026-12-31T21:23:26.026Z"}；下载（页面 2 次 + 接口 3 次）后 records=5、reprintCount=3、latest={"kind":"generate","reprintNo":null,"handoverAt":"2026-12-31T21:23:26.026Z"}
+下载后再取 /receipt/file：与下载前的“下载留底”相同=true

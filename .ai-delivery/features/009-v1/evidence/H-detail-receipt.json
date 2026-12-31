@@ -1,0 +1,57 @@
+{
+  "canGenerate": true,
+  "deniedReason": null,
+  "accountNursery": "TVQS",
+  "timeZone": "Asia/Shanghai",
+  "canReprint": true,
+  "reprintDeniedReason": null,
+  "reprintCount": 3,
+  "latest": {
+    "kind": "reprint",
+    "reprintNo": 3,
+    "handoverAt": "2026-12-28T02:00:00.000Z"
+  },
+  "copiesSince": "2027-01-01",
+  "records": [
+    {
+      "at": "2026-12-31T21:26:17.054Z",
+      "byName": "核验前台",
+      "byLogin": "test-verify-qiantai",
+      "kind": "reprint",
+      "reprintNo": 3,
+      "idAt": "JY26TVQS0017",
+      "copy": "kept",
+      "copyFileName": "JY26TVQS0017_hx_R3.html"
+    },
+    {
+      "at": "2026-12-30T02:00:00.000Z",
+      "byName": "上线前记录",
+      "byLogin": "test-legacy",
+      "kind": "reprint",
+      "reprintNo": 2,
+      "idAt": null,
+      "copy": "none",
+      "copyFileName": null
+    },
+    {
+      "at": "2026-12-29T02:00:00.000Z",
+      "byName": "上线前记录",
+      "byLogin": "test-legacy",
+      "kind": "reprint",
+      "reprintNo": 1,
+      "idAt": null,
+      "copy": "none",
+      "copyFileName": null
+    },
+    {
+      "at": "2026-12-28T02:00:00.000Z",
+      "byName": "上线前记录",
+      "byLogin": "test-legacy",
+      "kind": "generate",
+      "reprintNo": null,
+      "idAt": null,
+      "copy": null,
+      "copyFileName": null
+    }
+  ]
+}

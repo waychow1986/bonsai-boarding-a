@@ -1,0 +1,29 @@
+TVQS 在养单 JY26TVQS0006：前台生成并重打 1 次
+另一张 JY26TVQS0007 生成、重打后转到 TVLS，新单号 JY26TVLS0003
+
+[财务 test-verify-caiwu] 打开 JY26TVQS0006 详情：下载按钮 1 个 disabled=true title=财务账号只能查看，不能下载凭条。；下载链接 0 个；#download-deny-note=下载凭条：财务账号只能查看，不能下载凭条。
+  #action-notes=财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条、重打凭条、下载凭条。
+  直接打开下载地址：寄养单 › JY26TVQS0006 › 凭条留底 | 不能下载凭条 | 财务账号只能查看，不能下载凭条。 | 没有下载到文件；凭条记录与重打次数不变。 | 返回寄养单详情
+  接口 按记录下载 403 ver=1 {"error":{"code":"receipt_not_allowed","message":"财务账号只能查看，不能下载凭条。","reason":"finance"}}
+  接口 现有下载留底 403 {"error":{"code":"receipt_not_allowed","message":"财务账号只能查看，不能生成凭条。","reason":"finance"}}
+  reason 相同=true；按记录下载正文含盆径/日期=false
+
+[前台·无所属苗圃 test-verify-qiantai-wu] 打开 JY26TVQS0006 详情：下载按钮 1 个 disabled=true title=你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。；下载链接 0 个；#download-deny-note=下载凭条：你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。
+  直接打开下载地址：寄养单 › JY26TVQS0006 › 凭条留底 | 不能下载凭条 | 你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。 | 没有下载到文件；凭条记录与重打次数不变。 | 返回寄养单详情
+  接口 按记录下载 403 ver=1 {"error":{"code":"receipt_not_allowed","message":"你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。","reason":"no_nursery"}}
+  接口 现有下载留底 403 {"error":{"code":"receipt_not_allowed","message":"你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。","reason":"no_nursery"}}
+  reason 相同=true；按记录下载正文含盆径/日期=false
+
+[主管·无所属苗圃 test-verify-zhuguan-wu] 打开 JY26TVQS0006 详情：下载按钮 1 个 disabled=true title=你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。；下载链接 0 个；#download-deny-note=下载凭条：你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。
+  直接打开下载地址：寄养单 › JY26TVQS0006 › 凭条留底 | 不能下载凭条 | 你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。 | 没有下载到文件；凭条记录与重打次数不变。 | 返回寄养单详情
+  接口 按记录下载 403 ver=1 {"error":{"code":"receipt_not_allowed","message":"你的账号没有登记所属苗圃，不能下载凭条。请联系运维为账号登记所属苗圃。","reason":"no_nursery"}}
+  接口 现有下载留底 403 {"error":{"code":"receipt_not_allowed","message":"你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。","reason":"no_nursery"}}
+  reason 相同=true；按记录下载正文含盆径/日期=false
+
+[主管·所属 TVQS，单在 TVLS test-verify-zhuguan] 打开 JY26TVLS0003 详情：下载按钮 1 个 disabled=true title=这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。；下载链接 0 个；#download-deny-note=下载凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。
+  直接打开下载地址：寄养单 › JY26TVLS0003 › 凭条留底 | 不能下载凭条 | 这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。 | 没有下载到文件；凭条记录与重打次数不变。 | 返回寄养单详情
+  接口 按记录下载 403 ver=1 {"error":{"code":"receipt_not_allowed","message":"这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。","reason":"other_nursery","orderNursery":"TVLS","accountNursery":"TVQS"}}
+  接口 现有下载留底 403 {"error":{"code":"receipt_not_allowed","message":"这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。","reason":"other_nursery","orderNursery":"TVLS","accountNursery":"TVQS"}}
+  reason 相同=true；按记录下载正文含盆径/日期=false
+
+被拒前后 JY26TVQS0006：records 2→2，reprintCount 1→1
