@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "按计划实现重打逐次留底：重打同一事务内存当时单号与下载文件全文，新增按记录下载接口与下载页，详情页记录全部保留并加“留底”列，另加只供测试的补上线前记录入口与文档。本会话实测：静态检查、构建通过；单元 254/254（约 1.7 秒）；集成全量 173/173（约 35 秒）；端到端只跑了新写的 receipt-copy 与改动过的 receipt、receipt-reprint、finance 四个文件，共 40 个，对着本机 localhost 和 dev 库。第一轮 39 过 1 失败：E-R9 在 4 个 worker 并行时失败，没有留下错误详情；之后单独跑一次、整组再跑两次都是 40/40（约 16 秒），原因没有查明。未运行：全量端到端、其余已有 e2e 文件；没有在测试环境验证。",
+  "asks": [],
+  "outputs": [
+    "src/db/schema.sql",
+    "src/db/repo.mjs",
+    "src/domain/receipt.mjs",
+    "src/web/js/receipt-doc.mjs",
+    "src/web/js/pause-text.mjs",
+    "src/server/app.mjs",
+    "src/server/views.mjs",
+    "src/server/routes/receipts.mjs",
+    "src/server/routes/orders.mjs",
+    "src/server/routes/pages.mjs",
+    "src/server/routes/test-hooks.mjs",
+    "src/web/js/order.mjs",
+    "src/web/js/receipt.mjs",
+    "src/web/receipt-copy.html",
+    "src/web/js/receipt-copy.mjs",
+    "src/web/style.css",
+    "tests/receipt-copy.test.mjs",
+    "tests/receipt.test.mjs",
+    "tests/receipt-doc.test.mjs",
+    "tests-integration/receipt-copy.test.mjs",
+    "tests-integration/receipt.test.mjs",
+    "tests-integration/receipt-reprint.test.mjs",
+    "e2e/receipt-copy.spec.mjs",
+    "e2e/support.mjs",
+    "e2e/receipt.spec.mjs",
+    "e2e/receipt-reprint.spec.mjs",
+    "e2e/finance.spec.mjs",
+    "docs/api.md",
+    "README.md",
+    ".ai-delivery/features/009-v1/reports/implementation.md",
+    ".ai-delivery/features/009-v1/reports/screenshots/"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "记录超过 8 条时不加原型里“共 N 条，全部列出，不分页、不折叠。”那行表下文字，只在标题旁写“共 N 条”",
+        "note": "这是偏离原型之处。计划 6.1 列出的表下各行不含这一句，条数已在标题旁显示。"
+      },
+      {
+        "title": "“留底”格允许折行：“下载”后另起一行写文件名，文件名过长时在单元格内断行",
+        "note": "原型 CSS 写的是 nowrap，但右栏较窄时文件名会被截掉，与 LF-002“文件名完整可见”不符；改后画面与原型一致。"
+      },
+      {
+        "title": "手机宽（≤640px）时记录表的时刻与类别标签可以折行、单元格边距收窄，四列都在卡片内，不用左右滑动",
+        "note": "按这类产品的惯例做的辅助显示；E-C15 守护。"
+      },
+      {
+        "title": "详情页点“下载”后，取文件期间 #copy-download-status 显示“正在下载…”，成功后显示“已下载 {文件名}。”",
+        "note": "辅助显示；“正在下载…”沿用凭条页“下载留底”的写法。"
+      },
+      {
+        "title": "补上线前记录的测试入口，计划没写出的校验消息自行定为：“records 须为 1～20 项的数组。”“kind 只能是 generate 或 reprint。”“at（或 handoverAt）须为带时区的 ISO 8601 时刻。”；生成项带的 handoverAt 忽略",
+        "note": "只在测试环境开放；见 docs/api.md 第 6 节。"
+      }
+    ],
+    "smokeUpdates": [
+      {
+        "id": "SMK-012",
+        "command": "npm ci && npx playwright test e2e/receipt.spec.mjs",
+        "reason": "命令不变，验证的内容变了：E-4 原来断言记录表只留最近 3 条、最早那次不显示，现在断言 4 条全部列出；表头多“留底”列，生成行末尾为“—”；表下说明改为 recordsNote(copiesSince)。E-9 的类别格另含“当时单号 {原单号}”。（009 FR-005、FR-008、FR-010～FR-012）"
+      },
+      {
+        "id": "SMK-013",
+        "command": "npm ci && npx playwright test e2e/receipt-reprint.spec.mjs",
+        "reason": "命令不变，验证的内容变了：E-R2 原来断言只剩最近 3 条且生成行不显示，现在断言 5 条全部列出，重打行末尾为“下载 {单号}_hx_R{N}.html”，生成行在最后、为“—”；重打成功提示含留底文件名；E-R4 已结束单子的记录区说明改为新句（009 FR-005、FR-014、FR-028）。"
+      }
+    ]
+  }
+}

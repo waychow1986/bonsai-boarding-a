@@ -33,13 +33,13 @@ test('AC10：财务能看列表与详情、办理按钮禁用、办理页只有�
     for (const name of ['登记出园', '办理续寄', '转苗圃', '作废']) {
       await expect(page.getByRole('button', { name })).toBeDisabled();
     }
-    await expect(page.locator('#action-notes')).toHaveText('财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条、重打凭条。');
+    await expect(page.locator('#action-notes')).toHaveText('财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条、重打凭条、下载凭条。');
     await expect(page.getByRole('button', { name: '生成凭条' })).toBeDisabled();
     await expect(page.getByRole('button', { name: '重打凭条' })).toBeDisabled();
     const records = page.getByRole('region', { name: '凭条生成记录' });
     const tz = (await apiGet(ctx, `/api/v1/orders/${id}`)).body.receipt.timeZone;
     await expect(records.getByRole('table', { name: '凭条生成记录' }).locator('tbody tr'))
-      .toHaveText([`${handoverText('2027-06-20T01:15:00Z', tz)}生成${front.name}（${front.login}）`]);
+      .toHaveText([`${handoverText('2027-06-20T01:15:00Z', tz)}生成${front.name}（${front.login}）—`]);
     await expect(records.locator('button, a')).toHaveCount(0);
     await expect(page.locator('#notice-date')).toHaveCount(0);
     await expect(page.getByRole('link', { name: '登记参展暂停' })).toHaveCount(0);

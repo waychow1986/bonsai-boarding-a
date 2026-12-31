@@ -1,7 +1,7 @@
 // 007 计划 4.1、4.3；008 计划 4.1、4.3（U-R1、U-R2）：能否生成凭条（U-1）与凭条内容（U-2）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { receiptDenied, reprintDenied, receiptView, receiptFileName, RECEIPT_KEEP } from '../src/domain/receipt.mjs';
+import { receiptDenied, reprintDenied, receiptView, receiptFileName } from '../src/domain/receipt.mjs';
 
 // 进园 2027-06-01、约定取回 2027-07-20：7/19 在养，7/20 待取，代管从 7/26 起（2027-03-01～08-31 为 +6 天）
 const base = {
@@ -14,10 +14,6 @@ const sup = { role: 'supervisor', nursery: 'QS' };
 const voided = { ...base, voidedOn: '2027-06-10' };
 const closed = { ...base, checkOut: '2027-06-02' };
 const other = { ...base, nursery: 'LS' };
-
-test('保留最近 3 次', () => {
-  assert.equal(RECEIPT_KEEP, 3);
-});
 
 test('U-1 可生成：本苗圃在养、待取、代管、待处置', () => {
   for (const acc of [front, sup]) {

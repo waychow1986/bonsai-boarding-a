@@ -369,3 +369,23 @@ span.gtag { cursor: default; }
 .receipt-latest .small { margin-top: 4px; }
 .reprint-hint p { margin: 0; font-size: 13px; }
 .page-head h1 .tag.rp { vertical-align: middle; }
+
+/* 009：凭条生成记录的“留底”列、当时单号、记录多时区域内滚动（表头固定）、按记录下载页 */
+.receipt-records .meter { font-size: 12px; font-weight: 400; color: #6b7780; }
+.receipt-records .table-wrap td.copy-cell { white-space: normal; min-width: 9em; }
+.receipt-records a.dl { font-size: 13px; }
+/* 文件名完整可见（LF-002）：照原型，“下载”后换行写文件名，文件名过长时在单元格内断行 */
+.receipt-records a.dl .fname { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; word-break: break-all; }
+.receipt-records .copy-cell .btn { padding: 2px 10px; font-size: 12px; }
+.receipt-records .no-copy { color: #7a6a4a; }
+.receipt-records .then-id { margin-top: 2px; }
+.receipt-records .rec-many { max-height: 420px; overflow-y: auto; }
+.receipt-records .rec-many thead th { position: sticky; top: 0; background: #f6f8f7; box-shadow: inset 0 -1px 0 #e6eae8; z-index: 1; }
+.receipt-records .deny-dl { color: #8d1c1c; }
+/* 009 手机竖屏（LF-002、E-C15）：四列都在卡片内显示，“留底”列不必左右滑动：时刻、类别标签可折行，单元格边距收窄 */
+@media (max-width: 640px) {
+  .receipt-records .table-wrap th, .receipt-records .table-wrap td { padding: 8px 6px; }
+  .receipt-records .table-wrap td.dates { white-space: normal; min-width: 5.5em; }
+  .receipt-records td .tag { white-space: normal; }
+  .receipt-records .table-wrap td.copy-cell { min-width: 7.5em; }
+}

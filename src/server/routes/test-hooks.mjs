@@ -16,6 +16,14 @@ const ROLES = ['front', 'supervisor', 'finance'];
 
 const invalid = (res, message) => sendError(res, 422, 'validation_failed', message);
 
+/** 带时区的 ISO 8601 时刻（009 计划 7.6）；不合要求时 null。 */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+function instant(value) {
+  if (typeof value !== 'string' || !ISO_INSTANT.test(value)) return null;
+  const t = new Date(value);
+  return Number.isNaN(t.getTime()) ? null : t;
+}
+
 export const testHookRoutes = [
   {
     method: 'POST', path: '/api/test/accounts', auth: 'test', query: [],
@@ -102,6 +110,31 @@ export const testHookRoutes = [
       }
       if (r.forbidden) return invalid(res, FATAL.notTestNursery);
       return sendJson(res, 200, formatResult(plan.rows.length, r.written, r.problems));
+    },
+  },
+  {
+    // 009 计划 7.6：给测试苗圃的单子补“上线前”的生成与重打记录（没有留底），供 AC9 的核验造数。
+    // 技术负责人限定（DC-HT-DLV-20261231-EC05077B7041-0001）：只在测试环境、沿用测试令牌、只碰测试苗圃、不能给已有上线后记录的单子补。
+    method: 'POST', path: '/api/test/orders/:id/legacy-receipt-records', auth: 'test', query: [],
+    async handler({ req, res, pool, config, params }) {
+      const body = await readJsonBody(req);
+      const list = body.records;
+      if (!Array.isArray(list) || list.length < 1 || list.length > 20) return invalid(res, 'records 须为 1～20 项的数组。');
+      const items = [];
+      for (const r of list) {
+        if (r?.kind !== 'generate' && r?.kind !== 'reprint') return invalid(res, "kind 只能是 generate 或 reprint。");
+        const at = instant(r.at);
+        if (!at) return invalid(res, 'at 须为带时区的 ISO 8601 时刻。');
+        let handoverAt = null;
+        if (r.kind === 'reprint' && r.handoverAt !== undefined) {
+          handoverAt = instant(r.handoverAt);
+          if (!handoverAt) return invalid(res, 'handoverAt 须为带时区的 ISO 8601 时刻。');
+        }
+        items.push({ kind: r.kind, at, handoverAt });
+      }
+      const r = await repo.seedLegacyReceiptRecords(pool, params.id, items, { allowNursery: (n) => TEST_NURSERY.test(n), timeZone: config.timeZone });
+      if (r.error) return invalid(res, r.error);
+      return sendJson(res, 201, { records: r.records, reprintCount: r.reprintCount });
     },
   },
   {

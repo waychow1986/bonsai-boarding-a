@@ -255,3 +255,24 @@ CREATE TABLE IF NOT EXISTS receipt_counters (
   order_id text PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
   reprint_count integer NOT NULL CHECK (reprint_count >= 1)
 );
+
+-- ---------- 009：重打凭条逐次留底（009 编码计划第 3 节）。可重复执行。 ----------
+-- order_id_at：记下这条记录时这张单的单号。不加外键，也不随转苗圃级联改号；009 之前的行为空。
+-- copy_html：重打留底，即这次重打的下载文件全文（含内嵌样式），写入后不再修改；生成记录与 009 之前的重打为空。
+ALTER TABLE receipt_records ADD COLUMN IF NOT EXISTS order_id_at text NULL;
+ALTER TABLE receipt_records ADD COLUMN IF NOT EXISTS copy_html text NULL;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'receipt_records'::regclass AND conname = 'receipt_records_copy_shape') THEN
+    ALTER TABLE receipt_records ADD CONSTRAINT receipt_records_copy_shape CHECK (
+      copy_html IS NULL OR (kind = 'reprint' AND order_id_at IS NOT NULL AND length(copy_html) > 0));
+  END IF;
+END $$;
+
+-- 本功能上线的时刻：迁移第一次执行时写入一行，以后不再改（页面上的“{上线日}”）。
+CREATE TABLE IF NOT EXISTS receipt_copy_launch (
+  id boolean PRIMARY KEY DEFAULT true CHECK (id),
+  launched_at timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO receipt_copy_launch DEFAULT VALUES ON CONFLICT (id) DO NOTHING;

@@ -38,7 +38,8 @@ function match(method, pathname) {
     try {
       route.names.forEach((name, i) => { params[name] = decodeURIComponent(m[i + 1]); });
     } catch {
-      return { route: null, pathMatched: true, badPath: true };
+      // 路径段的百分号编码不合法（009 计划 4.4）：带回已匹配的路由，以便先写入它声明的固定响应头
+      return { route: null, pathMatched: true, badPath: true, badRoute: route };
     }
     return { route, params };
   }
@@ -89,9 +90,12 @@ export function createApp({ pool, config, log, systemNow = () => new Date() }) {
       return sendError(res, 404, 'not_found', '找不到该资源。');
     }
 
-    const { route, params, pathMatched, badPath } = match(method, url.pathname);
+    const { route, params, pathMatched, badPath, badRoute } = match(method, url.pathname);
     if (!route) {
-      if (badPath) return sendError(res, 404, 'not_found', '找不到该资源。');
+      if (badPath) {
+        for (const [name, value] of Object.entries(badRoute.headers ?? {})) res.setHeader(name, value);
+        return sendError(res, 404, 'not_found', '找不到该资源。');
+      }
       return pathMatched
         ? sendError(res, 405, 'method_not_allowed', '不支持该请求方法。')
         : sendError(res, 404, 'not_found', '找不到该资源。');

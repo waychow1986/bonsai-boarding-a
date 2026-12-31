@@ -3,7 +3,7 @@
 
 import { h, append, clear, enc, orderIdFromPath, takeFlash, setFlash, flashBar, parts } from './dom.mjs';
 import { statusRulesParts, closedRulesParts, custodyChangeParts, potsRulesParts, settlementSummaryParts, shortVer } from './rules-text.mjs';
-import { get, post } from './api.mjs';
+import { get, post, loginUrl } from './api.mjs';
 import { loadTopbar, pageError } from './topbar.mjs';
 import { badge, progressNodes, timelineList } from './progress.mjs';
 import { dash, monthDay, yearOf } from './format.mjs';
@@ -11,7 +11,8 @@ import { transferCard, noticesTable, groupBanner } from './order-parts.mjs';
 import { listHref } from './list-memory.mjs';
 import {
   handoverText, receiptDenyText, generateFlash, reprintFlash, recordKindText, latestReceiptLine, LATEST_HINT, REPRINT_HINT,
-  REPRINT_NOT_GENERATED_TEXT, RECORDS_NOTE, endedRecordsNote,
+  REPRINT_NOT_GENERATED_TEXT, recordsNote, endedRecordsNote, NO_COPY_TEXT, GENERATE_NO_COPY_TITLE, copyLinkText, copyLinkTitle,
+  thenIdText, THEN_ID_NOTE, copyStatusText,
 } from './receipt-doc.mjs';
 import {
   activePauseLabel, pauseDenyText, pauseEditDenyText, voidDenyText, moveDenyText, actionsDenyText, retiredText,
@@ -72,7 +73,7 @@ async function reprintReceipt(event, order) {
   button.disabled = true;
   button.textContent = '正在重打…';
   const res = await post(`/api/v1/orders/${enc(order.id)}/receipt-reprints`, {});
-  if (res.status === 201) setFlash(reprintFlash(res.data.receipt));
+  if (res.status === 201) setFlash(reprintFlash(res.data.receipt, res.data.copyFileName));
   else if (![403, 404, 409].includes(res.status)) {
     // 500、网络出错；拒绝、没生成过、停用单号由凭条页按当时的情况显示
     try { sessionStorage.setItem('boarding.reprintFailed', order.id); } catch { /* 忽略 */ }
@@ -187,28 +188,99 @@ export function customerCard(customer) {
     customer ? null : h('p', { class: 'muted small', id: 'customer-note' }, '这张单还没有补录客户资料，按客户电话查不到。客户资料由运维补录，网页上不能填写。'));
 }
 
-/** “凭条生成记录”（007 FR-037、FR-038；008 FR-019～FR-022、计划 6.1）：最近一次给出的凭条、生成与重打记录（最近的在前），只读。 */
+/** 按记录下载页的地址（009 计划 5.5）：详情页“下载”链接的 href，也是没有下载到时显示原因的页面。 */
+const copyPageHref = (orderId, n) => `/orders/${enc(orderId)}/receipt-reprints/${n}`;
+
+/**
+ * 点“下载 {文件名}”（009 R2、FR-015、计划 6.1）：不打开预览页、不弹确认，在本页取文件并下载；
+ * 没有下载到时把结果交给下载页（boarding.copyFailed）并在同一标签页打开它显示原因（FR-020、FR-021）。
+ */
+async function downloadCopy(event, orderId, record, status) {
+  event.preventDefault();
+  const link = event.currentTarget;
+  if (link.getAttribute('aria-busy') === 'true') return;
+  link.setAttribute('aria-busy', 'true');
+  status.textContent = '正在下载…';
+  let res = null;
+  try {
+    res = await fetch(`/api/v1/orders/${enc(orderId)}/receipt-reprints/${record.reprintNo}/file`, { credentials: 'same-origin' });
+  } catch {
+    res = null;
+  }
+  link.removeAttribute('aria-busy');
+  if (res?.status === 401) {
+    location.assign(loginUrl());
+    return;
+  }
+  if (res?.ok) {
+    const url = URL.createObjectURL(await res.blob());
+    const a = h('a', { href: url, download: record.copyFileName, hidden: true });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    status.textContent = copyStatusText(record.copyFileName);
+    return;
+  }
+  let error = null;
+  if (res) {
+    try { error = (await res.json()).error ?? null; } catch { error = null; }
+  }
+  try {
+    sessionStorage.setItem('boarding.copyFailed', JSON.stringify({ id: orderId, n: String(record.reprintNo), status: res ? res.status : 0, error }));
+  } catch { /* 忽略：下载页会重新请求 */ }
+  location.assign(copyPageHref(orderId, record.reprintNo));
+}
+
+/** “留底”格（009 FR-010、R1、R5）：生成记录“—”；上线前的重打注明没有留底；上线后的重打能下载时为链接，不能时为禁用按钮。 */
+function copyCell(r, data, status) {
+  if (r.copy === null) return h('span', { class: 'muted', title: GENERATE_NO_COPY_TITLE }, '—');
+  if (r.copy === 'none') return h('span', { class: 'muted small no-copy' }, NO_COPY_TEXT);
+  const denied = receiptDenied(data);
+  if (denied) return disabledBtn('下载', receiptDenyText(denied, { verb: 'download' }));
+  return h('a', {
+    class: 'dl', href: copyPageHref(data.order.id, r.reprintNo), title: copyLinkTitle(r.reprintNo),
+    onclick: (e) => downloadCopy(e, data.order.id, r, status),
+  }, '下载 ', h('span', { class: 'fname' }, r.copyFileName));
+}
+
+/**
+ * “凭条生成记录”（007 FR-037、FR-038；008 FR-019～FR-022；009 FR-008～FR-015、计划 6.1）：
+ * 最近一次给出的凭条、全部生成与重打记录（最近的在前）、每条上线后的重打可下载那一次的留底。
+ */
 function receiptRecordsCard(data) {
   const { receipt, order } = data;
   const code = order.status.code;
   const ended = code === 'closed' || code === 'voided';
   const latest = receipt.latest;
+  const records = receipt.records;
   const [lead, which, rest] = latest ? latestReceiptLine(latest, receipt.reprintCount, receipt.timeZone) : [];
-  return h('section', { class: 'card receipt-records', id: 'receipt-records', 'aria-label': '凭条生成记录' }, h('h2', {}, '凭条生成记录'),
-    receipt.records.length
-      ? [
-        latest ? h('div', { class: 'receipt-latest', id: 'receipt-latest' }, lead, h('b', {}, which), rest,
-          h('div', { class: 'muted small' }, LATEST_HINT)) : null,
-        h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '凭条生成记录' },
-          h('thead', {}, h('tr', {}, h('th', {}, '时刻'), h('th', {}, '类别'), h('th', {}, '操作人'))),
-          h('tbody', {}, receipt.records.map((r) => h('tr', {},
-            h('td', { class: 'dates' }, handoverText(r.at, receipt.timeZone)),
-            h('td', {}, h('span', { class: r.kind === 'reprint' ? 'tag rp' : 'tag gen' }, recordKindText(r))),
-            h('td', {}, `${r.byName}（${r.byLogin}）`)))))),
-        h('p', { class: 'muted small' }, RECORDS_NOTE),
-        ended ? h('p', { class: 'muted small' }, endedRecordsNote(code)) : null,
-      ]
-      : h('p', { class: 'muted' }, '还没有生成过凭条。'));
+  const head = h('h2', {}, '凭条生成记录',
+    records.length ? [' ', h('span', { class: 'meter', id: 'receipt-records-count' }, `共 ${records.length} 条`)] : null);
+  const card = h('section', { class: 'card receipt-records', id: 'receipt-records', 'aria-label': '凭条生成记录' }, head);
+  if (!records.length) return append(card, [h('p', { class: 'muted' }, '还没有生成过凭条。')]);
+  const status = h('p', { class: 'muted small', id: 'copy-download-status', role: 'status' });
+  const thenId = (r) => (r.idAt && r.idAt !== order.id ? r.idAt : null);
+  const hasThenId = records.some(thenId);
+  const hasCopy = records.some((r) => r.copy === 'kept');
+  const denied = receiptDenied(data);
+  return append(card, [
+    latest ? h('div', { class: 'receipt-latest', id: 'receipt-latest' }, lead, h('b', {}, which), rest,
+      h('div', { class: 'muted small' }, LATEST_HINT)) : null,
+    h('div', { class: records.length > 8 ? 'table-wrap rec-many' : 'table-wrap' }, h('table', { 'aria-label': '凭条生成记录' },
+      h('thead', {}, h('tr', {}, h('th', {}, '时刻'), h('th', {}, '类别'), h('th', {}, '操作人'), h('th', {}, '留底'))),
+      h('tbody', {}, records.map((r) => h('tr', {},
+        h('td', { class: 'dates' }, handoverText(r.at, receipt.timeZone)),
+        h('td', {}, h('span', { class: r.kind === 'reprint' ? 'tag rp' : 'tag gen' }, recordKindText(r)),
+          thenId(r) ? h('div', { class: 'muted small then-id' }, thenIdText(r.idAt)) : null),
+        h('td', {}, `${r.byName}（${r.byLogin}）`),
+        h('td', { class: 'copy-cell' }, copyCell(r, data, status))))))),
+    hasThenId ? h('p', { class: 'muted small' }, THEN_ID_NOTE) : null,
+    hasCopy && denied ? h('p', { class: 'muted small deny-dl', id: 'download-deny-note' }, receiptDenyText(denied, { prefix: true, verb: 'download' })) : null,
+    h('p', { class: 'muted small', id: 'records-note' }, recordsNote(receipt.copiesSince)),
+    ended ? h('p', { class: 'muted small' }, endedRecordsNote(code)) : null,
+    status,
+  ]);
 }
 
 function potsCard(order) {

@@ -2,7 +2,7 @@
 // 参展暂停、作废、转苗圃这几个事务。改动单子的事务都先 SELECT … FOR UPDATE 锁住单子再判断（计划 RISK-3、ER-4）。
 
 import { validateOrderInput, validateOrderFields } from '../orders.mjs';
-import { isCalendarDate } from '../domain/dates.mjs';
+import { isCalendarDate, todayIn } from '../domain/dates.mjs';
 import { parseDecimal } from '../domain/decimal.mjs';
 import { orderStatus } from '../domain/status.mjs';
 import { settle, settlementRules } from '../domain/billing.mjs';
@@ -16,7 +16,7 @@ import { formatOrderId, orderYear, MAX_SERIAL } from '../domain/numbering.mjs';
 import { checkCustomer } from '../domain/customer.mjs';
 import { idsToLookUp, judgeRows } from '../domain/backfill.mjs';
 import { formatGroupId, groupOrderProblems } from '../domain/checkout-group.mjs';
-import { receiptDenied, reprintDenied, RECEIPT_KEEP } from '../domain/receipt.mjs';
+import { receiptDenied, reprintDenied } from '../domain/receipt.mjs';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -560,23 +560,50 @@ export function moveOrder(pool, id, toNursery, ctx) {
   });
 }
 
-// ---------- 交接凭条（007 计划 4.2；008 计划 4.2） ----------
+// ---------- 交接凭条（007 计划 4.2；008 计划 4.2；009 计划 4.1～4.3） ----------
 
-const RECORD_COLUMNS = 'seq, generated_at, generated_by_login, generated_by_name, kind, reprint_no, handover_at';
+// 不取 copy_html 本身（列表与判断只要“有没有留底”），留底全文只由 readReprintCopy 读出
+const RECORD_COLUMNS = 'seq, generated_at, generated_by_login, generated_by_name, kind, reprint_no, handover_at, order_id_at, copy_html IS NOT NULL AS has_copy';
 
-/** kind：'generate' | 'reprint'；重打记录另有 reprintNo（第几次）与 handoverAt（沿用的交接时点），生成记录这两项为 null。 */
+/**
+ * kind：'generate' | 'reprint'；重打记录另有 reprintNo（第几次）与 handoverAt（沿用的交接时点），生成记录这两项为 null。
+ * idAt：记录发生时的单号（009 之前的记录为 null）；hasCopy：有没有重打留底。
+ */
 const toReceiptRecord = (r) => ({
   seq: r.seq, at: r.generated_at, byLogin: r.generated_by_login, byName: r.generated_by_name,
-  kind: r.kind, reprintNo: r.reprint_no, handoverAt: r.handover_at,
+  kind: r.kind, reprintNo: r.reprint_no, handoverAt: r.handover_at, idAt: r.order_id_at ?? null, hasCopy: Boolean(r.has_copy),
 });
 
-/** 这张单的生成与重打记录，最近的在前，最多 3 条（合计）。 */
+/** 这张单的全部生成与重打记录，最近的在前（009 FR-005、FR-008：不再只留 3 条）。 */
 export async function listReceiptRecords(q, orderId) {
   const { rows } = await q.query(
-    `SELECT ${RECORD_COLUMNS} FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC LIMIT ${RECEIPT_KEEP}`,
+    `SELECT ${RECORD_COLUMNS} FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC`,
     [orderId],
   );
   return rows.map(toReceiptRecord);
+}
+
+/** 这张单（当前单号）的第 n 次重打记录；没有时 null（009 计划 4.2 第 4 步）。 */
+export async function findReprintRecord(q, orderId, n) {
+  const { rows } = await q.query(
+    `SELECT ${RECORD_COLUMNS} FROM receipt_records WHERE order_id = $1 AND kind = 'reprint' AND reprint_no = $2 ORDER BY seq DESC LIMIT 1`,
+    [orderId, n],
+  );
+  return rows.length ? toReceiptRecord(rows[0]) : null;
+}
+
+/** 读出一条重打记录的留底全文；读不出（没有这一行或为空）时抛出，由调用方按系统出错处理（009 FR-021）。 */
+export async function readReprintCopy(q, orderId, seq) {
+  const { rows } = await q.query('SELECT copy_html FROM receipt_records WHERE order_id = $1 AND seq = $2', [orderId, seq]);
+  const html = rows[0]?.copy_html;
+  if (typeof html !== 'string' || !html.length) throw new Error('receipt copy unreadable');
+  return html;
+}
+
+/** 本功能上线日（009 计划 4.3）：迁移第一次执行的时刻，按苗圃时区取日 YYYY-MM-DD。 */
+export async function receiptCopiesSince(q, timeZone) {
+  const { rows } = await q.query('SELECT launched_at FROM receipt_copy_launch WHERE id');
+  return todayIn(timeZone, rows[0].launched_at);
 }
 
 /** 最近一条记录（生成或重打），即“最近一次给出的凭条”；没有时 null。 */
@@ -595,7 +622,7 @@ export async function receiptReprintCount(q, orderId) {
 }
 
 /**
- * 生成凭条：锁住单子 → 判断能否生成 → 记一条生成记录 → 删掉第 4 条及更早的记录，同一事务。只写 receipt_records。
+ * 生成凭条：锁住单子 → 判断能否生成 → 记一条生成记录（带当时单号），同一事务。只写 receipt_records。009 起不再删除旧记录。
  * account = { role, nursery }；ctx = { today, now, actor: { login, name } }。任一语句出错整个回滚并抛出。
  */
 export function generateReceipt(pool, id, account, ctx) {
@@ -607,18 +634,21 @@ export function generateReceipt(pool, id, account, ctx) {
     const { rows } = await client.query('SELECT coalesce(max(seq), 0) + 1 AS seq FROM receipt_records WHERE order_id = $1', [order.id]);
     const seq = rows[0].seq;
     await client.query(
-      `INSERT INTO receipt_records (order_id, seq, generated_at, generated_by_login, generated_by_name)
-       VALUES ($1, $2, $3, $4, $5)`,
+      `INSERT INTO receipt_records (order_id, seq, generated_at, generated_by_login, generated_by_name, order_id_at)
+       VALUES ($1, $2, $3, $4, $5, $1)`,
       [order.id, seq, ctx.now, ctx.actor.login, ctx.actor.name],
     );
-    await client.query('DELETE FROM receipt_records WHERE order_id = $1 AND seq <= $2', [order.id, seq - RECEIPT_KEEP]);
-    return { ok: true, order, record: { seq, kind: 'generate', at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name, reprintNo: null, handoverAt: null } };
+    return {
+      ok: true, order,
+      record: { seq, kind: 'generate', at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name, reprintNo: null, handoverAt: null, idAt: order.id, hasCopy: false },
+    };
   });
 }
 
 /**
- * 重打凭条（008 计划 4.2）：锁住单子 → 取最新一条记录 → 判断能否重打 → 累计次数加 1 → 记一条重打记录（沿用交接时点）
- * → 删掉第 4 条及更早的记录，同一事务。只写 receipt_records 与 receipt_counters。任一语句出错整个回滚并抛出。
+ * 重打凭条（008 计划 4.2；009 计划 4.1）：锁住单子 → 取最新一条记录 → 判断能否重打 → 累计次数加 1
+ * → 由 ctx.renderCopy(order, record) 生成这一次的下载文件全文 → 记一条重打记录（沿用交接时点、当时单号与留底在同一条 INSERT），同一事务。
+ * 只写 receipt_records 与 receipt_counters。任一步出错（含 renderCopy 抛出）整个回滚并抛出：没有记录，次数不变（R8）。
  */
 export function reprintReceipt(pool, id, account, ctx) {
   return withTransaction(pool, async (client) => {
@@ -637,18 +667,75 @@ export function reprintReceipt(pool, id, account, ctx) {
     const reprintNo = counted.rows[0].reprint_count;
     const handoverAt = latest.kind === 'reprint' ? latest.handoverAt : latest.at;
     const seq = latest.seq + 1;
+    const record = { seq, kind: 'reprint', at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name, reprintNo, handoverAt };
+    const html = await ctx.renderCopy(order, record);
     await client.query(
-      `INSERT INTO receipt_records (order_id, seq, generated_at, generated_by_login, generated_by_name, kind, reprint_no, handover_at)
-       VALUES ($1, $2, $3, $4, $5, 'reprint', $6, $7)`,
-      [order.id, seq, ctx.now, ctx.actor.login, ctx.actor.name, reprintNo, handoverAt],
+      `INSERT INTO receipt_records (order_id, seq, generated_at, generated_by_login, generated_by_name, kind, reprint_no, handover_at, order_id_at, copy_html)
+       VALUES ($1, $2, $3, $4, $5, 'reprint', $6, $7, $1, $8)`,
+      [order.id, seq, ctx.now, ctx.actor.login, ctx.actor.name, reprintNo, handoverAt, html],
     );
-    await client.query('DELETE FROM receipt_records WHERE order_id = $1 AND seq <= $2', [order.id, seq - RECEIPT_KEEP]);
-    return {
-      ok: true, order,
-      record: { seq, kind: 'reprint', at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name, reprintNo, handoverAt },
-    };
+    return { ok: true, order, record: { ...record, idAt: order.id, hasCopy: true } };
   });
 }
+
+/**
+ * 只供测试入口（009 计划 7.6）：给测试苗圃的单子补“上线前”的生成与重打记录（没有留底、没有当时单号）。
+ * items = [{ kind, at: Date, handoverAt: Date|null }]，已校验过形状。allowNursery(n) 判断是否测试苗圃。
+ * 返回 { ok, records, reprintCount } 或 { error: message }（整个不写）。
+ */
+export function seedLegacyReceiptRecords(pool, orderId, items, { allowNursery, timeZone }) {
+  return withTransaction(pool, async (client) => {
+    const { rows: found } = await client.query('SELECT id, nursery FROM orders WHERE id = $1 FOR UPDATE', [orderId]);
+    if (!found.length || !allowNursery(found[0].nursery)) return { error: '只能为测试苗圃中的寄养单补记录。' };
+    const { rows: newer } = await client.query('SELECT 1 FROM receipt_records WHERE order_id = $1 AND order_id_at IS NOT NULL LIMIT 1', [orderId]);
+    if (newer.length) return { error: '这张单已有上线后的凭条记录，不能再补上线前的记录。' };
+    const since = await receiptCopiesSince(client, timeZone);
+    const early = (d) => todayIn(timeZone, d) < since;
+    if (!items.every((it) => early(it.at) && (!it.handoverAt || early(it.handoverAt)))) {
+      const [y, m, d] = since.split('-').map(Number);
+      return { error: `补的上线前记录，时刻须早于上线日 ${y} 年 ${m} 月 ${d} 日。` };
+    }
+    let latest = await latestReceiptRecord(client, orderId);
+    let prev = latest ? new Date(latest.at) : null;
+    for (const it of items) {
+      if (prev && it.at < prev) return { error: '补的记录时刻须按先后排列，且不早于已有的记录。' };
+      prev = it.at;
+    }
+    const out = [];
+    let reprintCount = await receiptReprintCount(client, orderId);
+    for (const it of items) {
+      const seq = (latest?.seq ?? 0) + 1;
+      let reprintNo = null;
+      let handoverAt = null;
+      if (it.kind === 'reprint') {
+        handoverAt = it.handoverAt ?? (latest ? (latest.kind === 'reprint' ? latest.handoverAt : latest.at) : null);
+        if (!handoverAt) throw new LegacySeedError('没有可沿用的交接时点，请给出 handoverAt。');
+        const counted = await client.query(
+          `INSERT INTO receipt_counters (order_id, reprint_count) VALUES ($1, 1)
+           ON CONFLICT (order_id) DO UPDATE SET reprint_count = receipt_counters.reprint_count + 1
+           RETURNING reprint_count`,
+          [orderId],
+        );
+        reprintNo = counted.rows[0].reprint_count;
+        reprintCount = reprintNo;
+      }
+      await client.query(
+        `INSERT INTO receipt_records (order_id, seq, generated_at, generated_by_login, generated_by_name, kind, reprint_no, handover_at)
+         VALUES ($1, $2, $3, 'test-legacy', '上线前记录', $4, $5, $6)`,
+        [orderId, seq, it.at, it.kind, reprintNo, handoverAt],
+      );
+      latest = { seq, kind: it.kind, at: it.at, reprintNo, handoverAt };
+      out.push({ seq, kind: it.kind, reprintNo });
+    }
+    return { ok: true, records: out, reprintCount };
+  }).catch((err) => {
+    if (err instanceof LegacySeedError) return { error: err.message };
+    throw err;
+  });
+}
+
+/** 补记录中途发现不合要求：抛出以回滚已写入的部分。 */
+class LegacySeedError extends Error {}
 
 // ---------- 账号与会话 ----------
 

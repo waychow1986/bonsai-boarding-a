@@ -3,9 +3,6 @@
 import { orderStatus } from './status.mjs';
 import { formatDecimal } from './decimal.mjs';
 
-/** 每张寄养单只保留最近几次生成记录（项目决策“凭条生成记录”）。 */
-export const RECEIPT_KEEP = 3;
-
 /**
  * 能否生成凭条：按 财务 → 没有登记所属苗圃 → 已作废 → 已结束 → 别的苗圃 的先后返回第一个成立的原因，都不成立返回 null。
  * account = { role, nursery }；order 为 repo 读出的单子（当前单号、当前苗圃）；today 为业务“今天”。
@@ -31,6 +28,12 @@ export function reprintDenied(account, order, today, latest) {
 }
 
 export const receiptFileName = (id) => `${id}_hx.html`;
+
+/** 重打留底的下载文件名（009 计划 FR-016）：当时单号 + _hx_R{N}.html。 */
+export const reprintCopyFileName = (idAt, n) => `${idAt}_hx_R${n}.html`;
+
+/** 地址中的第几次重打（009 计划 4.4）：定义在浏览器与服务端共用的 receipt-doc.mjs（下载页也要用），这里转出。 */
+export { parseReprintNo } from '../web/js/receipt-doc.mjs';
 
 /**
  * 接口返回的 Receipt：交接时点 + 单子当前的单号、盆数、盆径、约定取回日。不带客户、苗圃、操作人、价格。

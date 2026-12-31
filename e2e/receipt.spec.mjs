@@ -6,7 +6,7 @@ import {
   test, BASE, createAccount, createSystemOrder, cleanup, loggedIn, setToday, apiPost, apiGet, receiptCount, generateAt, pdfPages, pdfFillBoxesMm,
 } from './support.mjs';
 import {
-  handoverText, longDate, receiptDenyText, receiptPageHeightMm, receiptInfoText, endedRecordsNote, RECEIPT_LAYOUT_MM, RECORDS_NOTE, DENIED_NOTE,
+  handoverText, longDate, receiptDenyText, receiptPageHeightMm, receiptInfoText, endedRecordsNote, RECEIPT_LAYOUT_MM, recordsNote, DENIED_NOTE,
 } from '../src/web/js/receipt-doc.mjs';
 import { FINANCE_NOTE } from '../src/web/js/pause-text.mjs';
 
@@ -287,12 +287,13 @@ test('E-4（AC9、AC16、R7、R8）：同一单 4 个时刻各生成一次；刷
 
     await page.goto(`/orders/${id}`);
     const card = page.getByRole('region', { name: '凭条生成记录' });
-    await expect(card.getByRole('columnheader')).toHaveText(['时刻', '类别', '操作人']);
-    await expect(recordRows(page)).toHaveCount(3);
-    const expectedRows = times.slice(1).reverse().map((t) => `${handoverText(new Date(t), tz)}生成${front.name}（${front.login}）`);
+    // 009：记录全部列出（4 条），多一列“留底”，生成记录为“—”
+    await expect(card.getByRole('columnheader')).toHaveText(['时刻', '类别', '操作人', '留底']);
+    await expect(recordRows(page)).toHaveCount(4);
+    const expectedRows = times.slice().reverse().map((t) => `${handoverText(new Date(t), tz)}生成${front.name}（${front.login}）—`);
     await expect(recordRows(page)).toHaveText(expectedRows);
-    await expect(card).not.toContainText(handoverText(new Date(times[0]), tz));
-    await expect(card).toContainText(RECORDS_NOTE);
+    const since = (await apiGet(context, `/api/v1/orders/${id}`)).body.receipt.copiesSince;
+    await expect(card).toContainText(recordsNote(since));
 
     const look = async (account, label) => {
       const ctx = await loggedIn(browser, account, '2027-06-23');
@@ -333,7 +334,7 @@ test('E-5（AC11）：已登记苗圃的主管生成、打印、下载凭条', a
     expect(download.suggestedFilename()).toBe(`${id}_hx.html`);
     expect(await receiptCount(context, id)).toBe(1);
     await page.goto(`/orders/${id}`);
-    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', await TZ_OF(context, id))}生成${boss.name}（${boss.login}）`]);
+    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', await TZ_OF(context, id))}生成${boss.name}（${boss.login}）—`]);
     await context.close();
   } finally {
     await cleanup([], [boss]);
@@ -491,7 +492,8 @@ test('E-9（AC-106）：转苗圃改号后凭条印新单号，记录随单子�
     const page = await context.newPage();
     await page.goto(`/orders/${newId}`);
     const tz = await TZ_OF(context, newId);
-    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', tz)}生成${frontA.name}（${frontA.login}）`]);
+    // 009：类别格另含“当时单号 {原单号}”，留底格为“—”
+    await expect(recordRows(page)).toHaveText([`${handoverText('2027-06-20T06:32:10Z', tz)}生成当时单号 ${oldId}${frontA.name}（${frontA.login}）—`]);
     await page.goto(`/orders/${newId}/receipt`);
     await expect(page.locator('.rc-id')).toHaveText(newId);
     await expect(page.locator('.rc-no')).toHaveText(`PZ-${newId}`);

@@ -8,7 +8,7 @@ import {
 } from './support.mjs';
 import {
   handoverText, longDate, receiptDenyText, receiptPageHeightMm, reprintFlash, receiptInfoText, latestReceiptLine, reprintMarkText,
-  LATEST_HINT, REPRINT_HINT, REPRINT_NOT_GENERATED_TEXT, RECORDS_NOTE, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
+  LATEST_HINT, REPRINT_HINT, REPRINT_NOT_GENERATED_TEXT, recordsNote, endedRecordsNote, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
 } from '../src/web/js/receipt-doc.mjs';
 import { FINANCE_NOTE } from '../src/web/js/pause-text.mjs';
 
@@ -82,7 +82,7 @@ test('E-R1（AC1、AC2、AC-102、AC-105）：前台点“重打凭条”，不�
     expect(popups, '没有打开新标签页').toBe(0);
     expect(await page.evaluate(() => window.__prints), '不自动弹出打印').toBe(0);
     const receipt = { generatedAt: GEN_ISO, timeZone: tz, reprintNo: 1 };
-    await expect(page.getByRole('status').first()).toHaveText(reprintFlash(receipt));
+    await expect(page.getByRole('status').first()).toHaveText(reprintFlash(receipt, `${id}_hx_R1.html`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`盆栽交接凭条 · ${id} ${reprintMarkText(1)}`);
     await expect(page.locator('h1 .tag.rp')).toHaveText('第 1 次打印');
     await expect(page.locator('.rc-time')).toHaveText(at(GEN_ISO, tz));
@@ -140,14 +140,17 @@ test('E-R2（AC2、AC3、AC7、AC8、AC-101）：同一单 4 个时刻重打 4 �
     await expect(page.locator('#receipt-latest')).toHaveText(`${latestReceiptLine(latest, 4, tz).join('')}${LATEST_HINT}`);
     await expect(page.locator('#receipt-latest b')).toHaveText('重打 · 第 4 次打印');
     const card = page.getByRole('region', { name: '凭条生成记录' });
-    await expect(card.getByRole('columnheader')).toHaveText(['时刻', '类别', '操作人']);
+    // 009：记录全部列出（5 条），多一列“留底”：重打行为“下载 {单号}_hx_R{N}.html”，生成行在最后、为“—”
+    await expect(card.getByRole('columnheader')).toHaveText(['时刻', '类别', '操作人', '留底']);
     const who = `${front.name}（${front.login}）`;
-    const expected = [4, 3, 2].map((n) => `${at(new Date(times[n - 1]).toISOString(), tz)}重打 · 第 ${n} 次打印${who}`);
+    const expected = [
+      ...[4, 3, 2, 1].map((n) => `${at(new Date(times[n - 1]).toISOString(), tz)}重打 · 第 ${n} 次打印${who}下载 ${id}_hx_R${n}.html`),
+      `${at(GEN_ISO, tz)}生成${who}—`,
+    ];
     await expect(recordRows(page)).toHaveText(expected);
     await expect(recordRows(page).first().locator('.tag.rp')).toHaveText('重打 · 第 4 次打印');
-    await expect(card.locator('.tag.gen')).toHaveCount(0);
-    await expect(card.locator('tbody')).not.toContainText(at(GEN_ISO, tz));
-    await expect(card).toContainText(RECORDS_NOTE);
+    await expect(card.locator('.tag.gen')).toHaveCount(1);
+    await expect(card).toContainText(recordsNote((await panel(context, id)).copiesSince));
 
     // 凭条页：刷新、打印、下载都不另记
     await page.goto(`/orders/${id}/receipt`);
@@ -158,7 +161,7 @@ test('E-R2（AC2、AC3、AC7、AC8、AC-101）：同一单 4 个时刻重打 4 �
     await expect(page.locator('#receipt-download-status')).toHaveText(`已下载 ${id}_hx.html。`);
     const d = await panel(context, id);
     expect(d.reprintCount).toBe(4);
-    expect(d.records.map((r) => r.reprintNo)).toEqual([4, 3, 2]);
+    expect(d.records.map((r) => r.reprintNo)).toEqual([4, 3, 2, 1, null]);
     await expect(page.locator('h1 .tag.rp')).toHaveText(reprintMarkText(4));
     // 主管看到同样的记录
     const b = await loggedIn(browser, boss, DAY);
@@ -331,7 +334,7 @@ test('E-R4（AC4、AC6）：财务、没有所属苗圃的前台与主管、已�
     await p.goto(`/orders/${closed}`);
     await expect(recordRows(p)).toHaveCount(2);
     await expect(recordRows(p).first().locator('.tag.rp')).toHaveText('重打 · 第 1 次打印');
-    await expect(p.getByRole('region', { name: '凭条生成记录' })).toContainText('这张单已结束，不能再生成或重打凭条；以前的记录照常显示。');
+    await expect(p.getByRole('region', { name: '凭条生成记录' })).toContainText(endedRecordsNote('closed'));
     await c.close();
   } finally {
     await cleanup([], [front, boss, frontNo, bossNo, fin, frontL, bossL]);

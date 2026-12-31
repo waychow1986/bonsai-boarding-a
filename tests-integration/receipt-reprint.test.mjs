@@ -100,7 +100,11 @@ test('I-R1：本苗圃前台、主管对生成过的在养、待取、代管、�
       assert.equal(r.body.receipt.generatedAt, '2027-07-09T01:05:00.000Z', '交接时点为生成时刻，不是重打时刻');
       assert.equal(r.body.receipt.orderId, id);
       const d = await panel(c, id);
-      assert.deepEqual(d.records[0], { at: new Date(reprintAt).toISOString(), byName: name, byLogin: login, kind: 'reprint', reprintNo: n });
+      assert.deepEqual(d.records[0], {
+        at: new Date(reprintAt).toISOString(), byName: name, byLogin: login, kind: 'reprint', reprintNo: n,
+        idAt: id, copy: 'kept', copyFileName: `${id}_hx_R${n}.html`,
+      });
+      assert.equal(r.body.copyFileName, `${id}_hx_R${n}.html`);
       assert.equal(d.reprintCount, n);
       assert.deepEqual(d.latest, { kind: 'reprint', reprintNo: n, handoverAt: '2027-07-09T01:05:00.000Z' });
       assert.deepEqual([d.canReprint, d.reprintDeniedReason, d.canGenerate], [true, null, true]);
@@ -114,7 +118,7 @@ test('I-R1：本苗圃前台、主管对生成过的在养、待取、代管、�
   }
 });
 
-test('I-R2：生成 1 次、重打 4 次：N 依次 1～4；库中只剩重打 2、3、4；第 4 次交接时点仍为生成时刻；累计 4', async () => {
+test('I-R2（009 改）：生成 1 次、重打 4 次：N 依次 1～4；库中 5 行全在；第 4 次交接时点仍为生成时刻；累计 4', async () => {
   const id = await makeOrder();
   assert.equal((await generate(users.front, id)).status, 201);
   const times = ['2027-06-21T09:00:00+08:00', '2027-06-22T10:01:00+08:00', '2027-06-23T11:02:00+08:00', '2027-06-24T12:03:00+08:00'];
@@ -125,12 +129,13 @@ test('I-R2：生成 1 次、重打 4 次：N 依次 1～4；库中只剩重打 2
     assert.equal(r.body.receipt.generatedAt, GEN_ISO);
   }
   const left = await rows(id);
-  assert.deepEqual(left.map((r) => [r.seq, r.kind, r.reprint_no]), [[3, 'reprint', 2], [4, 'reprint', 3], [5, 'reprint', 4]]);
-  assert.ok(left.every((r) => r.handover_at.toISOString() === GEN_ISO));
+  assert.deepEqual(left.map((r) => [r.seq, r.kind, r.reprint_no]),
+    [[1, 'generate', null], [2, 'reprint', 1], [3, 'reprint', 2], [4, 'reprint', 3], [5, 'reprint', 4]]);
+  assert.ok(left.slice(1).every((r) => r.handover_at.toISOString() === GEN_ISO));
   assert.equal(await count(id), 4);
   const d = await panel(users.front, id);
-  assert.deepEqual(d.records.map((r) => r.reprintNo), [4, 3, 2]);
-  assert.ok(d.records.every((r) => r.kind === 'reprint'));
+  assert.deepEqual(d.records.map((r) => r.reprintNo), [4, 3, 2, 1, null]);
+  assert.deepEqual(d.records.map((r) => r.kind), ['reprint', 'reprint', 'reprint', 'reprint', 'generate']);
   assert.equal(d.reprintCount, 4);
   assert.deepEqual(d.latest, { kind: 'reprint', reprintNo: 4, handoverAt: GEN_ISO });
   assert.equal((await users.front.get(`/api/v1/orders/${id}/receipt`)).body.receipt.generatedAt, GEN_ISO);
@@ -167,10 +172,11 @@ test('I-R4：重打后再生成、再重打：生成的凭条没有标记、交�
   assert.deepEqual([r.body.receipt.reprintNo, r.body.receipt.generatedAt], [3, '2027-06-22T00:00:00.000Z']);
   d = await panel(users.front, id);
   assert.deepEqual(d.latest, { kind: 'reprint', reprintNo: 3, handoverAt: '2027-06-22T00:00:00.000Z' });
-  assert.deepEqual(d.records.map((x) => [x.kind, x.reprintNo]), [['reprint', 3], ['generate', null], ['reprint', 2]]);
-  // 再生成 3 次：重打记录全删，累计次数仍为 3；再重打为第 4 次
+  assert.deepEqual(d.records.map((x) => [x.kind, x.reprintNo]),
+    [['reprint', 3], ['generate', null], ['reprint', 2], ['reprint', 1], ['generate', null]], '009：5 条全列');
+  // 再生成 3 次：重打记录全在（009 不再删除），累计次数仍为 3；再重打为第 4 次
   for (const t of ['2027-06-24T08:00:00+08:00', '2027-06-24T08:01:00+08:00', '2027-06-24T08:02:00+08:00']) await generate(users.front, id, t);
-  assert.ok((await rows(id)).every((x) => x.kind === 'generate'));
+  assert.deepEqual((await rows(id)).filter((x) => x.kind === 'reprint').map((x) => x.reprint_no), [1, 2, 3]);
   assert.equal((await reprint(users.front, id, '2027-06-25T08:00:00+08:00')).body.receipt.reprintNo, 4);
 });
 
@@ -256,16 +262,15 @@ test('I-R7：同一张单 2 个、5 个重打请求同时发出：全部 201，N
   }
 });
 
-test('I-R8：保存失败整个回滚——记录插入、记录删除、次数写入分别出错 → 500，记录与次数不变；去掉后重打 N 为原次数加 1', async () => {
+test('I-R8：保存失败整个回滚——记录插入、次数写入分别出错 → 500，记录与次数不变；去掉后重打 N 为原次数加 1', async () => {
   const { pool, schema } = srv.db;
   const id = await makeOrder();
   await generate(users.front, id);
   await reprint(users.front, id, '2027-06-21T08:00:00+08:00');
-  await reprint(users.front, id, '2027-06-21T08:10:00+08:00'); // 已有 3 行，下次重打会删 1 行
+  await reprint(users.front, id, '2027-06-21T08:10:00+08:00');
   await pool.query(`CREATE FUNCTION ${schema}.it_fail_rp() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'it_fail_rp'; END $$`);
   const triggers = [
     ['it_rp_ins', 'BEFORE INSERT', 'receipt_records'],
-    ['it_rp_del', 'BEFORE DELETE', 'receipt_records'],
     ['it_rp_cnt', 'BEFORE INSERT OR UPDATE', 'receipt_counters'],
   ];
   for (const [name, when, table] of triggers) {

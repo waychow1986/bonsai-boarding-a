@@ -23,13 +23,13 @@ export function longDate(date) {
 
 export const RECEIPT_FINANCE_TEXT = '财务账号只能查看，不能生成凭条。';
 
-const VERBS = { generate: '生成', reprint: '重打', both: '生成或重打' };
-const PREFIXES = { generate: '生成凭条：', reprint: '重打凭条：', both: '' };
+const VERBS = { generate: '生成', reprint: '重打', both: '生成或重打', download: '下载' };
+const PREFIXES = { generate: '生成凭条：', reprint: '重打凭条：', both: '', download: '下载凭条：' };
 
 /**
  * denied = { reason, checkOut?, orderNursery?, accountNursery? }。
- * verb：'generate'（缺省，现有句子逐字不变）、'reprint'、'both'（凭条页“不能生成或重打凭条”）。
- * prefix 为 true 时加“生成凭条：”或“重打凭条：”（详情页原因区）；'both' 不加前缀。
+ * verb：'generate'（缺省，现有句子逐字不变）、'reprint'、'both'（凭条页“不能生成或重打凭条”）、'download'（009：按记录下载留底）。
+ * prefix 为 true 时加“生成凭条：”“重打凭条：”或“下载凭条：”（详情页原因区）；'both' 不加前缀。
  */
 export function receiptDenyText(denied, { prefix = false, verb = 'generate' } = {}) {
   if (!denied) return '';
@@ -63,16 +63,61 @@ export function latestReceiptLine(latest, reprintCount, timeZone) {
   return ['最近一次给出的凭条：', latestReceiptText(latest), `，交接时点 ${handoverText(latest.handoverAt, timeZone)}。这张单累计重打 ${reprintCount} 次。`];
 }
 
-export const LATEST_HINT = '客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。';
+export const LATEST_HINT = '客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打，可在下表下载那一次的凭条对照。';
 export const REPRINT_HINT = '客户的凭条丢了或弄脏了，要补一张：请点“重打凭条”（交接时点不变，凭条两联标题下印“第 N 次打印”）。“生成凭条”会生成一张交接时点为现在的新凭条。';
-export const RECORDS_NOTE = '只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。';
 
-/** 已结束、已作废的单子在记录表下方加的一句。 */
-export const endedRecordsNote = (code) => `这张单已${code === 'voided' ? '作废' : '结束'}，不能再生成或重打凭条；以前的记录照常显示。`;
+// ---------- 重打留底（009 计划 6.3） ----------
+
+/** 上线日 2027-07-01 → “2027 年 7 月 1 日”（规格 A-1：年、月、日与数字之间有空格，与凭条上的写法不同）。 */
+export function copiesSinceText(date) {
+  const [y, m, d] = String(date).split('-').map(Number);
+  return `${y} 年 ${m} 月 ${d} 日`;
+}
+
+/** 记录表下方的说明（FR-012、R6）。 */
+export const recordsNote = (since) => '生成和重打的记录全部保留，最近的在前。每次重打都留一份底，下载到的是那一次给出的凭条原样，不会被后来的重打或生成替换；'
+  + `${copiesSinceText(since)}以前的重打没有留底，不能下载。生成的凭条不另存留底，最近一次给出的凭条请在凭条页“下载留底”。`;
+
+/** “留底”格：上线前的重打、生成记录的提示、下载链接文字与提示。 */
+export const NO_COPY_TEXT = '上线前的重打没有留底';
+export const GENERATE_NO_COPY_TITLE = '生成的凭条不另存留底';
+export const copyLinkText = (name) => `下载 ${name}`;
+export const copyLinkTitle = (n) => `下载${reprintMarkText(n)}的凭条（重打那一刻的原样）`;
+
+/** 类别格下的“当时单号”与表下说明（FR-011）。 */
+export const thenIdText = (id) => `当时单号 ${id}`;
+export const THEN_ID_NOTE = '“当时单号”：重打后转过苗圃、改过单号的，下载到的凭条印的是当时的单号。';
+
+/** 地址中的第几次重打（009 计划 4.4）：不超过 9 位、不以 0 开头的正整数返回整数，否则 null。 */
+export function parseReprintNo(text) {
+  return typeof text === 'string' && /^[1-9][0-9]{0,8}$/.test(text) ? Number(text) : null;
+}
+
+/** 没有这条重打记录（FR-020 第 1 条、4.4）：n 为解析出的整数；不是正整数时为 null，不回显地址原文。 */
+export const reprintNotFoundText = (id, n) => (n === null || n === undefined
+  ? `寄养单 ${id} 没有这一次重打的记录（第几次须为正整数）。`
+  : `寄养单 ${id} 没有第 ${n} 次重打的记录。`);
+
+/** 上线前的重打没有留底（FR-020 第 2 条）。 */
+export const copyNotKeptText = (n, since) => `第 ${n} 次重打在 ${copiesSinceText(since)}以前（本功能上线前），当时没有留底，不能下载。`;
+
+/** 按记录下载页（6.2）的各句。 */
+export const COPY_PAGE_TITLE = '〔寄养〕下载凭条留底';
+export const copyDownloadedText = (name) => `已下载 ${name}。下载不算生成或重打，凭条记录与重打次数不变。`;
+export const copyStatusText = (name) => `已下载 ${name}。`;
+export const COPY_DENIED_NOTE = '没有下载到文件；凭条记录与重打次数不变。';
+export const COPY_READ_FAILED_TEXT = '读取这一次的留底时出错，请稍后再试。凭条记录与重打次数不变。';
+export const COPY_NO_ORDER_TEXT = '没有这张寄养单，请检查单号。';
+
+/** 凭条页“下载留底”说明下的一行（FR-028）。 */
+export const RECEIPT_COPY_NOTE = '这里下载的是最近一次给出的凭条。以前某一次重打的凭条，请在详情页“凭条生成记录”里下载那一条。';
+
+/** 已结束、已作废的单子在记录表下方加的一句（009 FR-014）。 */
+export const endedRecordsNote = (code) => `这张单已${code === 'voided' ? '作废' : '结束'}，不能再生成或重打凭条，也不能下载以前的凭条；以前的记录照常显示。`;
 
 /** 刚生成、刚重打后凭条页的成功提示。 */
 export const generateFlash = (r) => `已生成凭条，交接时点 ${handoverText(r.generatedAt, r.timeZone)}，已记入这张单的凭条生成记录。`;
-export const reprintFlash = (r) => `已重打凭条（${reprintMarkText(r.reprintNo)}）。交接时点仍为 ${handoverText(r.generatedAt, r.timeZone)}，已记入这张单的凭条生成记录。请打印后交给客户。`;
+export const reprintFlash = (r, copyFileName) => `已重打凭条（${reprintMarkText(r.reprintNo)}）。交接时点仍为 ${handoverText(r.generatedAt, r.timeZone)}，已记入这张单的凭条生成记录，并留了一份底（${copyFileName}），以后可在记录里再下载这一次的凭条。请打印后交给客户。`;
 
 /** 再次打开凭条页时的提示（重打的、生成的两种）。 */
 export function receiptInfoText(r) {
@@ -85,7 +130,7 @@ export function receiptInfoText(r) {
 export const RECEIPT_TOOL_NOTE = '打印与下载都不算再次生成或重打，不另记记录，重打次数不变。下载文件只含下面这张凭条，内容与打印相同，可脱离系统用浏览器打开并打印。';
 export const DENIED_NOTE = '没有生成或重打凭条，也没有生成下载文件，没有留下记录。';
 export const NOT_GENERATED_TEXT = '请在寄养单详情页点“生成凭条”。还没有生成过凭条的单子不能重打。';
-export const REPRINT_FAILED_TEXT = '保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。';
+export const REPRINT_FAILED_TEXT = '保存重打记录和留底时出错，这次没有记下，也没有留底，重打次数不变，没有凭条可打印或下载。请重试。';
 
 // ---------- 版面（4.6）：竖向尺寸与 receipt.css 一致，纸长由此算出 ----------
 

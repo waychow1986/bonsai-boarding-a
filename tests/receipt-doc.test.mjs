@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   handoverText, longDate, receiptDenyText, isLongId, receiptPageHeightMm, receiptPageRule, receiptTree, htmlEl, receiptFileHtml,
   RECEIPT_LAYOUT_MM, reprintMarkText, recordKindText, latestReceiptText, LATEST_HINT, REPRINT_HINT, REPRINT_NOT_GENERATED_TEXT,
-  RECORDS_NOTE, endedRecordsNote, reprintFlash, receiptInfoText, RECEIPT_TOOL_NOTE, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
+  recordsNote, endedRecordsNote, reprintFlash, receiptInfoText, RECEIPT_TOOL_NOTE, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
   latestReceiptLine,
 } from '../src/web/js/receipt-doc.mjs';
 import { FINANCE_NOTE } from '../src/web/js/pause-text.mjs';
@@ -112,7 +112,7 @@ test('U-7 原因句逐字；带前缀与不带前缀', () => {
     '这张单在苗圃 LS，你的账号所属苗圃是 QS，只能为本苗圃的寄养单生成凭条。');
   assert.equal(receiptDenyText({ reason: 'voided' }, { prefix: true }), '生成凭条：这张单已作废，不能生成凭条。');
   assert.equal(receiptDenyText(null), '');
-  assert.equal(FINANCE_NOTE, '财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条、重打凭条。');
+  assert.equal(FINANCE_NOTE, '财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条、重打凭条、下载凭条。');
 });
 
 // ---------- 008 ----------
@@ -212,17 +212,17 @@ test('U-R7 页面文字逐字', () => {
   const line = latestReceiptLine({ kind: 'reprint', reprintNo: 4, handoverAt: '2027-06-20T06:32:10Z' }, 4, tz);
   assert.deepEqual(line, ['最近一次给出的凭条：', '重打 · 第 4 次打印', '，交接时点 2027年6月20日 14:32。这张单累计重打 4 次。']);
   assert.equal(line.join(''), '最近一次给出的凭条：重打 · 第 4 次打印，交接时点 2027年6月20日 14:32。这张单累计重打 4 次。');
-  assert.equal(LATEST_HINT, '客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打。');
+  assert.equal(LATEST_HINT, '客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打，可在下表下载那一次的凭条对照。');
   assert.equal(REPRINT_HINT, '客户的凭条丢了或弄脏了，要补一张：请点“重打凭条”（交接时点不变，凭条两联标题下印“第 N 次打印”）。“生成凭条”会生成一张交接时点为现在的新凭条。');
-  assert.equal(RECORDS_NOTE, '只保留最近 3 条记录（生成和重打合计），更早的不再显示；重打次数按这张单累计，不因记录不再显示而重新计数。');
-  assert.equal(endedRecordsNote('closed'), '这张单已结束，不能再生成或重打凭条；以前的记录照常显示。');
-  assert.equal(endedRecordsNote('voided'), '这张单已作废，不能再生成或重打凭条；以前的记录照常显示。');
+  assert.equal(recordsNote('2027-07-01'), '生成和重打的记录全部保留，最近的在前。每次重打都留一份底，下载到的是那一次给出的凭条原样，不会被后来的重打或生成替换；2027 年 7 月 1 日以前的重打没有留底，不能下载。生成的凭条不另存留底，最近一次给出的凭条请在凭条页“下载留底”。');
+  assert.equal(endedRecordsNote('closed'), '这张单已结束，不能再生成或重打凭条，也不能下载以前的凭条；以前的记录照常显示。');
+  assert.equal(endedRecordsNote('voided'), '这张单已作废，不能再生成或重打凭条，也不能下载以前的凭条；以前的记录照常显示。');
   const rp = receipt({ reprintNo: 2 });
-  assert.equal(reprintFlash(rp), '已重打凭条（第 2 次打印）。交接时点仍为 2027年6月20日 14:32，已记入这张单的凭条生成记录。请打印后交给客户。');
+  assert.equal(reprintFlash(rp, 'JY27QS0008_hx_R2.html'), '已重打凭条（第 2 次打印）。交接时点仍为 2027年6月20日 14:32，已记入这张单的凭条生成记录，并留了一份底（JY27QS0008_hx_R2.html），以后可在记录里再下载这一次的凭条。请打印后交给客户。');
   assert.equal(receiptInfoText(rp), '这是这张单最近一次重打的凭条（第 2 次打印，交接时点 2027年6月20日 14:32）。刷新或重新打开本页不算再次重打；客户还要补一张时，请回详情页点“重打凭条”。');
   assert.equal(receiptInfoText(receipt()), '这是这张单最近一次生成的凭条（交接时点 2027年6月20日 14:32）。刷新或重新打开本页不算再次生成；客户的凭条丢了或弄脏了要补一张时，请回详情页点“重打凭条”。');
   assert.equal(RECEIPT_TOOL_NOTE, '打印与下载都不算再次生成或重打，不另记记录，重打次数不变。下载文件只含下面这张凭条，内容与打印相同，可脱离系统用浏览器打开并打印。');
   assert.equal(DENIED_NOTE, '没有生成或重打凭条，也没有生成下载文件，没有留下记录。');
   assert.equal(NOT_GENERATED_TEXT, '请在寄养单详情页点“生成凭条”。还没有生成过凭条的单子不能重打。');
-  assert.equal(REPRINT_FAILED_TEXT, '保存重打记录时出错，这次没有记下，重打次数不变，也没有凭条可打印或下载。请重试。');
+  assert.equal(REPRINT_FAILED_TEXT, '保存重打记录和留底时出错，这次没有记下，也没有留底，重打次数不变，没有凭条可打印或下载。请重试。');
 });
