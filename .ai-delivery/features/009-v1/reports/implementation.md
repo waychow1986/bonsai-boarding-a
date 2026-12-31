@@ -10,6 +10,7 @@
   - 第 3 步 接口：`GET /api/v1/orders/{id}/receipt-reprints/{n}/file`；重打响应加 `copyFileName`；详情 `receipt.copiesSince` 与 `records[].idAt/copy/copyFileName`；页面路由 `/orders/{id}/receipt-reprints/{n}`；测试入口 `POST /api/test/orders/{id}/legacy-receipt-records`；`app.mjs` 路径解码失败时先写路由的固定响应头。
   - 第 4 步 页面：详情页“凭条生成记录”（共 N 条、留底列、当时单号、超过 8 条区域内滚动且表头固定、表下各行）；新下载页 `receipt-copy.html` 与 `receipt-copy.mjs`；凭条页 `#receipt-copy-note` 与带留底文件名的提示；样式。
   - 第 5 步 测试、文档：单元 U-C1～U-C5；集成 I-C1～I-C16；端到端 E-C1～E-C15；计划 8.5 列出的已有测试改动；`docs/api.md`、`README.md`。`docs/deployment.json` 的服务描述在计划阶段已写好，本步骤没有改。
+  - 测试环境退回（functionalTests[0] 中 E-R9 失败）：判定为用例错，已改用例，见“改了哪个用例与理由”和“修复说明”。
 - 正在做：无。
 - 剩余：无。全量端到端与冒烟由平台在准备测试环境时执行。
 - 关键决定：见“偏离计划的说明”。没有向人提出新的问题。
@@ -59,15 +60,22 @@
 
 计划 8.4 列出的测试缺口（真实库的保存与读取出错、日志、改盆径或约定取回日、真实的上线前数据）由开发者测试 I-C2、I-C10～I-C13 证明，公开入口验证不了，需在验收时由人确认。
 
-## 运行结果（本会话，最后一轮）
+## 运行结果
+
+### 测试环境退回后的修复会话（最后一轮）
 
 - `node scripts/check.mjs`：通过。`node scripts/build-check.mjs`：通过。
 - `node --test tests/`：254 个测试，254 个通过，约 1.7 秒。
-- `node --test --test-concurrency=1 tests-integration/`：173 个测试，173 个通过，约 35 秒。
-- 端到端（对着本机 `localhost:8080`，连 dev 库）：`e2e/receipt-copy.spec.mjs`、`e2e/receipt.spec.mjs`、`e2e/receipt-reprint.spec.mjs`、`e2e/finance.spec.mjs` 共 40 个测试。
-  - 第一轮：39 个通过，1 个失败（`receipt-reprint.spec.mjs` › E-R9，用 4 个 worker 并行时）。这一轮没有留下错误详情。
-  - 之后 E-R9 单独跑一次通过，整组再跑两次 40/40 通过，每次约 16 秒。原因没有查明；E-R9 比较的是重打前后详情页与列表行的文字，与本次改动的记录区无关。
-- 没有运行：全量端到端，以及其他已有的 e2e 文件（按本步骤规则，平台准备测试环境时执行）。没有在测试环境验证过。
+- `node --test --test-concurrency=1 tests-integration/`：173 个测试，173 个通过，约 34 秒。
+- 端到端（对着本机 `localhost:8080`，连 dev 库）：
+  - E-R9，修改前，另一个进程不断建、删测试苗圃时运行 4 次：4 次失败。
+  - E-R9，修改后，同样的干扰下运行 6 次：6 次通过，约 4 秒。
+  - `e2e/receipt-reprint.spec.mjs` 整个文件：12 个通过，约 11 秒。
+- 没有运行：全量端到端与冒烟（平台准备测试环境时执行）。没有在测试环境验证过。
+
+### 首次实现会话
+
+- 静态检查、构建、单元 254/254、集成 173/173 通过；端到端 `receipt-copy`、`receipt`、`receipt-reprint`、`finance` 四个文件共 40 个。第一轮 E-R9 偶发失败一次，后两轮 40/40 通过。原因已在修复会话中查明，见“修复说明”。
 
 ## 偏离计划的说明（非实质）
 
@@ -77,6 +85,8 @@
 4. 样式：“留底”格允许折行，文件名在“下载”下方另起一行，必要时在单元格内断行。原型 CSS 写的是 `nowrap`，但右栏较窄时文件名会被截掉，与 LF-002“文件名完整可见”不符；改后与原型画面一致。手机宽（≤640px）时时刻与类别标签可以折行，四列都在卡片内，不用左右滑动。固定的表头用与普通表头相同的灰底。
 
 ## 改了哪个用例与理由
+
+- 测试环境退回后：`e2e/receipt-reprint.spec.mjs` › E-R9。原用例拿整个 `order` 对象比较，其中 `moveTargets` 跟着环境里所有苗圃变，不是本用例自己的数据。现改为自造第二个苗圃，只核对 `moveTargets` 含它、不含本苗圃，其余照旧比较。详见“修复说明”。
 
 - 计划 8.5 列出的已有测试，按列出的内容改动：`tests/receipt.test.mjs`、`tests/receipt-doc.test.mjs`、`tests-integration/receipt.test.mjs`、`tests-integration/receipt-reprint.test.mjs`、`e2e/receipt.spec.mjs`、`e2e/receipt-reprint.spec.mjs`、`e2e/finance.spec.mjs`、`e2e/support.mjs`。
 - 计划外多改一处：`e2e/receipt-reprint.spec.mjs` › E-R4 第 337 行。它把已结束单子记录区的说明写成字面量“这张单已结束，不能再生成或重打凭条；以前的记录照常显示。”。计划 8.5 认为这些说明都经导入的常量比较，漏了这一处。规格 FR-014 改了这句话，所以改为 `endedRecordsNote('closed')`。用例守护的内容（已结束的单子记录照常显示，并有这句说明）不变。
@@ -104,4 +114,12 @@
 
 ## 修复说明
 
-本次不是修复，没有内容。
+### 测试环境退回：`e2e/receipt-reprint.spec.mjs` › E-R9 失败（第 8 步两次检查）
+
+- 判断：用例错，产品没有错。
+- 根因：E-R9 把重打前后详情接口的整个 `order` 对象序列化后比较。其中 `moveTargets` 是库里除本苗圃外的**全部**苗圃（`listNurseries`，A-8），同一测试环境上并行的其他用例与冒烟在建立、清理各自的测试苗圃，两次快照之间这个列表会变。失败日志里差异所在的 `order` 一行即此。本次新增的 `receipt-copy.spec.mjs` 增加了并行用例数，使这种干扰更常出现；上一轮本机偶发的那次 E-R9 失败也是这个原因。这违反“断言只核对自己造的数据”的约定。
+- 修改前：本机让另一个进程不断建、删测试苗圃，同时运行 E-R9 4 次，4 次全部失败，差异都在 `order` 一行。
+- 修改：E-R9 自造第二个测试苗圃 M 并在其中建一张单；快照时把 `moveTargets` 取出单独核对（含 M、不含本苗圃），其余 `order` 字段、`permissions`、页面文字照旧整体比较。因为 M 一直存在，“转苗圃”的可用与否（`canMove`、`moveDeniedReason`）不受环境中其他苗圃增减的影响，仍在比较之内。做法与 `e2e/finance.spec.mjs` 第 59～63 行已有的处理一致。
+- 修改后：在同样的干扰下运行 E-R9 6 次，6 次全部通过；整个 `receipt-reprint.spec.mjs`（12 个）通过。
+- 可能影响的验收标准：没有。产品代码没有改；E-R9 守护的内容（008 AC10、AC-109：重打不改变寄养单的其他信息）不变。
+- 同一根因的其他用例：已检查 `e2e/` 下其他整体比较单子数据的用例，只有 `finance.spec.mjs` 用到，且已排除 `moveTargets`。

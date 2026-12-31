@@ -519,9 +519,11 @@ test('E-R8（AC-106、S-2）：打开详情页后单子被别人改了，再点�
 
 test('E-R9（AC10、AC-109）：重打前后详情页的状态、寄养信息、盆栽、客户、参展暂停、取回通知相同；列表中这张单的行相同', async ({ browser, nursery }) => {
   const N = nursery();
+  const M = nursery(); // 本用例自造的另一个苗圃，保证“转苗圃”可用与否不受环境里别的苗圃增减影响
   const front = await createAccount('rp9', 'front', '不变前台', { nursery: N });
   try {
     const id = await boardingOrder(N);
+    await boardingOrder(M);
     const context = await loggedIn(browser, front, DAY);
     expect((await generateAt(context, id, GEN, DAY)).status).toBe(201);
     expect((await apiPost(context, `/api/v1/orders/${id}/notices`, { date: DAY })).status).toBe(201);
@@ -543,7 +545,12 @@ test('E-R9（AC10、AC-109）：重打前后详情页的状态、寄养信息、
       const api = (await apiGet(context, `/api/v1/orders/${id}`)).body;
       await page.goto(`/orders?nursery=${N}`);
       texts.row = await rowOf(page, id).innerText();
-      return { texts, order: JSON.stringify(api.order), permissions: JSON.stringify(api.permissions) };
+      // moveTargets 是库里全部别的苗圃，随同一环境上并行用例的造数、清理而变，不是本用例的数据：
+      // 只核对本用例造的转入苗圃 M 在内、本苗圃不在内，其余字段整体比较。
+      const { moveTargets, ...order } = api.order;
+      expect(moveTargets).toContain(M);
+      expect(moveTargets).not.toContain(N);
+      return { texts, order: JSON.stringify(order), permissions: JSON.stringify(api.permissions) };
     };
     const before = await snapshot();
     expect(before.texts.customer).toContain(CUSTOMER.phone);
