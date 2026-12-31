@@ -15,7 +15,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : 11
+    "lastSeconds" : 10
   }, {
     "id" : "SMK-003",
     "title" : "作废主流程",
@@ -23,7 +23,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-E4F04189F92F"
     },
-    "lastSeconds" : 9
+    "lastSeconds" : 7
   }, {
     "id" : "SMK-004",
     "title" : "转苗圃主流程",
@@ -39,7 +39,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-39A812193A87"
     },
-    "lastSeconds" : 5
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-006",
     "title" : "未结束单子按“今天”切换口径（AC12、AC-101、AC-104）",
@@ -47,7 +47,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-39A812193A87"
     },
-    "lastSeconds" : 4
+    "lastSeconds" : 6
   }, {
     "id" : "SMK-007",
     "title" : "按客户电话查询（完整号码与后四位、命中标记、计数）",
@@ -55,7 +55,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-B7922FA2B9D1"
     },
-    "lastSeconds" : 3
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-008",
     "title" : "主管导出 45 张（整份、顺序、表头、脱敏、无资料两格为空）",
@@ -63,7 +63,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-B7922FA2B9D1"
     },
-    "lastSeconds" : 2
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-009",
     "title" : "一起结账主流程（AC7、AC8、AC-109、AC-113）",
@@ -71,7 +71,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-472CCB49A93A"
     },
-    "lastSeconds" : 5
+    "lastSeconds" : 6
   }, {
     "id" : "SMK-010",
     "title" : "月度对账单主流程（AC1～AC6、AC9、AC11～AC13）",
@@ -87,7 +87,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-4F070A2285A4"
     },
-    "lastSeconds" : 10
+    "lastSeconds" : 9
   }, {
     "id" : "SMK-012",
     "title" : "寄养交接凭条端到端（生成、打印、下载、补打与不能生成）",
@@ -95,7 +95,7 @@
     "source" : {
       "deliveryId" : "DLV-20261231-312C099B19E8"
     },
-    "lastSeconds" : 15
+    "lastSeconds" : 14
   }, {
     "id" : "SMK-013",
     "title" : "交接凭条重打端到端（重打、标记、记录、不能重打、保存出错）",
@@ -103,6 +103,6 @@
     "source" : {
       "deliveryId" : "DLV-20261231-EC1F262D281F"
     },
-    "lastSeconds" : null
+    "lastSeconds" : 15
   } ]
 }

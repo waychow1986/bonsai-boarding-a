@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "测试环境退回的 E-R9 失败判定为用例错：用例拿整个 order 对象比较，其中 moveTargets 是库里全部别的苗圃，会被并行用例增删苗圃改变。已改为自造第二个苗圃，只核对 moveTargets 含它、不含本苗圃，产品代码未改。本机运行结果：静态检查与构建通过；单元测试 254/254 通过（约 1.7 秒）；集成测试 173/173 通过（约 34 秒）。E-R9 在不断增删苗圃的干扰下，修改前 4 次全部失败，修改后 6 次全部通过（约 4 秒）；receipt-reprint.spec.mjs 12/12 通过（约 11 秒）。没有运行全量端到端与冒烟，也没有在测试环境验证。",
+  "asks": [],
+  "outputs": [
+    "e2e/receipt-reprint.spec.mjs",
+    ".ai-delivery/features/009-v1/reports/implementation.md"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "记录超过 8 条时不加原型里“共 N 条，全部列出，不分页、不折叠。”那行表下文字，只在标题旁写“共 N 条”",
+        "note": "这是偏离原型之处。计划 6.1 列出的表下各行不含这一句，条数已在标题旁显示。"
+      },
+      {
+        "title": "“留底”格允许折行：“下载”后另起一行写文件名，文件名过长时在单元格内断行",
+        "note": "原型 CSS 写的是 nowrap，但右栏较窄时文件名会被截掉，与 LF-002“文件名完整可见”不符；改后画面与原型一致。"
+      },
+      {
+        "title": "手机宽（≤640px）时记录表的时刻与类别标签可以折行、单元格边距收窄，四列都在卡片内，不用左右滑动",
+        "note": "按这类产品的惯例做的辅助显示；E-C15 守护。"
+      },
+      {
+        "title": "详情页点“下载”后，取文件期间 #copy-download-status 显示“正在下载…”，成功后显示“已下载 {文件名}。”",
+        "note": "辅助显示；“正在下载…”沿用凭条页“下载留底”的写法。"
+      },
+      {
+        "title": "补上线前记录的测试入口，计划没写出的校验消息自行定为：“records 须为 1～20 项的数组。”“kind 只能是 generate 或 reprint。”“at（或 handoverAt）须为带时区的 ISO 8601 时刻。”；生成项带的 handoverAt 忽略",
+        "note": "只在测试环境开放；见 docs/api.md 第 6 节。"
+      }
+    ],
+    "smokeUpdates": [
+      {
+        "id": "SMK-012",
+        "command": "npm ci && npx playwright test e2e/receipt.spec.mjs",
+        "reason": "命令不变，验证的内容变了：E-4 原来断言记录表只留最近 3 条、最早那次不显示，现在断言 4 条全部列出；表头多“留底”列，生成行末尾为“—”；表下说明改为 recordsNote(copiesSince)。E-9 的类别格另含“当时单号 {原单号}”。（009 FR-005、FR-008、FR-010～FR-012）"
+      },
+      {
+        "id": "SMK-013",
+        "command": "npm ci && npx playwright test e2e/receipt-reprint.spec.mjs",
+        "reason": "命令不变，验证的内容变了：E-R2 原来断言只剩最近 3 条且生成行不显示，现在断言 5 条全部列出，重打行末尾为“下载 {单号}_hx_R{N}.html”，生成行在最后、为“—”；重打成功提示含留底文件名；E-R4 已结束单子的记录区说明改为新句（009 FR-005、FR-014、FR-028）。"
+      }
+    ]
+  }
+}

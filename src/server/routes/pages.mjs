@@ -49,6 +49,7 @@ export const pageRoutes = [
   { method: 'GET', path: '/orders/:id/void', auth: 'page', query: null, handler: page('void.html') },
   { method: 'GET', path: '/orders/:id/move', auth: 'page', query: null, handler: page('move.html') },
   { method: 'GET', path: '/orders/:id/receipt', auth: 'page', query: null, handler: page('receipt.html') },
+  { method: 'GET', path: '/orders/:id/receipt-reprints/:n', auth: 'page', query: null, handler: page('receipt-copy.html') },
   { method: 'GET', path: '/exports/orders', auth: 'page', query: null, handler: page('exports.html') },
   { method: 'GET', path: '/statements', auth: 'page', query: null, handler: page('statements.html') },
   { method: 'GET', path: '/statements/export', auth: 'page', query: null, handler: page('statement-export.html') },

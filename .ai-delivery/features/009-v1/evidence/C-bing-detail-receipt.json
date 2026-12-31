@@ -1,0 +1,37 @@
+{
+  "canGenerate": true,
+  "deniedReason": null,
+  "accountNursery": "TVQS",
+  "timeZone": "Asia/Shanghai",
+  "canReprint": true,
+  "reprintDeniedReason": null,
+  "reprintCount": 1,
+  "latest": {
+    "kind": "reprint",
+    "reprintNo": 1,
+    "handoverAt": "2026-12-31T21:24:05.474Z"
+  },
+  "copiesSince": "2027-01-01",
+  "records": [
+    {
+      "at": "2026-12-31T21:24:05.482Z",
+      "byName": "核验前台",
+      "byLogin": "test-verify-qiantai",
+      "kind": "reprint",
+      "reprintNo": 1,
+      "idAt": "JY26TVQS0004",
+      "copy": "kept",
+      "copyFileName": "JY26TVQS0004_hx_R1.html"
+    },
+    {
+      "at": "2026-12-31T21:24:05.474Z",
+      "byName": "核验前台",
+      "byLogin": "test-verify-qiantai",
+      "kind": "generate",
+      "reprintNo": null,
+      "idAt": "JY26TVQS0004",
+      "copy": null,
+      "copyFileName": null
+    }
+  ]
+}

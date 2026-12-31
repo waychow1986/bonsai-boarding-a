@@ -1,0 +1,28 @@
+单号 JY26TVQS0003（TVQS，系统给号，2 盆：30cm、42cm；进园 2026-12-20，约定取回 2027-01-20），前台 test-verify-qiantai 登录浏览器
+点“生成凭条”→ https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0003/receipt
+凭条页“下载留底”得到 JY26TVQS0003_hx.html，sha256 4fd5a18005a3ab3344cfa891c7c93c5b9ba4602e50b9d9483ced30c0a36d39d1
+第 1 次重打 → https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0003/receipt；提示：["已重打凭条（第 1 次打印）。交接时点仍为 2027年1月1日 05:22，已记入这张单的凭条生成记录，并留了一份底（JY26TVQS0003_hx_R1.html），以后可在记录里再下载这一次的凭条。请打印后交给客户。",""]；#receipt-copy-note：这里下载的是最近一次给出的凭条。以前某一次重打的凭条，请在详情页“凭条生成记录”里下载那一条。
+  当次“下载留底”得到 JY26TVQS0003_hx.html，sha256 297ccf83a978dda3d4f9d144f6bbf11d12f946c90e3a788e7e291a656d6e2431，存为 evidence/A-after-reprint1-JY26TVQS0003_hx.html
+第 2 次重打 → https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0003/receipt；提示：["已重打凭条（第 2 次打印）。交接时点仍为 2027年1月1日 05:22，已记入这张单的凭条生成记录，并留了一份底（JY26TVQS0003_hx_R2.html），以后可在记录里再下载这一次的凭条。请打印后交给客户。",""]；#receipt-copy-note：这里下载的是最近一次给出的凭条。以前某一次重打的凭条，请在详情页“凭条生成记录”里下载那一条。
+  当次“下载留底”得到 JY26TVQS0003_hx.html，sha256 082ac18164cea76ab94f56b0142a3a9401cf0ec786c834836e31d5eb604bb86e，存为 evidence/A-after-reprint2-JY26TVQS0003_hx.html
+记录区文字：
+凭条生成记录 共 3 条
+最近一次给出的凭条：重打 · 第 2 次打印，交接时点 2027年1月1日 05:22。这张单累计重打 2 次。
+客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打，可在下表下载那一次的凭条对照。
+时刻	类别	操作人	留底
+2027年1月1日 05:22	重打 · 第 2 次打印	核验前台（test-verify-qiantai）	下载
+JY26TVQS0003_hx_R2.html
+
+2027年1月1日 05:22	重打 · 第 1 次打印	核验前台（test-verify-qiantai）	下载
+JY26TVQS0003_hx_R1.html
+
+2027年1月1日 05:22	生成	核验前台（test-verify-qiantai）	—
+
+生成和重打的记录全部保留，最近的在前。每次重打都留一份底，下载到的是那一次给出的凭条原样，不会被后来的重打或生成替换；2027 年 1 月 1 日以前的重打没有留底，不能下载。生成的凭条不另存留底，最近一次给出的凭条请在凭条页“下载留底”。
+R1 链接 href=/orders/JY26TVQS0003/receipt-reprints/1 title=下载第 1 次打印的凭条（重打那一刻的原样） 文字=下载
+JY26TVQS0003_hx_R1.html
+点 R1 链接：下载 JY26TVQS0003_hx_R1.html，sha256 297ccf83a978dda3d4f9d144f6bbf11d12f946c90e3a788e7e291a656d6e2431；与当次下载留底相同=true；地址前后 https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0003 → https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0003；标签页数 1→1；确认框次数 0；#copy-download-status=已下载 JY26TVQS0003_hx_R1.html。
+R2 链接 href=/orders/JY26TVQS0003/receipt-reprints/2 title=下载第 2 次打印的凭条（重打那一刻的原样） 文字=下载
+JY26TVQS0003_hx_R2.html
+点 R2 链接：下载 JY26TVQS0003_hx_R2.html，sha256 082ac18164cea76ab94f56b0142a3a9401cf0ec786c834836e31d5eb604bb86e；与当次下载留底相同=true；地址前后 https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0003 → https://cand-ec05077b7041.eastus2.cloudapp.azure.com/orders/JY26TVQS0003；标签页数 1→1；确认框次数 0；#copy-download-status=已下载 JY26TVQS0003_hx_R2.html。
+下载前 records=3 reprintCount=2；下载后 records=3 reprintCount=2

@@ -1,0 +1,9 @@
+390 /orders/JY26TVQS0017：页面 scrollWidth=390 clientWidth=390（横向滚动=false）；记录卡片 {"cardL":12,"cardR":378,"tableR":363,"wrapSW":336,"wrapCW":336}
+390 /orders/JY26TVQS0005：页面 scrollWidth=390 clientWidth=390（横向滚动=false）；记录卡片 {"cardL":12,"cardR":378,"tableR":363,"wrapSW":336,"wrapCW":336}
+390 /orders/JY26TVQS0015：页面 scrollWidth=390 clientWidth=390（横向滚动=false）；记录卡片 {"cardL":12,"cardR":378,"tableR":363,"wrapSW":336,"wrapCW":336}
+390 /orders/JY26TVQS0008：页面 scrollWidth=390 clientWidth=390（横向滚动=false）；记录卡片 {"cardL":12,"cardR":378,"tableR":363,"wrapSW":336,"wrapCW":336}
+390 /orders/JY26TVQS0018/receipt：页面 scrollWidth=390 clientWidth=390（横向滚动=false）；记录卡片 null
+390 /orders/JY26TVQS0017/receipt-reprints/1：页面 scrollWidth=390 clientWidth=390（横向滚动=false）；记录卡片 null
+390 /orders：页面 scrollWidth=390 clientWidth=390（横向滚动=false）；记录卡片 null
+1440 直接打开 /orders/JY26TVQS0018/receipt-reprints/2：下载 JY26TVQS0018_hx_R2.html；标题 〔寄养〕下载凭条留底 · JY26TVQS0018 · 第 2 次重打；寄养单 › JY26TVQS0018 › 凭条留底 | 已下载凭条留底 | 已下载 JY26TVQS0018_hx_R2.html。下载不算生成或重打，凭条记录与重打次数不变。 | 再下载一次 | 返回寄养单详情
+1440 打开 /orders/请致电13800001111/receipt-reprints/1：标题 〔寄养〕下载凭条留底 · 请致电13800001111 · 第 1 次重打；寄养单 › 请致电13800001111 › 凭条留底 | 没有这张寄养单 | 没有这张寄养单，请检查单号。 | 返回寄养单详情

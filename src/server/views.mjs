@@ -7,7 +7,7 @@ import { rulesOn, rulesForOrder, rulesView } from '../domain/rule-versions.mjs';
 import { activePause, pauseState, pauseDays, pauseAddDenied, pauseEditDenied, pauseCountsByYear } from '../domain/pauses.mjs';
 import { voidDenied } from '../domain/rules.mjs';
 import { maskPhone } from '../domain/masking.mjs';
-import { receiptDenied, reprintDenied } from '../domain/receipt.mjs';
+import { receiptDenied, reprintDenied, reprintCopyFileName } from '../domain/receipt.mjs';
 
 export const ROLE_LABELS = { front: '前台', supervisor: '主管', finance: '财务' };
 
@@ -207,7 +207,7 @@ export function orderDetailView(order, today, account, settlementSummary, nurser
  * 详情的 receipt（007 计划 5.1；008 计划 5.1）：能否生成、能否重打与原因、当前账号的所属苗圃、苗圃时区、
  * 累计重打次数、最近一次给出的凭条、最近 3 条记录（生成与重打合计，最近的在前）。
  */
-export function receiptPanelView(account, order, today, records, timeZone, reprintCount = 0) {
+export function receiptPanelView(account, order, today, records, timeZone, reprintCount = 0, copiesSince = null) {
   const denied = receiptDenied(account, order, today);
   const latest = records[0] ?? null;
   const reprintDeniedResult = reprintDenied(account, order, today, latest);
@@ -225,8 +225,15 @@ export function receiptPanelView(account, order, today, records, timeZone, repri
       reprintNo: latest.kind === 'reprint' ? latest.reprintNo : null,
       handoverAt: iso(latest.kind === 'reprint' ? latest.handoverAt : latest.at),
     } : null,
-    records: records.map((r) => ({
-      at: iso(r.at), byName: r.byName, byLogin: r.byLogin, kind: r.kind, reprintNo: r.kind === 'reprint' ? r.reprintNo : null,
-    })),
+    copiesSince,
+    // 009 计划 4.5：全部记录；idAt 为当时单号，copy 为 kept（有留底）／none（上线前的重打）／null（生成记录）
+    records: records.map((r) => {
+      const reprinted = r.kind === 'reprint';
+      const copy = reprinted ? (r.hasCopy ? 'kept' : 'none') : null;
+      return {
+        at: iso(r.at), byName: r.byName, byLogin: r.byLogin, kind: r.kind, reprintNo: reprinted ? r.reprintNo : null,
+        idAt: r.idAt ?? null, copy, copyFileName: copy === 'kept' ? reprintCopyFileName(r.idAt, r.reprintNo) : null,
+      };
+    }),
   };
 }

@@ -8,7 +8,7 @@ import { listHref } from './list-memory.mjs';
 import { retiredText } from './pause-text.mjs';
 import {
   receiptTree, receiptPageRule, receiptDenyText, generateFlash, reprintFlash, reprintMarkText, receiptInfoText,
-  RECEIPT_TOOL_NOTE, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
+  RECEIPT_TOOL_NOTE, RECEIPT_COPY_NOTE, DENIED_NOTE, NOT_GENERATED_TEXT, REPRINT_FAILED_TEXT,
 } from './receipt-doc.mjs';
 
 const main = document.getElementById('main');
@@ -109,6 +109,7 @@ function showReceipt(receipt, flash) {
           dl,
           backLink()),
         h('p', { class: 'muted small', id: 'receipt-note' }, RECEIPT_TOOL_NOTE),
+        h('p', { class: 'muted small', id: 'receipt-copy-note' }, RECEIPT_COPY_NOTE),
         status)),
     h('div', { class: 'paper' }, receiptTree(receipt, h)));
   setPageSize(receipt);
@@ -153,7 +154,7 @@ function showFailed(kind) {
       const res = await post(`/api/v1/orders/${enc(id)}/${f.path}`, {});
       const err = res.data?.error;
       if (res.status === 201) {
-        setFlash(f.flash(res.data.receipt));
+        setFlash(f.flash(res.data.receipt, res.data.copyFileName));
         location.replace(selfHref);
         return;
       }

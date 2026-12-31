@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>〔寄养〕盆栽交接凭条 · JY26TVQS0004</title>
+<style>
+/* 交接凭条（007 计划 4.6）：凭条页引用本文件，服务端把同一文件嵌进下载文件。
+   纸宽 76 毫米、页边距 5 毫米、可印宽度 66 毫米；纸长由 receipt-doc.mjs 按盆数算出，另以 @page 规则写入。
+   凭条内所有竖向尺寸用毫米写死、每一行都不换行，与 receipt-doc.mjs 的 RECEIPT_LAYOUT_MM 对应：改一处必须同时改另一处。 */
+
+@page { margin: 5mm; }
+
+.rc {
+  font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  width: 66mm; margin: 0; padding: 0; border: 0; box-shadow: none; background: none;
+  color: #000; font-size: 3.2mm; line-height: 5mm; text-align: left;
+}
+.rc * { box-sizing: border-box; white-space: nowrap; margin: 0; padding: 0; }
+.rc section { display: block; }
+
+/* 首行：留存联名称 + 凭条编号（右上角）；高 4 */
+.rc .rc-head { display: flex; justify-content: space-between; align-items: center; height: 4mm; line-height: 4mm; font-size: 2.8mm; }
+.rc .rc-no { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 标题：上边距 1 + 高 7 */
+.rc .rc-title { margin-top: 1mm; height: 7mm; line-height: 7mm; font-size: 4.6mm; font-weight: 700; text-align: center; letter-spacing: 0.3mm; }
+
+/* 取值行：每行高 5 */
+.rc .rc-kv { display: grid; grid-template-columns: 18mm 1fr; column-gap: 2mm; }
+.rc .rc-kv dt { height: 5mm; line-height: 5mm; font-size: 3mm; color: #333; }
+.rc .rc-kv dd { height: 5mm; line-height: 5mm; font-size: 3.2mm; font-weight: 600; overflow: hidden; }
+.rc .rc-id { font-variant-numeric: tabular-nums; }
+
+/* 每盆盆径：标题高 4.5，盆径两列、每行高 4.5 */
+.rc .rc-pots-h { height: 4.5mm; line-height: 4.5mm; font-size: 2.8mm; color: #333; }
+.rc .rc-pots { list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; }
+.rc .rc-pots li { display: flex; justify-content: space-between; height: 4.5mm; line-height: 4.5mm; font-size: 2.9mm; }
+
+/* 重打标记（008）：留存联 上边距 0.5 + 高 5 + 下边距 1.5 = 7；交接联 上边距 1 + 高 5 + 下边距 0.5 = 6.5；合计 13.5（RECEIPT_LAYOUT_MM.mark）。
+   黑色实线框，黑白打印能看清，不靠颜色 */
+.rc .rc-mark { display: flex; justify-content: center; margin: 0.5mm 0 1.5mm; height: 5mm; }
+.rc .rc-mark span { display: inline-block; height: 5mm; line-height: 4.4mm; padding: 0 2.5mm; border: 0.35mm solid #000; font-size: 3mm; font-weight: 700; letter-spacing: 0.3mm; }
+.rc .rc-give .rc-mark { margin: 1mm 0 0.5mm; }
+.rc .rc-give .rc-mark span { font-size: 3.4mm; }
+
+/* 撕线：高 8，两侧虚线 */
+.rc .rc-tear { display: flex; align-items: center; gap: 2mm; height: 8mm; line-height: 8mm; font-size: 2.6mm; color: #333; }
+.rc .rc-tear::before, .rc .rc-tear::after { content: ""; flex: 1; border-top: 0.3mm dashed #000; }
+
+/* 交接联：名称高 4；后四位一行高 8；约定取回日一行高 5 */
+.rc .rc-give .rc-part { height: 4mm; line-height: 4mm; font-size: 2.8mm; }
+.rc .rc-give .rc-last4-k, .rc .rc-give .rc-last4 { height: 8mm; line-height: 8mm; }
+.rc .rc-give .rc-last4 { font-size: 6mm; font-weight: 700; letter-spacing: 0.6mm; font-variant-numeric: tabular-nums; }
+
+/* 页脚：上边距 2 + 高 6.5（含上框线） */
+.rc .rc-foot { margin-top: 2mm; height: 6.5mm; line-height: 6mm; border-top: 0.3mm solid #000; text-align: center; font-size: 3mm; }
+
+/* 长单号（多于 12 个字符）：首行两行（多 4），寄养单号名称与取值各占一行（多 5）；单号字号 2.4 */
+.rc.rc-long .rc-head { flex-direction: column; align-items: stretch; height: 8mm; }
+.rc.rc-long .rc-head > span { display: block; height: 4mm; line-height: 4mm; }
+.rc.rc-long .rc-head .rc-no { text-align: right; font-size: 2.4mm; }
+.rc.rc-long .rc-id-k { grid-column: 1 / -1; }
+.rc.rc-long .rc-id { grid-column: 1 / -1; font-size: 2.4mm; }
+
+/* 下载文件：屏幕上白底留 5 毫米边，打印时为 0 */
+body.rc-file { margin: 0; padding: 5mm; background: #fff; }
+
+@media print {
+  html, body.receipt-page.has-receipt { margin: 0; padding: 0; background: none; min-height: 0; }
+  body.receipt-page.has-receipt > :not(main),
+  body.receipt-page.has-receipt main > :not(.paper) { display: none !important; }
+  body.receipt-page.has-receipt main,
+  body.receipt-page.has-receipt .paper { margin: 0; padding: 0; max-width: none; width: auto; border: 0; box-shadow: none; background: none; }
+  .rc { margin: 0; border: 0; box-shadow: none; }
+  body.rc-file { margin: 0; padding: 0; }
+}
+
+@page { size: 76mm 97mm; margin: 5mm; }
+</style>
+</head>
+<body class="rc-file">
+<article class="rc" aria-label="盆栽交接凭条"><section class="rc-keep" aria-label="留存联"><div class="rc-head"><span class="rc-part">留存联 · 苗圃留存</span><span class="rc-no">PZ-JY26TVQS0004</span></div><h2 class="rc-title">盆栽交接凭条</h2><div class="rc-mark rc-mark-keep"><span>第 1 次打印</span></div><dl class="rc-kv"><dt>交接时点</dt><dd class="rc-time">2027年1月1日 05:24</dd><dt class="rc-id-k">寄养单号</dt><dd class="rc-id">JY26TVQS0004</dd><dt>盆数</dt><dd class="rc-count">2 盆</dd></dl><div class="rc-pots-h">每盆盆径</div><ul class="rc-pots"><li><span>第 1 盆</span><span>30 厘米</span></li><li><span>第 2 盆</span><span>42 厘米</span></li></ul></section><div class="rc-tear">沿此撕开</div><section class="rc-give" aria-label="交接联"><div class="rc-part">交接联 · 客户保留</div><div class="rc-mark rc-mark-give"><span>第 1 次打印</span></div><dl class="rc-kv"><dt class="rc-last4-k">单号后四位</dt><dd class="rc-last4">0004</dd><dt>约定取回日</dt><dd class="rc-pickup">2027年1月20日</dd></dl></section><footer class="rc-foot">凭此联取回盆栽，遗失请到前台补打</footer></article>
+</body>
+</html>

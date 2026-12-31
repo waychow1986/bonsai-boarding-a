@@ -215,7 +215,7 @@ export function readXlsxCells(buf) {
 
 // ---------- 007 交接凭条 ----------
 
-/** 详情接口中这张单的凭条生成记录条数（最多 3）。 */
+/** 详情接口中这张单的凭条生成记录条数（009 起为全部记录）。 */
 export async function receiptCount(context, id) {
   const r = await apiGet(context, `/api/v1/orders/${encodeURIComponent(id)}`);
   expect(r.status, '读详情').toBe(200);
@@ -236,6 +236,29 @@ export async function reprintAt(context, id, instant, restore = null) {
   const r = await apiPost(context, `/api/v1/orders/${encodeURIComponent(id)}/receipt-reprints`, {});
   if (restore) await setToday(context, restore);
   return r;
+}
+
+// ---------- 009 重打留底 ----------
+
+export { copiesSinceText } from '../src/web/js/receipt-doc.mjs';
+
+/**
+ * 009 计划 7.6：经只供测试的入口给测试苗圃的单子补“上线前”的生成与重打记录（没有留底）。
+ * records = [{ kind: 'generate' | 'reprint', at, handoverAt? }]，时刻须早于上线日（详情 receipt.copiesSince）当天 0 点。
+ */
+export async function seedLegacyReceiptRecords(id, records) {
+  const r = await hook('POST', `/api/test/orders/${encodeURIComponent(id)}/legacy-receipt-records`, { records });
+  expect(r.status, `补上线前的凭条记录：${JSON.stringify(r.body)}`).toBe(201);
+  return r.body;
+}
+
+/** 009：以 context 的会话按记录下载第 n 次重打的留底，返回状态、响应头、正文字节（失败时另有 JSON 错误体）。 */
+export async function downloadCopy(context, id, n) {
+  const r = await context.request.get(`/api/v1/orders/${encodeURIComponent(id)}/receipt-reprints/${n}/file`);
+  const body = await r.body();
+  let json = null;
+  try { json = JSON.parse(body.toString('utf8')); } catch { json = null; }
+  return { status: r.status(), headers: r.headers(), body, json };
 }
 
 const PT_TO_MM = 25.4 / 72;

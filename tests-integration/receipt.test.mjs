@@ -38,6 +38,9 @@ async function makeOrder(nursery = OWN, over = {}) {
 }
 
 const rowCount = async (id) => Number((await srv.db.pool.query('SELECT count(*) FROM receipt_records WHERE order_id = $1', [id])).rows[0].count);
+/** 本库的上线日（009 计划 4.3）：receipt_copy_launch.launched_at 在苗圃时区的日期。 */
+const launchDate = async () => (await srv.db.pool.query(
+  "SELECT to_char(launched_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS d FROM receipt_copy_launch")).rows[0].d;
 const allRows = async (id) => (await srv.db.pool.query('SELECT seq, generated_at, generated_by_login, generated_by_name FROM receipt_records WHERE order_id = $1 ORDER BY seq', [id])).rows;
 
 /** 用某个时刻生成一次。 */
@@ -90,7 +93,9 @@ test('I-1：已登记苗圃的前台、主管对本苗圃在养、待取、代�
       const last = (await allRows(id)).at(-1);
       assert.deepEqual([last.generated_by_login, last.generated_by_name], [login, name]);
       const d = (await c.get(`/api/v1/orders/${id}`)).body.receipt;
-      assert.deepEqual(d.records[0], { at: '2027-07-09T01:05:00.000Z', byName: name, byLogin: login, kind: 'generate', reprintNo: null });
+      assert.deepEqual(d.records[0], {
+        at: '2027-07-09T01:05:00.000Z', byName: name, byLogin: login, kind: 'generate', reprintNo: null, idAt: id, copy: null, copyFileName: null,
+      });
       assert.equal(d.canGenerate, true);
       assert.equal(d.deniedReason, null);
       assert.equal(d.accountNursery, OWN);
@@ -99,17 +104,19 @@ test('I-1：已登记苗圃的前台、主管对本苗圃在养、待取、代�
   }
 });
 
-test('I-2：同一张单生成 4 次，库中只剩 3 行（seq 2～4），详情为第 4、3、2 次', async () => {
+test('I-2（009 改）：同一张单生成 4 次、5 次，库中 4、5 行全在，详情依次全部列出', async () => {
   const id = await makeOrder();
   const times = ['2027-06-20T09:00:00+08:00', '2027-06-20T10:01:00+08:00', '2027-06-20T11:02:00+08:00', '2027-06-20T12:03:00+08:00'];
   for (const t of times) assert.equal((await generate(users.front, id, t)).status, 201);
   const rows = await allRows(id);
-  assert.deepEqual(rows.map((r) => r.seq), [2, 3, 4]);
+  assert.deepEqual(rows.map((r) => r.seq), [1, 2, 3, 4]);
   const d = (await users.front.get(`/api/v1/orders/${id}`)).body.receipt;
-  assert.deepEqual(d.records.map((r) => r.at), ['2027-06-20T04:03:00.000Z', '2027-06-20T03:02:00.000Z', '2027-06-20T02:01:00.000Z']);
-  // 第 5 次：仍是 3 行
+  assert.deepEqual(d.records.map((r) => r.at),
+    ['2027-06-20T04:03:00.000Z', '2027-06-20T03:02:00.000Z', '2027-06-20T02:01:00.000Z', '2027-06-20T01:00:00.000Z']);
+  // 第 5 次：5 行全在
   assert.equal((await generate(users.boss, id, '2027-06-20T13:04:00+08:00')).status, 201);
-  assert.deepEqual((await allRows(id)).map((r) => r.seq), [3, 4, 5]);
+  assert.deepEqual((await allRows(id)).map((r) => r.seq), [1, 2, 3, 4, 5]);
+  assert.equal((await users.front.get(`/api/v1/orders/${id}`)).body.receipt.records.length, 5);
 });
 
 test('I-4：没生成过 404 receipt_not_generated；读最近一次、连续读不写库；再生成后时刻变、其余相同', async () => {
@@ -226,7 +233,7 @@ test('I-3：拒绝矩阵——三个接口的状态码、code、reason、附加�
   const panel = async (who, id) => (await users[who].get(`/api/v1/orders/${id}`)).body.receipt;
   assert.deepEqual(await panel('fin', own), {
     canGenerate: false, deniedReason: 'finance', accountNursery: null, timeZone: 'Asia/Shanghai', records: [],
-    canReprint: false, reprintDeniedReason: 'finance', reprintCount: 0, latest: null,
+    canReprint: false, reprintDeniedReason: 'finance', reprintCount: 0, latest: null, copiesSince: await launchDate(),
   });
   assert.equal((await panel('frontNo', own)).deniedReason, 'no_nursery');
   assert.equal((await panel('frontNo', own)).accountNursery, null);
@@ -250,7 +257,9 @@ test('I-3：先生成过、再出园或作废 → 读凭条与下载被拒绝；
     assert.equal(await rowCount(id), 1);
     for (const who of ['front', 'fin', 'otherFront', 'frontNo']) {
       const recs = (await users[who].get(`/api/v1/orders/${id}`)).body.receipt.records;
-      assert.deepEqual(recs, [{ at: AT_ISO, byName: '王敏', byLogin: 'test-it-rf', kind: 'generate', reprintNo: null }], `${who} ${reason}`);
+      assert.deepEqual(recs, [{
+        at: AT_ISO, byName: '王敏', byLogin: 'test-it-rf', kind: 'generate', reprintNo: null, idAt: id, copy: null, copyFileName: null,
+      }], `${who} ${reason}`);
     }
   }
   // 能生成但没生成过：拒绝在“没生成过”之前返回
@@ -292,7 +301,7 @@ test('I-7：未登录 401、凭条页 302 到登录页；生成接口不是 appl
   assert.equal(await rowCount(id), 0);
 });
 
-test('I-8：保存失败整个回滚——插入出错 500、不留记录、不返回凭条；删除出错 500、仍是原来 3 条；去掉触发器后重试成功', async () => {
+test('I-8：保存失败整个回滚——插入出错 500、不留记录、不返回凭条；（009 改）建删除触发器后生成仍成功，不再删除旧记录；去掉触发器后重试成功', async () => {
   const { pool, schema } = srv.db;
   const id = await makeOrder();
   await pool.query(`CREATE FUNCTION ${schema}.it_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'it_fail'; END $$`);
@@ -312,8 +321,9 @@ test('I-8：保存失败整个回滚——插入出错 500、不留记录、不�
   await pool.query(`CREATE TRIGGER it_fail_del BEFORE DELETE ON ${schema}.receipt_records FOR EACH ROW EXECUTE FUNCTION ${schema}.it_fail()`);
   try {
     const r = await generate(users.front, full, '2027-06-20T09:03:00+08:00');
-    assert.equal(r.status, 500);
-    assert.deepEqual(await allRows(full), kept, '插入也回滚');
+    assert.equal(r.status, 201, '不再删除旧记录，删除触发器不被触发');
+    assert.deepEqual((await allRows(full)).slice(0, 3), kept);
+    assert.equal(await rowCount(full), 4);
   } finally {
     await pool.query(`DROP TRIGGER it_fail_del ON ${schema}.receipt_records`);
   }
@@ -332,7 +342,9 @@ test('I-9：转苗圃改号后记录随单子；新单号的凭条印新单号�
   const newId = mv.body.order.id;
   assert.notEqual(newId, id);
   const d = (await users.front.get(`/api/v1/orders/${newId}`)).body.receipt;
-  assert.deepEqual(d.records, [{ at: AT_ISO, byName: '周前台', byLogin: 'test-it-rfo', kind: 'generate', reprintNo: null }]);
+  assert.deepEqual(d.records, [{
+    at: AT_ISO, byName: '周前台', byLogin: 'test-it-rfo', kind: 'generate', reprintNo: null, idAt: id, copy: null, copyFileName: null,
+  }]);
   const r = (await users.front.get(`/api/v1/orders/${newId}/receipt`)).body.receipt;
   assert.deepEqual([r.orderId, r.receiptNo, r.last4, r.fileName], [newId, `PZ-${newId}`, newId.slice(-4), `${newId}_hx.html`]);
   const old = await users.front.get(`/api/v1/orders/${id}/receipt`);

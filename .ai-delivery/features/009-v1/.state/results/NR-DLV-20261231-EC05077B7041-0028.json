@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码更新系统现状：凭条记录全部保留、每次重打原样存留底（当时单号、copy_html、receipt_copy_launch 上线日）、按记录下载接口 GET /api/v1/orders/{id}/receipt-reprints/{n}/file 与下载页 /orders/{id}/receipt-reprints/{n}、详情页记录表“留底”列与下载资格、只供测试的补“上线前”凭条记录入口，并把改动文件的行号出处校正到当前代码。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}

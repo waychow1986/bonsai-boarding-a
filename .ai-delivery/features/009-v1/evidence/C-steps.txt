@@ -1,0 +1,28 @@
+TVLS 先建一张单 JY26TVLS0001（转苗圃要求转入苗圃已有单）
+TVQS 建系统给号的单 甲=JY26TVQS0004
+前台生成 201
+前台重打 201 copyFileName=JY26TVQS0004_hx_R1.html
+转到 TVLS：200，新单号 乙=JY26TVLS0002
+TVQS 前台看 乙（在 TVLS）：下载按钮 1 个，disabled=true，title=这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。；#download-deny-note=下载凭条：这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。
+直接打开 /orders/JY26TVLS0002/receipt-reprints/1：标题=〔寄养〕下载凭条留底 · JY26TVLS0002 · 第 1 次重打；正文=寄养单 › JY26TVLS0002 › 凭条留底 | 不能下载凭条 | 这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。 | 没有下载到文件；凭条记录与重打次数不变。 | 返回寄养单详情
+接口：按记录下载 403 {"error":{"code":"receipt_not_allowed","message":"这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单下载凭条。","reason":"other_nursery","orderNursery":"TVLS","accountNursery":"TVQS"}} X-Receipt-Ver=1；现有 /receipt/file 403 {"error":{"code":"receipt_not_allowed","message":"这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成凭条。","reason":"other_nursery","orderNursery":"TVLS","accountNursery":"TVQS"}}
+转回 TVQS：200，新单号 丙=JY26TVQS0005
+丙 记录区：
+凭条生成记录 共 2 条
+最近一次给出的凭条：重打 · 第 1 次打印，交接时点 2027年1月1日 05:24。这张单累计重打 1 次。
+客户拿来的凭条：没有“第 N 次打印”的是生成的凭条，按交接时点对照；印了“第 N 次打印”的，N 就是第几次重打，可在下表下载那一次的凭条对照。
+时刻	类别	操作人	留底
+2027年1月1日 05:24	重打 · 第 1 次打印
+当时单号 JY26TVQS0004
+	核验前台（test-verify-qiantai）	下载
+JY26TVQS0004_hx_R1.html
+
+2027年1月1日 05:24	生成
+当时单号 JY26TVQS0004
+	核验前台（test-verify-qiantai）	—
+
+“当时单号”：重打后转过苗圃、改过单号的，下载到的凭条印的是当时的单号。
+
+生成和重打的记录全部保留，最近的在前。每次重打都留一份底，下载到的是那一次给出的凭条原样，不会被后来的重打或生成替换；2027 年 1 月 1 日以前的重打没有留底，不能下载。生成的凭条不另存留底，最近一次给出的凭条请在凭条页“下载留底”。
+丙 上点 R1 下载：文件名 JY26TVQS0004_hx_R1.html；文件含甲=true，含丙=false，含乙=false；与转苗圃前下载的 R1 相同=true；<title>=〔寄养〕盆栽交接凭条 · JY26TVQS0004
+按旧单号 甲 请求下载：404 {"error":{"code":"not_found","message":"单号 JY26TVQS0004 已于 2027-01-01 转苗圃改为 JY26TVQS0005。","currentId":"JY26TVQS0005","movedOn":"2027-01-01"}}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "编码计划第三版：技术负责人已接受第二次计划审查交决定的两处与规格 FR-020 第 1 条的差异（不回显地址原文的提示、百分号编码不合法时返回带版本头的通用 404），计划做法不变，把决定记入 4.4、D-15、D-16 与第 14 节。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/009-v1/plan.md"
+  ],
+  "narrowings": [
+    "FR-020 第 1 条：路径段百分号编码不合法（无法解码）时返回通用 404 not_found“找不到该资源。”（带 X-Receipt-Ver），不是 receipt_reprint_not_found，因为解码失败时读不出单号；技术负责人已接受（DC-HT-DLV-20261231-EC05077B7041-0003；计划 4.4、D-15）。",
+    "FR-020 第 1 条说明句：第几次不是不超过 9 位的正整数时，说明改为“寄养单 {单号} 没有这一次重打的记录（第几次须为正整数）。”，新下载页单号不存在时写“没有这张寄养单，请检查单号。”，都不回显地址原文，以免被用来伪造提示；第几次为正整数时与 AC-105 逐字相同；技术负责人已接受（DC-HT-DLV-20261231-EC05077B7041-0002；计划 4.4、6.2、D-16）。"
+  ],
+  "testChanges": [
+    "tests/receipt.test.mjs",
+    "tests/receipt-doc.test.mjs",
+    "tests-integration/receipt.test.mjs",
+    "tests-integration/receipt-reprint.test.mjs",
+    "e2e/receipt.spec.mjs",
+    "e2e/receipt-reprint.spec.mjs",
+    "e2e/finance.spec.mjs",
+    "e2e/support.mjs"
+  ]
+}
