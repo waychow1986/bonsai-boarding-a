@@ -49,7 +49,7 @@ export function activePauseLabel(p) {
 
 /** 财务只读（005 FR-112）。 */
 export const FINANCE_DENIED_TEXT = '财务账号不能办理寄养单业务。';
-export const FINANCE_NOTE = '财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃。';
+export const FINANCE_NOTE = '财务账号只能查看，不能办理出园、一起结账、续寄、记通知、转待处置、参展暂停、作废、转苗圃、生成凭条。';
 
 export function pauseDenyText(reason, statusLabel) {
   if (reason === 'finance') return FINANCE_DENIED_TEXT;

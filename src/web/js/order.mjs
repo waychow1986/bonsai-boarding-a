@@ -9,6 +9,7 @@ import { badge, progressNodes, timelineList } from './progress.mjs';
 import { dash, monthDay, yearOf } from './format.mjs';
 import { transferCard, noticesTable, groupBanner } from './order-parts.mjs';
 import { listHref } from './list-memory.mjs';
+import { handoverText, receiptDenyText } from './receipt-doc.mjs';
 import {
   activePauseLabel, pauseDenyText, pauseEditDenyText, voidDenyText, moveDenyText, actionsDenyText, retiredText,
   PAUSE_RULES, PAUSE_EFFECT, MAX_PAUSES_PER_YEAR, FINANCE_NOTE,
@@ -30,7 +31,35 @@ function takeBlocked() {
 
 const disabledBtn = (label, title) => h('button', { type: 'button', class: 'btn', disabled: true, 'aria-disabled': 'true', title }, label);
 
-/** 按钮区：登记出园、办理续寄、转苗圃、作废；不能用的为禁用按钮，下方逐条写原因（LF-006）。 */
+/** 详情 receipt 中的拒绝原因 → receiptDenyText 的参数（单子苗圃、出园日取详情 order）。 */
+const receiptDenied = (data) => (data.receipt.deniedReason ? {
+  reason: data.receipt.deniedReason, checkOut: data.order.checkOut, orderNursery: data.order.nursery, accountNursery: data.receipt.accountNursery,
+} : null);
+
+/** “生成凭条”（007 FR-004、计划 6.1）：点一下即生成，成功后同一标签页打开凭条页；失败时凭条页显示失败与“重试”。 */
+async function generateReceipt(event, order) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = '正在生成…';
+  const target = `/orders/${enc(order.id)}/receipt`;
+  const res = await post(`/api/v1/orders/${enc(order.id)}/receipts`, {});
+  if (res.status === 201) {
+    const r = res.data.receipt;
+    setFlash(`已生成凭条，交接时点 ${handoverText(r.generatedAt, r.timeZone)}，已记入这张单的凭条生成记录。`);
+  } else if (![403, 404, 409].includes(res.status)) {
+    // 500、网络出错：凭条页显示“凭条没有生成”与“重试”；拒绝等情况由凭条页按当时的情况显示原因
+    try { sessionStorage.setItem('boarding.receiptFailed', order.id); } catch { /* 忽略 */ }
+  }
+  location.assign(target);
+}
+
+function receiptButton(data) {
+  const denied = receiptDenied(data);
+  if (denied) return disabledBtn('生成凭条', receiptDenyText(denied));
+  return h('button', { type: 'button', class: 'btn', id: 'receipt-generate', onclick: (e) => generateReceipt(e, data.order) }, '生成凭条');
+}
+
+/** 按钮区：登记出园、办理续寄、转苗圃、作废、生成凭条；不能用的为禁用按钮，下方逐条写原因（LF-006）。 */
 function headActions(data) {
   const { order, permissions: p } = data;
   const base = `/orders/${enc(order.id)}`;
@@ -41,7 +70,8 @@ function headActions(data) {
     p.canRenew ? h('a', { class: 'btn', href: `${base}/renew` }, '办理续寄') : disabledBtn('办理续寄', actionsDenyText(p.actionsDeniedReason)),
     p.canMove ? h('a', { class: 'btn', href: `${base}/move` }, '转苗圃') : disabledBtn('转苗圃', moveDenyText(p.moveDeniedReason, order.status.label)),
     voided ? null
-      : p.canVoid ? h('a', { class: 'btn warn', href: `${base}/void` }, '作废') : disabledBtn('作废', voidDenyText(p.voidDeniedReason, p.voidRenewedTo)));
+      : p.canVoid ? h('a', { class: 'btn warn', href: `${base}/void` }, '作废') : disabledBtn('作废', voidDenyText(p.voidDeniedReason, p.voidRenewedTo)),
+    receiptButton(data));
 }
 
 const isFinance = (p) => p.actionsDeniedReason === 'finance';
@@ -53,6 +83,8 @@ function actionNotes(data) {
   if (p.actionsDeniedReason) notes.push(actionsDenyText(p.actionsDeniedReason));
   if (p.moveDeniedReason && p.actionsDeniedReason !== 'voided') notes.push(moveDenyText(p.moveDeniedReason, order.status.label));
   if (p.voidDeniedReason && p.voidDeniedReason !== 'voided') notes.push(voidDenyText(p.voidDeniedReason, p.voidRenewedTo));
+  const receiptNote = receiptDenyText(receiptDenied(data), { prefix: true });
+  if (receiptNote) notes.push(receiptNote);
   if (!notes.length) return null;
   return h('div', { class: 'card action-notes', id: 'action-notes' }, notes.map((t) => h('p', { class: 'muted small' }, t)));
 }
@@ -112,6 +144,24 @@ export function customerCard(customer) {
       h('dt', {}, '客户姓名'), h('dd', {}, customer ? customer.name : h('span', { class: 'cust-none' }, '—')),
       h('dt', {}, '客户电话'), h('dd', {}, customer ? h('span', { class: 'ono' }, customer.phone) : h('span', { class: 'cust-none' }, '—'))),
     customer ? null : h('p', { class: 'muted small', id: 'customer-note' }, '这张单还没有补录客户资料，按客户电话查不到。客户资料由运维补录，网页上不能填写。'));
+}
+
+/** “凭条生成记录”（007 FR-037、FR-038、计划 6.1）：盆栽下方一块，最近的在前，只读。 */
+function receiptRecordsCard(data) {
+  const { receipt, order } = data;
+  const ended = order.status.code === 'closed' || order.status.code === 'voided';
+  return h('section', { class: 'card receipt-records', id: 'receipt-records', 'aria-label': '凭条生成记录' }, h('h2', {}, '凭条生成记录'),
+    receipt.records.length
+      ? [
+        h('div', { class: 'table-wrap' }, h('table', { 'aria-label': '凭条生成记录' },
+          h('thead', {}, h('tr', {}, h('th', {}, '生成时刻'), h('th', {}, '操作人'))),
+          h('tbody', {}, receipt.records.map((r) => h('tr', {},
+            h('td', { class: 'dates' }, handoverText(r.at, receipt.timeZone)),
+            h('td', {}, `${r.byName}（${r.byLogin}）`)))))),
+        h('p', { class: 'muted small' }, '只保留最近 3 次生成记录，更早的不再显示。'),
+        ended ? h('p', { class: 'muted small' }, `这张单已${order.status.code === 'closed' ? '结束' : '作废'}，不能再生成凭条；以前的生成记录照常显示。`) : null,
+      ]
+      : h('p', { class: 'muted' }, '还没有生成过凭条。'));
 }
 
 function potsCard(order) {
@@ -272,7 +322,7 @@ async function render() {
     groupBanner(order.checkoutGroup, order.id, (x) => `/orders/${enc(x)}`),
     customerCard(order.customer),
     h('div', { class: 'card', 'aria-label': '状态进度' }, timelineList(order.timeline), statusRulesLines(order)),
-    h('div', { class: 'grid2' }, infoCard(order), potsCard(order)),
+    h('div', { class: 'grid2' }, infoCard(order), h('div', { class: 'stack' }, potsCard(order), receiptRecordsCard(data))),
     h('div', { class: 'spacer' }),
     order.status.code === 'pending_disposal' ? pendingCard(order) : null,
     order.settlementSummary ? settlementCard(order) : null,

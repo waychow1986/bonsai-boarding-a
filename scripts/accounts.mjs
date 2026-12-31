@@ -1,19 +1,19 @@
 // 运维脚本：预设或更新账号（意图假设 7；计划 T-6；005 计划 4.1）。在服务容器内执行，读同样的 AIDH_DEP_DB_* 变量。
 //   node scripts/accounts.mjs upsert --login <账号> --name <姓名> --role front|supervisor|finance [--nursery <苗圃代码>]
 // 密码从标准输入读一行，不进命令行参数，不回显、不打印。更新账号不会解除锁定，也不改连续输错次数。
-// --nursery 只用于主管；主管不带 --nursery 时保留原来的所属苗圃；改为非主管时所属苗圃自动清除。
+// --nursery 用于前台与主管（007 计划 4.7）；前台、主管不带 --nursery 时保留原来的所属苗圃（前台与主管之间改角色同样保留）；改为财务时自动清除。
 
 import { createInterface } from 'node:readline';
 import { createPool } from '../src/db/pool.mjs';
 import { migrate } from '../src/db/migrate.mjs';
 import { upsertAccount } from '../src/db/repo.mjs';
 import { hashPassword } from '../src/auth/passwords.mjs';
-import { ROLES, accountNurseryProblem } from '../src/domain/accounts.mjs';
+import { ROLES, NURSERY_ROLES, accountNurseryProblem } from '../src/domain/accounts.mjs';
 
 const USAGE = '用法：node scripts/accounts.mjs upsert --login <账号> --name <姓名> --role front|supervisor|finance [--nursery <苗圃代码>]（密码从标准输入读一行）';
 const ROLE_NAMES = { front: '前台', supervisor: '主管', finance: '财务' };
 const NURSERY_TEXT = {
-  not_supervisor: '只有主管可以设定所属苗圃（--nursery）。',
+  role_not_allowed: '只有前台和主管可以设定所属苗圃（--nursery）。',
   invalid_code: '所属苗圃须为苗圃代码（大写字母或数字，2～16 位）。',
 };
 
@@ -62,7 +62,7 @@ try {
   await migrate(pool);
   const saved = await upsertAccount(pool, { login, name, role, nursery, passwordHash: await hashPassword(password) });
   let line = `${saved.inserted ? '已新建账号' : '已更新账号'} ${login}（${ROLE_NAMES[role]}）`;
-  if (role === 'supervisor') line += saved.nursery ? `，所属苗圃 ${saved.nursery}` : '，没有登记所属苗圃';
+  if (NURSERY_ROLES.includes(role)) line += saved.nursery ? `，所属苗圃 ${saved.nursery}` : '，没有登记所属苗圃';
   console.log(line);
 } catch (err) {
   console.error(`账号保存失败：${err.constructor?.name ?? 'Error'}`);

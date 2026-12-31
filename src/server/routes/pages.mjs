@@ -48,13 +48,14 @@ export const pageRoutes = [
   { method: 'GET', path: '/orders/:id/pauses/:seq/revoke', auth: 'page', query: null, handler: page('pause-revoke.html') },
   { method: 'GET', path: '/orders/:id/void', auth: 'page', query: null, handler: page('void.html') },
   { method: 'GET', path: '/orders/:id/move', auth: 'page', query: null, handler: page('move.html') },
+  { method: 'GET', path: '/orders/:id/receipt', auth: 'page', query: null, handler: page('receipt.html') },
   { method: 'GET', path: '/exports/orders', auth: 'page', query: null, handler: page('exports.html') },
   { method: 'GET', path: '/statements', auth: 'page', query: null, handler: page('statements.html') },
   { method: 'GET', path: '/statements/export', auth: 'page', query: null, handler: page('statement-export.html') },
   { method: 'GET', path: '/checkout-groups/:groupId', auth: 'page', query: null, handler: page('checkout-group.html') },
 ];
 
-const ASSET = /^\/assets\/(style\.css|favicon\.svg|js\/[a-z-]+\.mjs)$/;
+const ASSET = /^\/assets\/(style\.css|receipt\.css|favicon\.svg|js\/[a-z-]+\.mjs)$/;
 const TYPES = { css: 'text/css; charset=utf-8', mjs: 'text/javascript; charset=utf-8', svg: 'image/svg+xml' };
 
 /** /assets/*：不含数据，不要求登录。返回 true 表示已处理。 */
@@ -74,6 +75,11 @@ export async function serveAsset(pathname, res) {
   });
   res.end(body);
   return true;
+}
+
+/** 凭条样式全文（007 计划 D-5）：页面经 /assets/receipt.css 引用，下载文件内嵌同一份。 */
+export async function receiptCss() {
+  return (await webFile('receipt.css')).toString('utf8');
 }
 
 export function loginRedirect(res, url) {

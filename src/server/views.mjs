@@ -7,6 +7,7 @@ import { rulesOn, rulesForOrder, rulesView } from '../domain/rule-versions.mjs';
 import { activePause, pauseState, pauseDays, pauseAddDenied, pauseEditDenied, pauseCountsByYear } from '../domain/pauses.mjs';
 import { voidDenied } from '../domain/rules.mjs';
 import { maskPhone } from '../domain/masking.mjs';
+import { receiptDenied } from '../domain/receipt.mjs';
 
 export const ROLE_LABELS = { front: '前台', supervisor: '主管', finance: '财务' };
 
@@ -199,5 +200,17 @@ export function orderDetailView(order, today, account, settlementSummary, nurser
       moveDeniedReason,
       actionsDeniedReason,
     },
+  };
+}
+
+/** 详情的 receipt（007 计划 5.1）：能否生成、原因、当前账号的所属苗圃、苗圃时区、最近 3 条生成记录（最近的在前）。 */
+export function receiptPanelView(account, order, today, records, timeZone) {
+  const denied = receiptDenied(account, order, today);
+  return {
+    canGenerate: denied === null,
+    deniedReason: denied?.reason ?? null,
+    accountNursery: account.role === 'finance' ? null : (account.nursery ?? null),
+    timeZone,
+    records: records.map((r) => ({ at: new Date(r.at).toISOString(), byName: r.byName, byLogin: r.byLogin })),
   };
 }

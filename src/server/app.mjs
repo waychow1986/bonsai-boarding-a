@@ -8,6 +8,7 @@ import { HttpError, sendError, sendJson, parseCookies, sessionCookie } from './h
 import { sessionRoutes, isSecure } from './routes/session.mjs';
 import { orderRoutes } from './routes/orders.mjs';
 import { actionRoutes } from './routes/actions.mjs';
+import { receiptRoutes } from './routes/receipts.mjs';
 import { testHookRoutes } from './routes/test-hooks.mjs';
 import { pageRoutes, serveAsset, loginRedirect } from './routes/pages.mjs';
 import { statementRoutes } from './routes/statements.mjs';
@@ -23,7 +24,7 @@ function compile(route) {
 }
 
 const ROUTES = [
-  ...sessionRoutes, ...orderRoutes, ...actionRoutes, ...statementRoutes, ...checkoutGroupRoutes, ...testHookRoutes, ...pageRoutes,
+  ...sessionRoutes, ...orderRoutes, ...actionRoutes, ...receiptRoutes, ...statementRoutes, ...checkoutGroupRoutes, ...testHookRoutes, ...pageRoutes,
 ].map(compile);
 
 function match(method, pathname) {
@@ -96,6 +97,8 @@ export function createApp({ pool, config, log, systemNow = () => new Date() }) {
         : sendError(res, 404, 'not_found', '找不到该资源。');
     }
     meta.route = route.path;
+    // 路由声明的固定响应头（007：凭条文件接口的 X-Receipt-Ver），未登录、查询参数不合要求等早返回的响应同样带上
+    for (const [name, value] of Object.entries(route.headers ?? {})) res.setHeader(name, value);
 
     // 造数入口：令牌不对时一律 404，不暴露入口存在
     if (route.auth === 'test' && !hasTestToken(req.headers, config.testToken)) {

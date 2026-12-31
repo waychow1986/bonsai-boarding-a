@@ -1,11 +1,12 @@
-// 测试环境准备命令（部署声明 testEnvironmentSetupCommands；计划 7.4；005 计划 7.3）：经造数入口建（或更新）核验用的四个账号，
-// 核验主管 test-verify-zhuguan 的所属苗圃设为测试苗圃 TVQS。
+// 测试环境准备命令（部署声明 testEnvironmentSetupCommands；计划 7.4；005 计划 7.3；007 计划 7.3）：经造数入口建（或更新）核验用的五个账号，
+// 核验前台 test-verify-qiantai 与核验主管 test-verify-zhuguan 的所属苗圃设为测试苗圃 TVQS；-wu 结尾的两个没有登记所属苗圃。
 // 可重复执行、只建不清、不输出密码。只用 Node 内置 fetch。
 
 const BASE = process.env.AIDH_SERVICE_WEB_URL;
 const TOKEN = process.env.AIDH_SECRET_TEST_HOOK_TOKEN;
 const ACCOUNTS = [
-  { login: 'test-verify-qiantai', name: '核验前台', role: 'front', secret: 'AIDH_SECRET_VERIFY_FRONT_PASSWORD' },
+  { login: 'test-verify-qiantai', name: '核验前台', role: 'front', nursery: 'TVQS', secret: 'AIDH_SECRET_VERIFY_FRONT_PASSWORD' },
+  { login: 'test-verify-qiantai-wu', name: '核验前台（未登记苗圃）', role: 'front', nursery: null, secret: 'AIDH_SECRET_VERIFY_FRONT_NO_NURSERY_PASSWORD' },
   { login: 'test-verify-zhuguan', name: '核验主管', role: 'supervisor', nursery: 'TVQS', secret: 'AIDH_SECRET_VERIFY_SUPERVISOR_PASSWORD' },
   { login: 'test-verify-zhuguan-wu', name: '核验主管（未登记苗圃）', role: 'supervisor', nursery: null, secret: 'AIDH_SECRET_VERIFY_SUPERVISOR_NO_NURSERY_PASSWORD' },
   { login: 'test-verify-caiwu', name: '核验财务', role: 'finance', secret: 'AIDH_SECRET_VERIFY_FINANCE_PASSWORD' },

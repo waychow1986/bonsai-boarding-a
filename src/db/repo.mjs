@@ -16,6 +16,7 @@ import { formatOrderId, orderYear, MAX_SERIAL } from '../domain/numbering.mjs';
 import { checkCustomer } from '../domain/customer.mjs';
 import { idsToLookUp, judgeRows } from '../domain/backfill.mjs';
 import { formatGroupId, groupOrderProblems } from '../domain/checkout-group.mjs';
+import { receiptDenied, RECEIPT_KEEP } from '../domain/receipt.mjs';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -559,6 +560,50 @@ export function moveOrder(pool, id, toNursery, ctx) {
   });
 }
 
+// ---------- 交接凭条（007 计划 4.2） ----------
+
+const toReceiptRecord = (r) => ({ seq: r.seq, at: r.generated_at, byLogin: r.generated_by_login, byName: r.generated_by_name });
+
+/** 这张单的生成记录，最近的在前，最多 3 条。 */
+export async function listReceiptRecords(q, orderId) {
+  const { rows } = await q.query(
+    `SELECT seq, generated_at, generated_by_login, generated_by_name FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC LIMIT ${RECEIPT_KEEP}`,
+    [orderId],
+  );
+  return rows.map(toReceiptRecord);
+}
+
+/** 最近一条生成记录；没有时 null。 */
+export async function latestReceiptRecord(q, orderId) {
+  const { rows } = await q.query(
+    'SELECT seq, generated_at, generated_by_login, generated_by_name FROM receipt_records WHERE order_id = $1 ORDER BY seq DESC LIMIT 1',
+    [orderId],
+  );
+  return rows.length ? toReceiptRecord(rows[0]) : null;
+}
+
+/**
+ * 生成凭条：锁住单子 → 判断能否生成 → 记一条生成记录 → 删掉第 4 条及更早的记录，同一事务。只写 receipt_records。
+ * account = { role, nursery }；ctx = { today, now, actor: { login, name } }。任一语句出错整个回滚并抛出。
+ */
+export function generateReceipt(pool, id, account, ctx) {
+  return withTransaction(pool, async (client) => {
+    const { order, error } = await lockOrder(client, id);
+    if (error) return error;
+    const denied = receiptDenied(account, order, ctx.today);
+    if (denied) return { error: 'receipt_not_allowed', ...denied };
+    const { rows } = await client.query('SELECT coalesce(max(seq), 0) + 1 AS seq FROM receipt_records WHERE order_id = $1', [order.id]);
+    const seq = rows[0].seq;
+    await client.query(
+      `INSERT INTO receipt_records (order_id, seq, generated_at, generated_by_login, generated_by_name)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [order.id, seq, ctx.now, ctx.actor.login, ctx.actor.name],
+    );
+    await client.query('DELETE FROM receipt_records WHERE order_id = $1 AND seq <= $2', [order.id, seq - RECEIPT_KEEP]);
+    return { ok: true, order, record: { seq, at: ctx.now, byLogin: ctx.actor.login, byName: ctx.actor.name } };
+  });
+}
+
 // ---------- 账号与会话 ----------
 
 export async function getAccount(pool, login) {
@@ -570,13 +615,15 @@ export async function getAccount(pool, login) {
  * 新建或更新账号（姓名、角色、密码、主管所属苗圃）；不改连续输错次数与锁定。返回 { inserted, nursery }（保存后的所属苗圃）。
  * nursery（005 计划 4.1）：角色不是主管时一律写 NULL；主管时 undefined 保留原值（新建为 NULL）、null 清除、字符串设定。
  */
+/** 前台与主管可以有所属苗圃（007 计划 4.7）：不带 nursery 时保留原值（原来也是前台或主管时），改为财务时清除。 */
 export async function upsertAccount(pool, { login, name, role, passwordHash, nursery }) {
-  const keep = role === 'supervisor' && nursery === undefined;
-  const value = role === 'supervisor' && typeof nursery === 'string' ? nursery : null;
+  const nurseryRole = role === 'front' || role === 'supervisor';
+  const keep = nurseryRole && nursery === undefined;
+  const value = nurseryRole && typeof nursery === 'string' ? nursery : null;
   const { rows } = await pool.query(
     `INSERT INTO accounts (login, name, role, password_hash, nursery) VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (login) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, password_hash = EXCLUDED.password_hash,
-       nursery = CASE WHEN $6::boolean AND EXCLUDED.role = 'supervisor' AND accounts.role = 'supervisor' THEN accounts.nursery ELSE EXCLUDED.nursery END
+       nursery = CASE WHEN $6::boolean AND accounts.role IN ('front', 'supervisor') THEN accounts.nursery ELSE EXCLUDED.nursery END
      RETURNING (xmax = 0) AS inserted, nursery`,
     [login, name, role, passwordHash, value, keep],
   );

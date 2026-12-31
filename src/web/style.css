@@ -338,3 +338,20 @@ span.gtag { cursor: default; }
 }
 .topbar nav a + a { margin-left: 16px; }
 .legend i.sw-gap { background: #c4ccc8; } .legend i.sw-void { background: #b42323; }
+
+/* ---------- 007 交接凭条：详情页“凭条生成记录”、凭条页（样式照已批准原型；凭条本身的样式在 receipt.css） ---------- */
+.grid2:has(> .stack) { align-items: start; }
+.grid2 > .stack > .card { margin-bottom: 0; }
+.stack > .card + .card { margin-top: 16px; }
+.receipt-records table { width: 100%; }
+.receipt-records p.small { margin: 8px 0 0; }
+.ferr-text { color: #b42323; }
+.receipt-page { background: #e9ecea; min-height: 100vh; }
+.receipt-page main { max-width: 760px; }
+.receipt-tools .card { margin-bottom: 20px; }
+.receipt-tools .card p.small { margin: 8px 0 0; }
+.receipt-tools .card p.small:empty { display: none; }
+.receipt-state h1 { margin-top: 0; }
+@media screen {
+  .receipt-page .paper { width: 76mm; box-sizing: border-box; margin: 0 auto 48px; padding: 5mm; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+}
