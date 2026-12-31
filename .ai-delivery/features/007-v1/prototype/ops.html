@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运维脚本：为前台账号登记所属苗圃 · 原型</title>
+<link rel="stylesheet" href="style.css">
+<style>
+pre.term { background: #1b2420; color: #d8eadf; padding: 14px 16px; border-radius: 6px; font: 13px/1.7 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; overflow-x: auto; margin: 0 0 8px; }
+pre.term .c { color: #8fd3b0; }
+pre.term .e { color: #ffb4b4; }
+pre.term .m { color: #8a9a92; }
+</style>
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 运维在服务容器内执行的账号脚本（不是网页）· 账号与密码为演示</span><a href="index.html">返回原型目录</a></div>
+<main style="max-width:900px">
+<div class="page-head"><div><h1>运维脚本：为前台账号登记所属苗圃<span class="newtag">行为改变</span></h1>
+<span class="muted">node scripts/accounts.mjs upsert … --role front --nursery &lt;苗圃代码&gt;；现在 --nursery 只能与主管一起给，本次改为前台也可以</span></div></div>
+
+<div class="card new"><h2>1. 给前台陈晓（qt02）登记所属苗圃 QS</h2>
+<pre class="term"><span class="m"># 密码从标准输入读一行，不进命令行参数、不打印（与现在一样）</span>
+$ node scripts/accounts.mjs upsert --login qt02 --name 陈晓 --role front --nursery QS
+<span class="c">已更新账号 qt02（前台），所属苗圃 QS</span></pre>
+<p>之后陈晓打开 QS 的寄养单即可生成凭条：<a href="order.html#r=qt&amp;id=JY27QS0008">以登记后的前台身份打开 JY27QS0008</a>（登记前：<a href="order.html#r=qt0&amp;id=JY27QS0008">陈晓 · 未登记苗圃</a>）。<span class="tbd" title="前台的成功输出与主管同样写法">待定 R12</span></p></div>
+
+<div class="card new"><h2>2. 前台不带 --nursery、没有登记过</h2>
+<pre class="term">$ node scripts/accounts.mjs upsert --login qt03 --name 方圆 --role front
+<span class="c">已新建账号 qt03（前台），没有登记所属苗圃</span></pre>
+<p class="muted small">前台不带 --nursery 时保留原来的所属苗圃（新建为没有），与主管现在的规则一样。</p></div>
+
+<div class="card new"><h2>3. 财务带 --nursery：不受理</h2>
+<pre class="term">$ node scripts/accounts.mjs upsert --login cw01 --name 赵敏 --role finance --nursery QS
+<span class="e">只有前台和主管可以设定所属苗圃（--nursery）。</span>
+<span class="m">（退出码 2，账号不变）</span></pre>
+<p class="muted small">现在的提示是“只有主管可以设定所属苗圃（--nursery）。”，改为写上前台。<span class="tbd" title="提示文字改动">待定 R12</span></p></div>
+
+<div class="card new"><h2>4. 改角色时所属苗圃怎么办</h2>
+<pre class="term">$ node scripts/accounts.mjs upsert --login qt02 --name 陈晓 --role supervisor
+<span class="c">已更新账号 qt02（主管），所属苗圃 QS</span>
+$ node scripts/accounts.mjs upsert --login qt02 --name 陈晓 --role finance
+<span class="c">已更新账号 qt02（财务）</span>  <span class="m"># 改为财务时所属苗圃自动清除</span></pre>
+<p class="muted small">推荐：前台与主管之间改角色时保留所属苗圃；改为财务时清除（与现在“改为非主管时清除”的做法对应）。<span class="tbd" title="备选：前台改为主管（或主管改为前台）时也清除所属苗圃，需要重新登记">待定 R12</span></p></div>
+
+<div class="card"><h2>格式</h2><p style="margin:0">所属苗圃须为 2～16 位大写字母或数字，不合要求时提示“所属苗圃须为苗圃代码（大写字母或数字，2～16 位）。”——与主管相同（意图假设），没有改动。</p></div>
+</main>
+</body>
+</html>
