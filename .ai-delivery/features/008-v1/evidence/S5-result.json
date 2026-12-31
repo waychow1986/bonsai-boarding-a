@@ -1,0 +1,37 @@
+{
+  "listScroll390": [
+    390,
+    390
+  ],
+  "detailScroll390": [
+    390,
+    390
+  ],
+  "receiptScroll390": [
+    390,
+    390
+  ],
+  "listScroll1440": [
+    1440,
+    1440
+  ],
+  "legacyEnabledBefore": true,
+  "legacyMove": {
+    "order": {
+      "id": "TVQS-LEGACY-01",
+      "nursery": "TVLS",
+      "formerId": null
+    }
+  },
+  "legacyPage": "寄养单 › TVQS-LEGACY-01 › 交接凭条\n不能生成或重打凭条\n\n这张单在苗圃 TVLS，你的账号所属苗圃是 TVQS，只能为本苗圃的寄养单生成或重打凭条。\n\n没有生成或重打凭条，也没有生成下载文件，没有留下记录。\n\n返回寄养单详情",
+  "legacyCounts": {
+    "before": [
+      0,
+      1
+    ],
+    "after": [
+      0,
+      1
+    ]
+  }
+}

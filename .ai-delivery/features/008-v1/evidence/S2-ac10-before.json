@@ -1,0 +1,559 @@
+{
+  "order": {
+    "id": "JY27TVQS0008",
+    "nursery": "TVQS",
+    "orderedOn": "2027-06-01",
+    "checkIn": "2027-06-01",
+    "pickupDate": "2027-07-03",
+    "checkOut": null,
+    "pots": [
+      {
+        "seq": 1,
+        "diameterCm": "40",
+        "dailyPrice": "6.35",
+        "isLarge": true
+      },
+      {
+        "seq": 2,
+        "diameterCm": "25",
+        "dailyPrice": "3.15",
+        "isLarge": false
+      }
+    ],
+    "rules": {
+      "version": 2,
+      "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+      "shortName": "第 2 版",
+      "effectiveFrom": "2027-03-01",
+      "largePotCm": 35,
+      "custodyFromDay": 6,
+      "basis": "today",
+      "custodyStart": "2027-07-09"
+    },
+    "custodyStartChange": null,
+    "renewedFrom": null,
+    "renewedTo": null,
+    "status": {
+      "code": "awaiting_pickup",
+      "label": "待取",
+      "overdueDays": 2,
+      "daysToCustody": 4
+    },
+    "timeline": [
+      {
+        "status": "boarding",
+        "state": "passed",
+        "since": "2027-06-01"
+      },
+      {
+        "status": "awaiting_pickup",
+        "state": "current",
+        "since": "2027-07-03"
+      },
+      {
+        "status": "custody",
+        "state": "future",
+        "since": null,
+        "expectedOn": "2027-07-09"
+      },
+      {
+        "status": "pending_disposal",
+        "state": "future",
+        "since": null
+      },
+      {
+        "status": "closed",
+        "state": "future",
+        "since": null
+      }
+    ],
+    "notices": [
+      {
+        "date": "2027-07-04",
+        "counted": true,
+        "recordedByName": "核验前台"
+      }
+    ],
+    "transfer": {
+      "allMet": false,
+      "items": [
+        {
+          "key": "custody_days",
+          "result": "unmet",
+          "custodyDay": 0,
+          "earliestOn": "2027-08-11"
+        },
+        {
+          "key": "notice_count",
+          "result": "unmet",
+          "validCount": 1,
+          "ignoredDates": []
+        },
+        {
+          "key": "notice_span",
+          "result": "undetermined",
+          "validCount": 1
+        }
+      ]
+    },
+    "transferInfo": null,
+    "settlementSummary": null,
+    "idSource": "system",
+    "formerIds": [],
+    "moves": [],
+    "pauses": [
+      {
+        "seq": 1,
+        "startsOn": "2027-07-10",
+        "returnsOn": "2027-07-12",
+        "days": 3,
+        "state": "upcoming",
+        "registeredOn": "2027-07-05",
+        "registeredByName": "核验前台",
+        "modifiedOn": null,
+        "modifiedByName": null,
+        "revokedOn": null,
+        "revokedByName": null,
+        "editDeniedReason": null
+      }
+    ],
+    "pauseCounts": {
+      "2027": 1
+    },
+    "activePause": null,
+    "voidInfo": null,
+    "moveTargets": [],
+    "customer": {
+      "name": "核验客户甲",
+      "phone": "13800001234"
+    },
+    "checkoutGroup": null
+  },
+  "permissions": {
+    "canCheckout": true,
+    "canRenew": true,
+    "canNote": true,
+    "canTransfer": false,
+    "transferDeniedReason": "status",
+    "canPause": true,
+    "pauseDeniedReason": null,
+    "canVoid": false,
+    "voidDeniedReason": "role",
+    "canMove": false,
+    "moveDeniedReason": "no_target",
+    "actionsDeniedReason": null
+  },
+  "list": [
+    {
+      "id": "JY27TVQS0008",
+      "nursery": "TVQS",
+      "checkIn": "2027-06-01",
+      "pickupDate": "2027-07-03",
+      "checkOut": null,
+      "potCount": 2,
+      "renewedFrom": null,
+      "status": {
+        "code": "awaiting_pickup",
+        "label": "待取",
+        "overdueDays": 2,
+        "daysToCustody": 4
+      },
+      "lastNoticeDate": "2027-07-04",
+      "noticeCount": 1,
+      "idSource": "system",
+      "activePause": null,
+      "foundBy": null,
+      "customerName": "核验客户甲",
+      "customerPhone": "13800001234"
+    }
+  ],
+  "preview": {
+    "settlement": {
+      "orderId": "JY27TVQS0008",
+      "kind": "preview",
+      "checkIn": "2027-06-01",
+      "pickupDate": "2027-07-03",
+      "checkOut": "2027-07-05",
+      "careDays": 34,
+      "minimumFillDays": 0,
+      "surchargeDays": 0,
+      "pots": [
+        {
+          "seq": 1,
+          "diameterCm": "40",
+          "dailyPrice": "6.35",
+          "multiplier": "1.5",
+          "isLarge": true,
+          "normal": {
+            "days": 34,
+            "unitPrice": "9.525"
+          },
+          "custodySurcharge": {
+            "days": 0,
+            "unitPrice": "19.05"
+          },
+          "disposalSurcharge": {
+            "days": 0,
+            "unitPrice": "19.05"
+          },
+          "minimumFill": {
+            "days": 0,
+            "unitPrice": "9.525"
+          },
+          "amount": "323.85"
+        },
+        {
+          "seq": 2,
+          "diameterCm": "25",
+          "dailyPrice": "3.15",
+          "multiplier": "1",
+          "isLarge": false,
+          "normal": {
+            "days": 34,
+            "unitPrice": "3.15"
+          },
+          "custodySurcharge": {
+            "days": 0,
+            "unitPrice": "6.30"
+          },
+          "disposalSurcharge": {
+            "days": 0,
+            "unitPrice": "6.30"
+          },
+          "minimumFill": {
+            "days": 0,
+            "unitPrice": "3.15"
+          },
+          "amount": "107.10"
+        }
+      ],
+      "potsSum": "430.95",
+      "total": "431.0",
+      "ranges": [
+        {
+          "from": "2027-06-02",
+          "to": "2027-07-05",
+          "days": 34,
+          "type": "normal"
+        }
+      ],
+      "daily": [
+        {
+          "date": "2027-06-02",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-03",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-04",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-05",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-06",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-07",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-08",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-09",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-10",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-11",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-12",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-13",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-14",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-15",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-16",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-17",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-18",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-19",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-20",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-21",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-22",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-23",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-24",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-25",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-26",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-27",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-28",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-29",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-06-30",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-07-01",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-07-02",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-07-03",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-07-04",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        },
+        {
+          "date": "2027-07-05",
+          "fillIndex": null,
+          "type": "normal",
+          "amounts": [
+            "9.525",
+            "3.15"
+          ]
+        }
+      ],
+      "rules": {
+        "version": 2,
+        "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+        "shortName": "第 2 版",
+        "effectiveFrom": "2027-03-01",
+        "largePotCm": 35,
+        "custodyFromDay": 6,
+        "custodyStart": "2027-07-09"
+      }
+    }
+  }
+}
