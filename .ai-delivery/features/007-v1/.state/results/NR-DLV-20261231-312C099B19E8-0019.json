@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "stepId": "implement",
+  "result": "done",
+  "summary": "交接凭条已按编码计划实现（AC1～AC16）：详情页生成入口与生成记录、凭条页（打印、下载留底、各种不能生成的情况）、三个凭条接口、前台登记所属苗圃；本会话运行：静态检查与构建检查通过；单元测试 241 项全部通过（约 2 秒）；集成测试 142 项全部通过（约 26 秒，dev 库）；本次新写与改动的端到端 e2e/receipt.spec.mjs 11 项与 e2e/finance.spec.mjs 1 项对本机服务全部通过（约 10 秒），另跑详情页相关的冒烟用例文件 void、move、checkout、transfer 共 32 项通过；全量端到端未在会话中运行，测试环境上的部署与端到端由平台执行，尚未验证。",
+  "asks": [],
+  "outputs": [
+    "src/domain/receipt.mjs",
+    "src/domain/accounts.mjs",
+    "src/web/js/receipt-doc.mjs",
+    "src/web/receipt.css",
+    "src/web/receipt.html",
+    "src/web/js/receipt.mjs",
+    "src/web/js/order.mjs",
+    "src/web/js/pause-text.mjs",
+    "src/web/style.css",
+    "src/db/schema.sql",
+    "src/db/repo.mjs",
+    "src/server/app.mjs",
+    "src/server/views.mjs",
+    "src/server/routes/receipts.mjs",
+    "src/server/routes/orders.mjs",
+    "src/server/routes/pages.mjs",
+    "src/server/routes/test-hooks.mjs",
+    "scripts/accounts.mjs",
+    "scripts/test-env-setup.mjs",
+    "tests/receipt.test.mjs",
+    "tests/receipt-doc.test.mjs",
+    "tests/accounts.test.mjs",
+    "tests-integration/receipt.test.mjs",
+    "tests-integration/finance.test.mjs",
+    "e2e/receipt.spec.mjs",
+    "e2e/finance.spec.mjs",
+    "e2e/support.mjs",
+    "docs/api.md",
+    "README.md",
+    ".ai-delivery/features/007-v1/reports/implementation.md",
+    ".ai-delivery/features/007-v1/reports/screenshots"
+  ],
+  "implementation": {
+    "selfDecided": [
+      {
+        "title": "点“生成凭条”后按钮立即禁用、文字改为“正在生成…”；凭条页“重试”同样",
+        "note": "FR-060 生成进行中的按钮状态；src/web/js/order.mjs、receipt.mjs"
+      },
+      {
+        "title": "凭条页上方面包屑为“寄养单 › {单号} › 交接凭条”，单号链接回详情页",
+        "note": "FR-060；不能生成、没生成过、生成失败的画面同样带面包屑"
+      },
+      {
+        "title": "生成成功后凭条页提示条为“已生成凭条，交接时点 {时刻}，已记入这张单的凭条生成记录。”；重新打开时为“这是这张单最近一次生成的凭条（交接时点 …）。刷新或重新打开本页不算再次生成；要补打新的凭条，请回详情页再点“生成凭条”。”",
+        "note": "FR-060，文字照原型 receipt.js"
+      },
+      {
+        "title": "下载完成在按钮下方显示“已下载 {单号}_hx.html。”；下载失败显示“没有下载：{接口给出的原因}”",
+        "note": "FR-060 下载完成的提示"
+      },
+      {
+        "title": "已结束、已作废且有生成记录的单子，在“凭条生成记录”下多一行“这张单已结束（作废），不能再生成凭条；以前的生成记录照常显示。”",
+        "note": "照原型 order.js；原型中财务说明行与“#／最近”列没有做（规格 LF-002 为两列，财务已有整句说明）"
+      },
+      {
+        "title": "凭条页屏幕显示：灰底，凭条按实际尺寸画成 76 毫米宽、带阴影的白纸居中；内容区最宽 760px；下载文件在屏幕上打开时四周留 5 毫米白边，打印时为 0",
+        "note": "照原型 style.css；打印时只印凭条"
+      },
+      {
+        "title": "凭条字号与行高按毫米固定：首行 2.8 毫米、取值 3.2 毫米、单号后四位 6 毫米加粗、长单号（多于 12 个字符）的单号与编号 2.4 毫米分两行；打印纸长按盆数算出并留 4 毫米余量（1 盆 83.5 毫米，凭条下方约 4 毫米空白）",
+        "note": "计划 4.6 给出排法与余量，具体字号由实现定；src/web/receipt.css、receipt-doc.mjs RECEIPT_LAYOUT_MM"
+      },
+      {
+        "title": "详情页右栏为“盆栽”与其下的“凭条生成记录”，左右两栏改为顶端对齐（左边“寄养信息”不再拉成等高）",
+        "note": "为放下新的一块所做的版面调整"
+      }
+    ],
+    "smokeUpdates": []
+  }
+}

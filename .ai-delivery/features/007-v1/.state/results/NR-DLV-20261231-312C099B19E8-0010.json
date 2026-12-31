@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出交接凭条的编码计划：新表 receipt_records（每单只留最近 3 条）、生成／读取／下载三个接口（下载带 X-Receipt-Ver: 1）、凭条页与详情页改动、前台可登记所属苗圃，页面、打印与下载文件出自同一份凭条结构；按实验结果把打印纸写成 76mm × 按盆数算出的纸长，并写明回退方式、测试缺口与要改的 3 个已有测试。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/007-v1/plan.md",
+    ".ai-delivery/features/007-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [
+    "FR-011（凭条页、打印与下载文件内容相同）：凭条页和下载各自读取最近一次生成；如果打开凭条页之后、点下载之前有人为同一张单又生成了一次，下载文件印的是新的交接时点（计划 11.1 第 4 条）。原因：FR-044 不允许给接口加参数指定读哪一次，为这种极少见的并发情况另加机制不划算。"
+  ],
+  "testChanges": [
+    "tests/accounts.test.mjs",
+    "tests-integration/finance.test.mjs",
+    "e2e/finance.spec.mjs"
+  ]
+}

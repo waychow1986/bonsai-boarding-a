@@ -3,7 +3,7 @@
   "services": [
     {
       "name": "web",
-      "description": "苗圃寄养网页与接口：登录、寄养单列表与详情、主管导出 Excel、取回通知、参展暂停、转待处置、出园结算（按出园日选用第 1～3 版口径，可同一客户几张单一起结账）、续寄、作废、转苗圃、财务与苗圃主管的月度对账单（Node.js，同一进程提供页面与 /api/v1 接口）",
+      "description": "苗圃寄养网页与接口：登录、寄养单列表与详情、主管导出 Excel、取回通知、参展暂停、转待处置、出园结算（按出园日选用第 1～3 版口径，可同一客户几张单一起结账）、续寄、作废、转苗圃、财务与苗圃主管的月度对账单、寄养单详情页生成可打印、可下载的交接凭条（Node.js，同一进程提供页面与 /api/v1 接口）",
       "build": {
         "context": ".",
         "file": "Dockerfile"
@@ -19,7 +19,11 @@
   "testIdentities": [
     {
       "name": "VERIFY_FRONT_PASSWORD",
-      "purpose": "核验与冒烟用的“前台”账号 test-verify-qiantai 的密码；准备命令用它建账号，核验用它登录"
+      "purpose": "核验与冒烟用的“前台”账号 test-verify-qiantai（所属苗圃为测试苗圃 TVQS）的密码；准备命令用它建账号，核验用它登录"
+    },
+    {
+      "name": "VERIFY_FRONT_NO_NURSERY_PASSWORD",
+      "purpose": "核验与冒烟用的“前台（没有登记所属苗圃）”账号 test-verify-qiantai-wu 的密码；准备命令用它建账号，核验用它登录"
     },
     {
       "name": "VERIFY_SUPERVISOR_PASSWORD",

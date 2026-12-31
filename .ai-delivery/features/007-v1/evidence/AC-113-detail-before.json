@@ -1,0 +1,112 @@
+{
+  "today": "2027-06-20",
+  "order": {
+    "id": "JY27TVQS0012",
+    "nursery": "TVQS",
+    "orderedOn": "2027-06-01",
+    "checkIn": "2027-06-01",
+    "pickupDate": "2027-07-20",
+    "checkOut": null,
+    "pots": [
+      {
+        "seq": 1,
+        "diameterCm": "40",
+        "dailyPrice": "6.35",
+        "isLarge": true
+      },
+      {
+        "seq": 2,
+        "diameterCm": "25",
+        "dailyPrice": "6.35",
+        "isLarge": false
+      }
+    ],
+    "rules": {
+      "version": 2,
+      "name": "新口径（第 2 版，2027 年 3 月 1 日起）",
+      "shortName": "第 2 版",
+      "effectiveFrom": "2027-03-01",
+      "largePotCm": 35,
+      "custodyFromDay": 6,
+      "basis": "today",
+      "custodyStart": "2027-07-26"
+    },
+    "custodyStartChange": null,
+    "renewedFrom": null,
+    "renewedTo": null,
+    "status": {
+      "code": "boarding",
+      "label": "在养",
+      "daysToPickup": 30
+    },
+    "timeline": [
+      {
+        "status": "boarding",
+        "state": "current",
+        "since": "2027-06-01"
+      },
+      {
+        "status": "awaiting_pickup",
+        "state": "future",
+        "since": null
+      },
+      {
+        "status": "custody",
+        "state": "future",
+        "since": null,
+        "expectedOn": "2027-07-26"
+      },
+      {
+        "status": "pending_disposal",
+        "state": "future",
+        "since": null
+      },
+      {
+        "status": "closed",
+        "state": "future",
+        "since": null
+      }
+    ],
+    "notices": [],
+    "transfer": null,
+    "transferInfo": null,
+    "settlementSummary": null,
+    "idSource": "system",
+    "formerIds": [],
+    "moves": [],
+    "pauses": [],
+    "pauseCounts": {},
+    "activePause": null,
+    "voidInfo": null,
+    "moveTargets": [
+      "TV7LONGNURSERY01",
+      "TVLS"
+    ],
+    "customer": {
+      "name": "王小明",
+      "phone": "13812345678"
+    },
+    "checkoutGroup": null
+  },
+  "permissions": {
+    "canCheckout": true,
+    "canRenew": true,
+    "canNote": true,
+    "canTransfer": false,
+    "transferDeniedReason": "status",
+    "canPause": true,
+    "pauseDeniedReason": null,
+    "canVoid": false,
+    "voidDeniedReason": "role",
+    "canMove": true,
+    "moveDeniedReason": null,
+    "actionsDeniedReason": null
+  },
+  "receipt": {
+    "canGenerate": true,
+    "deniedReason": null,
+    "accountNursery": "TVQS",
+    "timeZone": "Asia/Shanghai",
+    "records": []
+  }
+}

@@ -211,3 +211,25 @@ BEGIN
     ALTER TABLE settlements ADD CONSTRAINT settlements_rules_version_known CHECK (rules_version IS NULL OR rules_version IN (1, 2, 3));
   END IF;
 END $$;
+
+-- ---------- 007：凭条生成记录；前台也可登记所属苗圃（007 编码计划第 3 节）。可重复执行。 ----------
+
+CREATE TABLE IF NOT EXISTS receipt_records (
+  order_id text NOT NULL REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  seq integer NOT NULL CHECK (seq >= 1),
+  generated_at timestamptz NOT NULL,
+  generated_by_login text NOT NULL,
+  generated_by_name text NOT NULL,
+  PRIMARY KEY (order_id, seq)
+);
+
+DO $$
+BEGIN
+  -- 所属苗圃从“只有主管”放宽为“前台或主管”。沿用原约束名：回退到旧代码时，旧代码按约束名判断已存在、不再重加，
+  -- 不会因为已有前台账号登记了所属苗圃而启动失败（编码计划第 10 节）。约束名中的 supervisor 是历史名字，含义为“前台或主管”。已是新定义时跳过。
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'accounts'::regclass AND conname = 'accounts_nursery_supervisor'
+             AND pg_get_constraintdef(oid) NOT LIKE '%front%') THEN
+    ALTER TABLE accounts DROP CONSTRAINT accounts_nursery_supervisor;
+    ALTER TABLE accounts ADD CONSTRAINT accounts_nursery_supervisor CHECK (nursery IS NULL OR role IN ('front', 'supervisor'));
+  END IF;
+END $$;

@@ -1,0 +1,36 @@
+== AC-113: order data unchanged by generating
+order JY27TVQS0012 detail.order identical before/after: true | permissions identical: true | list counts before {"all":12,"boarding":7,"awaiting_pickup":1,"custody":1,"pending_disposal":1,"closed":1,"voided":1} after {"all":12,"boarding":7,"awaiting_pickup":1,"custody":1,"pending_disposal":1,"closed":1,"voided":1} | records 0 → 1
+== AC-112: registered front (TVQS) vs unregistered front on existing functions
+test-verify-qiantai GET /api/v1/statements → 403 {"error":{"code":"forbidden","message":"对账单只有财务和苗圃主管可以查看。","reason":"role"}}
+test-verify-qiantai /statements page: 🔒 / 不能查看对账单 / 对账单只有财务和苗圃主管可以查看。当前登录的账号看不到任何对账单中的单子与金额。 / 回到寄养单列表
+test-verify-qiantai detail JY27TVLS0001 action row: ["登记出园(可用)","办理续寄(可用)","转苗圃(可用)","作废(禁用)","生成凭条(禁用)"] | other notes (excluding 生成凭条 line): 只有主管可以作废单子。需要作废时请联系主管。
+test-verify-qiantai list nursery=TVLS → 200 counts {"all":2,"boarding":1,"awaiting_pickup":0,"custody":0,"pending_disposal":0,"closed":0,"voided":1}
+test-verify-qiantai POST notices on other-nursery order → 201
+test-verify-qiantai-wu GET /api/v1/statements → 403 {"error":{"code":"forbidden","message":"对账单只有财务和苗圃主管可以查看。","reason":"role"}}
+test-verify-qiantai-wu /statements page: 🔒 / 不能查看对账单 / 对账单只有财务和苗圃主管可以查看。当前登录的账号看不到任何对账单中的单子与金额。 / 回到寄养单列表
+test-verify-qiantai-wu detail JY27TVLS0001 action row: ["登记出园(可用)","办理续寄(可用)","转苗圃(可用)","作废(禁用)","生成凭条(禁用)"] | other notes (excluding 生成凭条 line): 只有主管可以作废单子。需要作废时请联系主管。
+test-verify-qiantai-wu list nursery=TVLS → 200 counts {"all":2,"boarding":1,"awaiting_pickup":0,"custody":0,"pending_disposal":0,"closed":0,"voided":1}
+test-verify-qiantai-wu POST notices on other-nursery order → 201
+== AC13: account without nursery, then registered
+造数入口 POST /api/test/accounts {"login":"test-e2e-v007-reg","name":"核验reg","role":"front","password":"***","nursery":null} → 201 {"account":{"login":"test-e2e-v007-reg","name":"核验reg","role":"front","roleLabel":"前台"}}
+before registration: 生成凭条 enabled false | notes 只有主管可以作废单子。需要作废时请联系主管。 / 生成凭条：你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。
+register nursery TVQS → 200 {"account":{"login":"test-e2e-v007-reg","name":"核验reg","role":"front","roleLabel":"前台"}}
+after registration: 生成凭条 enabled true | notes 只有主管可以作废单子。需要作废时请联系主管。
+generated: 留存联 · 苗圃留存 | PZ-JY27TVQS0013 | 盆栽交接凭条 | 交接时点 | 2027年6月20日 13:00 | 寄养单号 | JY27TVQS0013 | 盆数 | 2 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0013 | 约定取回日 | 2027年7月20日 | 凭此联取回盆栽，遗失请到前台补打
+AC-111 role → supervisor (no nursery key): 200 {"account":{"login":"test-e2e-v007-reg","name":"核验reg","role":"supervisor","roleLabel":"主管","nursery":"TVQS"}} | detail receipt [canGenerate, deniedReason, accountNursery] = [true,null,"TVQS"]
+AC-111 role → front (no nursery key): 200 {"account":{"login":"test-e2e-v007-reg","name":"核验reg","role":"front","roleLabel":"前台"}} | detail receipt [canGenerate, deniedReason, accountNursery] = [true,null,"TVQS"]
+AC-111 role → finance (no nursery key): 200 {"account":{"login":"test-e2e-v007-reg","name":"核验reg","role":"finance","roleLabel":"财务"}} | detail receipt [canGenerate, deniedReason, accountNursery] = [false,"finance",null]
+AC-111 role → front (no nursery key): 200 {"account":{"login":"test-e2e-v007-reg","name":"核验reg","role":"front","roleLabel":"前台"}} | detail receipt [canGenerate, deniedReason, accountNursery] = [false,"no_nursery",null]
+== AC-106: generate in TVLS, move to TVQS
+造数入口 POST /api/test/accounts {"login":"test-e2e-v007-ls","name":"核验ls","role":"front","password":"***","nursery":"TVLS"} → 201 {"account":{"login":"test-e2e-v007-ls","name":"核验ls","role":"front","roleLabel":"前台"}}
+order JY27TVLS0003
+TVLS front generates → 201 {"receipt":{"orderId":"JY27TVLS0003","receiptNo":"PZ-JY27TVLS0003","last4":"0003","generatedAt":"2027-06-20T04:34:00.000Z","timeZone":"Asia/Shanghai","pickupDate":"2027-07-20","potCount":2,"pots":[{"seq":1,"diameterCm":"40"},{"seq":2,"diameterCm":"25"}],"fileName":"JY27TVLS0003_hx.html"}}
+move → 200 {"order":{"id":"JY27TVQS0014","nursery":"TVQS","formerId":"JY27TVLS0003"}}
+new id JY27TVQS0014
+new id detail records: 凭条生成记录 / 生成时刻	操作人 / 2027年6月20日 12:34	核验ls（test-e2e-v007-ls） / 只保留最近 3 次生成记录，更早的不再显示。
+re-open receipt (new id): 留存联 · 苗圃留存 | PZ-JY27TVQS0014 | 盆栽交接凭条 | 交接时点 | 2027年6月20日 12:34 | 寄养单号 | JY27TVQS0014 | 盆数 | 2 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0014 | 约定取回日 | 2027年7月20日 | 凭此联取回盆栽，遗失请到前台补打 | title 〔寄养〕盆栽交接凭条 · JY27TVQS0014 | dl button 下载留底（JY27TVQS0014_hx.html）
+generate after move: 留存联 · 苗圃留存 | PZ-JY27TVQS0014 | 盆栽交接凭条 | 交接时点 | 2027年6月20日 13:30 | 寄养单号 | JY27TVQS0014 | 盆数 | 2 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0014 | 约定取回日 | 2027年7月20日 | 凭此联取回盆栽，遗失请到前台补打
+records after: 凭条生成记录 / 生成时刻	操作人 / 2027年6月20日 13:30	核验前台（test-verify-qiantai） / 2027年6月20日 12:34	核验ls（test-e2e-v007-ls） / 只保留最近 3 次生成记录，更早的不再显示。
+old id receipt URL: 寄养单 / 🪴 / 单号已停用 / 单号 JY27TVLS0003 已于 6 月 20 日转苗圃改为 JY27TVQS0014。 / 返回寄养单列表 查看 JY27TVQS0014 | title 〔寄养〕盆栽交接凭条 · JY27TVLS0003 | links ["寄养单","返回寄养单列表","查看 JY27TVQS0014"]
+API GET old id receipt → 404 {"error":{"code":"not_found","message":"单号 JY27TVLS0003 已于 2027-06-20 转苗圃改为 JY27TVQS0014。","currentId":"JY27TVQS0014","movedOn":"2027-06-20"}}
+API POST old id receipts → 409 {"error":{"code":"number_retired","message":"单号 JY27TVLS0003 已于 2027-06-20 转苗圃改为 JY27TVQS0014，请按新单号办理。","currentId":"JY27TVQS0014"}}

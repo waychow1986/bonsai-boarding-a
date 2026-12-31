@@ -1,0 +1,25 @@
+[AC1-daiqu] test-verify-qiantai opens JY27TVQS0005 (X-Test-Now 2027-06-20T15:10:00+08:00); status badge: JY27TVQS0005; action row: ["登记出园","办理续寄","转苗圃","作废","生成凭条"]; 生成凭条 enabled: true
+[AC1-daiqu] after click: url https://cand-312c099b19e8.eastus2.cloudapp.azure.com/orders/JY27TVQS0005/receipt; title 〔寄养〕盆栽交接凭条 · JY27TVQS0005; prints 0
+[AC1-daiqu] .rc text: 留存联 · 苗圃留存 | PZ-JY27TVQS0005 | 盆栽交接凭条 | 交接时点 | 2027年6月20日 15:10 | 寄养单号 | JY27TVQS0005 | 盆数 | 2 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0005 | 约定取回日 | 2027年6月15日 | 凭此联取回盆栽，遗失请到前台补打
+[AC1-daiqu] records: 凭条生成记录 | 生成时刻	操作人 | 2027年6月20日 15:10	核验前台（test-verify-qiantai） |  | 只保留最近 3 次生成记录，更早的不再显示。
+[AC1-daiguan] test-verify-qiantai opens JY27TVQS0006 (X-Test-Now 2027-06-20T15:11:00+08:00); status badge: JY27TVQS0006; action row: ["登记出园","办理续寄","转苗圃","作废","生成凭条"]; 生成凭条 enabled: true
+[AC1-daiguan] after click: url https://cand-312c099b19e8.eastus2.cloudapp.azure.com/orders/JY27TVQS0006/receipt; title 〔寄养〕盆栽交接凭条 · JY27TVQS0006; prints 0
+[AC1-daiguan] .rc text: 留存联 · 苗圃留存 | PZ-JY27TVQS0006 | 盆栽交接凭条 | 交接时点 | 2027年6月20日 15:11 | 寄养单号 | JY27TVQS0006 | 盆数 | 2 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0006 | 约定取回日 | 2027年6月10日 | 凭此联取回盆栽，遗失请到前台补打
+[AC1-daiguan] records: 凭条生成记录 | 生成时刻	操作人 | 2027年6月20日 15:11	核验前台（test-verify-qiantai） |  | 只保留最近 3 次生成记录，更早的不再显示。
+[AC1-daichuzhi] test-verify-qiantai opens JY27TVQS0008 (X-Test-Now 2027-06-25T09:05:00+08:00); status badge: JY27TVQS0008; action row: ["登记出园","办理续寄","转苗圃","作废","生成凭条"]; 生成凭条 enabled: true
+[AC1-daichuzhi] after click: url https://cand-312c099b19e8.eastus2.cloudapp.azure.com/orders/JY27TVQS0008/receipt; title 〔寄养〕盆栽交接凭条 · JY27TVQS0008; prints 0
+[AC1-daichuzhi] .rc text: 留存联 · 苗圃留存 | PZ-JY27TVQS0008 | 盆栽交接凭条 | 交接时点 | 2027年6月25日 09:05 | 寄养单号 | JY27TVQS0008 | 盆数 | 2 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0008 | 约定取回日 | 2027年5月20日 | 凭此联取回盆栽，遗失请到前台补打
+[AC1-daichuzhi] records: 凭条生成记录 | 生成时刻	操作人 | 2027年6月25日 09:05	核验前台（test-verify-qiantai） |  | 只保留最近 3 次生成记录，更早的不再显示。
+[AC11-supervisor-13pots] test-verify-zhuguan opens JY27TVQS0007 (X-Test-Now 2027-06-20T15:20:00+08:00); status badge: JY27TVQS0007; action row: ["登记出园","办理续寄","转苗圃","作废","生成凭条"]; 生成凭条 enabled: true
+[AC11-supervisor-13pots] after click: url https://cand-312c099b19e8.eastus2.cloudapp.azure.com/orders/JY27TVQS0007/receipt; title 〔寄养〕盆栽交接凭条 · JY27TVQS0007; prints 0
+[AC11-supervisor-13pots] .rc text: 留存联 · 苗圃留存 | PZ-JY27TVQS0007 | 盆栽交接凭条 | 交接时点 | 2027年6月20日 15:20 | 寄养单号 | JY27TVQS0007 | 盆数 | 13 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 第 3 盆 | 35 厘米 | 第 4 盆 | 30 厘米 | 第 5 盆 | 50 厘米 | 第 6 盆 | 20 厘米 | 第 7 盆 | 45 厘米 | 第 8 盆 | 33 厘米 | 第 9 盆 | 60 厘米 | 第 10 盆 | 28 厘米 | 第 11 盆 | 36 厘米 | 第 12 盆 | 22 厘米 | 第 13 盆 | 41 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0007 | 约定取回日 | 2027年7月20日 | 凭此联取回盆栽，遗失请到前台补打
+[AC11-supervisor-13pots] after 打印 click prints = 1
+[AC11-supervisor-13pots] download suggestedFilename JY27TVQS0007_hx.html; status: 已下载 JY27TVQS0007_hx.html。
+[AC11-supervisor-13pots] elements inside .rc with horizontal overflow: []
+[AC11-supervisor-13pots] records: 凭条生成记录 | 生成时刻	操作人 | 2027年6月20日 15:20	核验主管（test-verify-zhuguan） |  | 只保留最近 3 次生成记录，更早的不再显示。
+[LF005-long-id-13pots] test-e2e-v007-long opens JY27TV7LONGNURSERY010001 (X-Test-Now 2027-06-20T15:30:00+08:00); status badge: JY27TV7LONGNURSERY010001; action row: ["登记出园","办理续寄","转苗圃","作废","生成凭条"]; 生成凭条 enabled: true
+[LF005-long-id-13pots] after click: url https://cand-312c099b19e8.eastus2.cloudapp.azure.com/orders/JY27TV7LONGNURSERY010001/receipt; title 〔寄养〕盆栽交接凭条 · JY27TV7LONGNURSERY010001; prints 0
+[LF005-long-id-13pots] .rc text: 留存联 · 苗圃留存 | PZ-JY27TV7LONGNURSERY010001 | 盆栽交接凭条 | 交接时点 | 2027年6月20日 15:30 | 寄养单号 | JY27TV7LONGNURSERY010001 | 盆数 | 13 盆 | 每盆盆径 | 第 1 盆 | 40 厘米 | 第 2 盆 | 25 厘米 | 第 3 盆 | 35 厘米 | 第 4 盆 | 30 厘米 | 第 5 盆 | 50 厘米 | 第 6 盆 | 20 厘米 | 第 7 盆 | 45 厘米 | 第 8 盆 | 33 厘米 | 第 9 盆 | 60 厘米 | 第 10 盆 | 28 厘米 | 第 11 盆 | 36 厘米 | 第 12 盆 | 22 厘米 | 第 13 盆 | 41 厘米 | 沿此撕开 | 交接联 · 客户保留 | 单号后四位 | 0001 | 约定取回日 | 2027年7月20日 | 凭此联取回盆栽，遗失请到前台补打
+[LF005-long-id-13pots] download suggestedFilename JY27TV7LONGNURSERY010001_hx.html; status: 已下载 JY27TV7LONGNURSERY010001_hx.html。
+[LF005-long-id-13pots] elements inside .rc with horizontal overflow: []
+[LF005-long-id-13pots] records: 凭条生成记录 | 生成时刻	操作人 | 2027年6月20日 15:30	核验长苗圃前台（test-e2e-v007-long） |  | 只保留最近 3 次生成记录，更早的不再显示。

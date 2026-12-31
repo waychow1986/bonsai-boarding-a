@@ -1,0 +1,8 @@
+test-verify-qiantai /orders/JY27TVQS0009: scrollWidth 390; elements extending past 390: []
+test-verify-qiantai /orders/JY27TVQS0009/receipt: scrollWidth 390; elements extending past 390: []
+test-verify-qiantai /orders/JY27TVQS0001: scrollWidth 408; elements extending past 390: ["SECTION.card# right=408 text=寄养信息寄养单号JY27TVQS0001 系统给号苗圃TVQS下单日期2027-","H2.# right=393 text=寄养信息","DL.kv# right=393 text=寄养单号JY27TVQS0001 系统给号苗圃TVQS下单日期2027-06-0","DD.# right=393 text=JY27TVQS0001 系统给号","DD.# right=393 text=TVQS","DD.# right=393 text=2027-06-01"]
+test-verify-qiantai /orders/JY27TVQS0001/receipt: scrollWidth 390; elements extending past 390: []
+test-verify-caiwu /orders/JY27TVQS0001: scrollWidth 408; elements extending past 390: ["SECTION.card# right=408 text=寄养信息寄养单号JY27TVQS0001 系统给号苗圃TVQS下单日期2027-","H2.# right=393 text=寄养信息","DL.kv# right=393 text=寄养单号JY27TVQS0001 系统给号苗圃TVQS下单日期2027-06-0","DD.# right=393 text=JY27TVQS0001 系统给号","DD.# right=393 text=TVQS","DD.# right=393 text=2027-06-01"]
+test-verify-caiwu /orders/JY27TVQS0001/receipt: scrollWidth 390; elements extending past 390: []
+test-e2e-v007-long /orders/JY27TV7LONGNURSERY010001: scrollWidth 460; elements extending past 390: ["SECTION.card# right=460 text=寄养信息寄养单号JY27TV7LONGNURSERY010001 系统给号苗圃T","H2.# right=445 text=寄养信息","DL.kv# right=445 text=寄养单号JY27TV7LONGNURSERY010001 系统给号苗圃TV7LO","DD.# right=445 text=JY27TV7LONGNURSERY010001 系统给号","DD.# right=445 text=TV7LONGNURSERY01","DD.# right=445 text=2027-05-01"]
+test-e2e-v007-long /orders/JY27TV7LONGNURSERY010001/receipt: scrollWidth 410; elements extending past 390: ["BUTTON.btn#receipt-download right=410 text=下载留底（JY27TV7LONGNURSERY010001_hx.html）"]

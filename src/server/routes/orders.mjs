@@ -11,7 +11,7 @@ import { blockingPause } from '../../domain/pauses.mjs';
 import { orderYear } from '../../domain/numbering.mjs';
 import { readQuery } from '../query.mjs';
 import { sendJson, sendError } from '../http.mjs';
-import { orderRowView, orderDetailView, potView, listRulesView, exportRowView, companionView } from '../views.mjs';
+import { orderRowView, orderDetailView, potView, listRulesView, exportRowView, companionView, receiptPanelView } from '../views.mjs';
 
 /** 单号不存在时 404；是已停用的单号时错误体另带 currentId（计划 5.2、D-8）。 */
 export async function sendNotFound(pool, res, id) {
@@ -130,12 +130,15 @@ export const orderRoutes = [
   },
   {
     method: 'GET', path: '/api/v1/orders/:id', auth: 'api', query: [],
-    async handler({ res, pool, clock, account, params }) {
+    async handler({ res, pool, clock, config, account, params }) {
       const order = await repo.getOrder(pool, params.id);
       if (!order) return sendNotFound(pool, res, params.id);
       const summary = order.checkOut ? await repo.getSettlementSummary(pool, order.id) : null;
       const group = order.checkOut ? await repo.groupOfOrder(pool, order.id) : null;
-      return sendJson(res, 200, orderDetailView(order, clock.today, account, summary, await repo.listNurseries(pool), group));
+      const detail = orderDetailView(order, clock.today, account, summary, await repo.listNurseries(pool), group);
+      // 007 计划 5.1：凭条的能否生成与生成记录放在新的顶层 receipt，order、permissions 不变
+      const receipt = receiptPanelView(account, order, clock.today, await repo.listReceiptRecords(pool, order.id), config.timeZone);
+      return sendJson(res, 200, { ...detail, receipt });
     },
   },
   {

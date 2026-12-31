@@ -1,0 +1,7 @@
+390 detail-records /orders/JY27TVQS0001: scrollWidth 408 vs clientWidth 390; buttons/links outside viewport: []
+390 receipt /orders/JY27TVQS0001/receipt: scrollWidth 390 vs clientWidth 390; buttons/links outside viewport: []
+390 detail-denied-other /orders/JY27TVLS0001: scrollWidth 390 vs clientWidth 390; buttons/links outside viewport: []
+390 receipt-denied /orders/JY27TVLS0001/receipt: scrollWidth 390 vs clientWidth 390; buttons/links outside viewport: []
+390 receipt-never /orders/JY27TVQS0009/receipt: scrollWidth 390 vs clientWidth 390; buttons/links outside viewport: []
+390 receipt-long-13pots /orders/JY27TV7LONGNURSERY010001/receipt: scrollWidth 410 vs clientWidth 390; buttons/links outside viewport: ["下载留底（JY27TV7LONGNURSERY010001_hx.html）"]
+390 receipt-failure (browser-intercepted 500, nothing reached server): scrollWidth 390

@@ -2,6 +2,7 @@
 // 列表一律带 nursery 条件，断言只核对自己造的数据。
 
 import { randomBytes } from 'node:crypto';
+import { inflateSync } from 'node:zlib';
 import { expect, test as base } from '@playwright/test';
 
 export const BASE = process.env.AIDH_SERVICE_WEB_URL;
@@ -14,7 +15,8 @@ export function rand(n) {
   return Array.from(bytes, (b) => ALNUM[b % ALNUM.length]).join('');
 }
 
-export const newNursery = () => `T${rand(5)}`;
+/** 测试苗圃代码：T 加 len − 1 位随机字符（len 为 4～16，缺省 6；007 计划第 2 节第 5 步）。 */
+export const newNursery = (len = 6) => `T${rand(len - 1)}`;
 
 /**
  * 每个用例自取测试苗圃：`nursery()` 生成一个只属于本用例的苗圃代码，用例结束后（不论通过与否）
@@ -24,7 +26,7 @@ export const test = base.extend({
   // eslint-disable-next-line no-empty-pattern
   nursery: async ({}, use) => {
     const made = [];
-    await use(() => { const n = newNursery(); made.push(n); return n; });
+    await use((len = 6) => { const n = newNursery(len); made.push(n); return n; });
     await cleanup(made, []);
   },
 });
@@ -39,7 +41,7 @@ async function hook(method, path, body) {
   return { status: res.status, body: text ? JSON.parse(text) : null };
 }
 
-/** 建一个一次性账号；密码只在内存中。nursery（005）：主管的所属苗圃（只能是测试苗圃）。 */
+/** 建一个一次性账号；密码只在内存中。nursery（005、007）：前台或主管的所属苗圃（只能是测试苗圃）。 */
 export async function createAccount(suffix, role, name, { nursery } = {}) {
   const account = { login: `test-e2e-${rand(6).toLowerCase()}-${suffix}`, name, role, password: rand(20) };
   const r = await hook('POST', '/api/test/accounts', { ...account, ...(nursery ? { nursery } : {}) });
@@ -209,4 +211,85 @@ export function readXlsxCells(buf) {
     rows[Number(r) - 1] = Array.from({ length: 17 }, (_, i) => row[i] ?? null);
   }
   return { files, sheetName, rows: Array.from(rows, (x) => x ?? Array(17).fill(null)) };
+}
+
+// ---------- 007 交接凭条 ----------
+
+/** 详情接口中这张单的凭条生成记录条数（最多 3）。 */
+export async function receiptCount(context, id) {
+  const r = await apiGet(context, `/api/v1/orders/${encodeURIComponent(id)}`);
+  expect(r.status, '读详情').toBe(200);
+  return r.body.receipt.records.length;
+}
+
+/** 以 instant（如 2027-06-20T14:32:10+08:00）为生成时刻调生成接口；之后把业务时钟恢复为 restore（不给则保持 instant）。 */
+export async function generateAt(context, id, instant, restore = null) {
+  await setToday(context, instant);
+  const r = await apiPost(context, `/api/v1/orders/${encodeURIComponent(id)}/receipts`, {});
+  if (restore) await setToday(context, restore);
+  return r;
+}
+
+const PT_TO_MM = 25.4 / 72;
+
+/** PDF 的页数与第一页纸张大小（毫米）。 */
+export function pdfPages(buffer) {
+  const text = buffer.toString('latin1');
+  const pages = (text.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  const box = /\/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]/.exec(text);
+  const [x0, y0, x1, y1] = box.slice(1).map(Number);
+  return { pages, widthPt: x1 - x0, heightPt: y1 - y0, widthMm: (x1 - x0) * PT_TO_MM, heightMm: (y1 - y0) * PT_TO_MM };
+}
+
+/**
+ * 读出 PDF 中以 rgb 颜色填充的矩形，换算成以纸面左上角为原点的毫米坐标（007 计划 7.5）。
+ * 只用 Node.js 自带 zlib：解开各内容流，按 q/Q 保存与恢复、cm 累乘变换，找出填充色为 rgb 之后的 re 矩形。
+ */
+export function pdfFillBoxesMm(buffer, rgb) {
+  const text = buffer.toString('latin1');
+  const { heightPt } = pdfPages(buffer);
+  const boxes = [];
+  const mul = (m, n) => [
+    m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3],
+    m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3],
+    m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5],
+  ];
+  const at = (m, x, y) => [x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]];
+  const same = (a) => a && a.length === 3 && a.every((v, i) => Math.abs(v - rgb[i]) < 0.003);
+  const re = /stream\r?\n/g;
+  let found;
+  while ((found = re.exec(text))) {
+    const start = found.index + found[0].length;
+    const end = text.indexOf('endstream', start);
+    let content;
+    try { content = inflateSync(buffer.subarray(start, end)).toString('latin1'); } catch { continue; }
+    let ctm = [1, 0, 0, 1, 0, 0];
+    let fill = null;
+    const stack = [];
+    let operands = [];
+    let rect = null;
+    for (const token of content.split(/\s+/).filter(Boolean)) {
+      if (/^[-+]?(\d+\.?\d*|\.\d+)$/.test(token)) { operands.push(Number(token)); continue; }
+      switch (token) {
+        case 'q': stack.push({ ctm, fill }); break;
+        case 'Q': ({ ctm, fill } = stack.pop() ?? { ctm, fill }); break;
+        case 'cm': ctm = mul(operands.slice(-6), ctm); break;
+        case 'rg': fill = operands.slice(-3); break;
+        case 're': rect = { args: operands.slice(-4), ctm, fill }; break;
+        case 'f': case 'f*': case 'F':
+          if (rect && same(rect.fill)) {
+            const [x, y, w, h] = rect.args;
+            const pts = [at(rect.ctm, x, y), at(rect.ctm, x + w, y + h)];
+            const xs = pts.map((p) => p[0] * PT_TO_MM);
+            const ys = pts.map((p) => (heightPt - p[1]) * PT_TO_MM);
+            boxes.push({ left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys), width: Math.abs(xs[1] - xs[0]) });
+          }
+          rect = null;
+          break;
+        default: if (token !== 'W' && token !== 'W*') rect = null; // 剪裁路径（re W* n）等不是填充
+      }
+      operands = [];
+    }
+  }
+  return boxes;
 }

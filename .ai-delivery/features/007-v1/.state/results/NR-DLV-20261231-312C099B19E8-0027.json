@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "stepId": "system-current",
+  "result": "done",
+  "summary": "按分支代码更新系统现状：补入交接凭条（三个接口、详情页 receipt 区、凭条页与下载文件、receipt_records 表、能否生成的判断与原因、版式与内容、最近 3 次生成记录）、前台也可登记所属苗圃（运维脚本、造数入口、库约束）、新增核验身份与端到端辅助函数，并按代码行号变化校正已有出处。",
+  "asks": [],
+  "outputs": [".ai-delivery/system-current.md"]
+}

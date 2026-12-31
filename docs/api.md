@@ -53,6 +53,8 @@
 | 409 | `void_not_allowed` | 已续成新单（`reason: "renewed"`，带 `renewedTo`）或已出园结算（`reason: "closed"`）的单子作废 |
 | 409 | `move_not_allowed` | 待处置、已结束的单子转苗圃（带 `status`） |
 | 409 | `serial_exhausted` | 续寄、转苗圃给号时该苗圃该年流水已编到 9999；带 `serial: { nursery, year, lastId }` |
+| 403 / 409 | `receipt_not_allowed` | 不能生成凭条（007，第 8 节）：`reason` 为 `finance`（只出现在两个读接口）、`no_nursery`、`other_nursery`（403）或 `voided`、`closed`（409） |
+| 404 | `receipt_not_generated` | 读凭条或下载凭条文件时，这张单还没有生成过凭条（007） |
 | 413 | `payload_too_large` | 请求体超过 64 KB |
 | 415 | `unsupported_media_type` | 写操作不是 `application/json` |
 | 422 | `validation_failed` | 请求体字段不合要求，`fields` 全部列出 |
@@ -336,6 +338,7 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 | `/` | 302 到 `/orders` | 302 到 `/login?reason=required` |
 | `/orders`、`/orders/{id}`、`/orders/{id}/checkout`、`/orders/{id}/settlement`、`/orders/{id}/renew`、`/orders/{id}/transfer` | 列表、详情、登记出园、结算、续寄、转待处置确认 | 302 到 `/login?reason=required&next=…` |
 | `/orders/{id}/pauses/new`、`/orders/{id}/pauses/{seq}/edit`、`/orders/{id}/pauses/{seq}/revoke`、`/orders/{id}/void`、`/orders/{id}/move` | 登记参展暂停、修改回园日、撤销确认、作废、转苗圃 | 同上 |
+| `/orders/{id}/receipt`（007） | 交接凭条：显示这张单最近一次生成的凭条（打开不算生成），可打印、下载留底；不能生成、没生成过、生成失败、停用单号时显示相应说明 | 同上 |
 | `/statements`、`/statements/export`、`/checkout-groups/{groupId}`（005） | 月度对账单（地址上的 `nursery`、`month` 原样交给接口）、直接导出对账单、一起结账结果页 | 同上 |
 | `/exports/orders`（004） | 直接请求导出：页面检查地址上的 `page`、`pageSize`（合要求的去掉、不合要求的逐条提示且不导出），其余参数原样转给 `GET /api/v1/exports/orders`；主管就地导出并下载，前台显示“不能导出” | 同上 |
 | `/assets/*` | CSS、JS、图标（不含数据，不要求登录） | — |
@@ -347,7 +350,7 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 
 | 方法与路径 | 请求 | 响应与限制 |
 | --- | --- | --- |
-| `POST /api/test/accounts` | `{ "login", "name", "role", "password", "nursery"? }` | 新建 201 / 更新 200 `{ "account": Account }`；`login` 必须以 `test-` 开头，否则 422；不改连续输错次数与锁定。`role` 为 `front`、`supervisor` 或 `finance`（005），否则 422“角色只能是 front、supervisor 或 finance。”。`nursery`（005）：只能与 `supervisor` 一起给、只能是测试苗圃 `^T[0-9A-Z]{3,15}$`，否则 422“只有主管可以设定所属苗圃，且只能是测试苗圃（T 开头）。”；`null` 清除，不带这个键时保留原值 |
+| `POST /api/test/accounts` | `{ "login", "name", "role", "password", "nursery"? }` | 新建 201 / 更新 200 `{ "account": Account }`；`login` 必须以 `test-` 开头，否则 422；不改连续输错次数与锁定。`role` 为 `front`、`supervisor` 或 `finance`（005），否则 422“角色只能是 front、supervisor 或 finance。”。`nursery`（005；007 起前台也可）：只能与 `front` 或 `supervisor` 一起给、只能是测试苗圃 `^T[0-9A-Z]{3,15}$`，否则 422“只有前台和主管可以设定所属苗圃，且只能是测试苗圃（T 开头）。”；`null` 清除，不带这个键时保留原值（前台与主管之间改角色同样保留，改为财务时清除）。返回的 `account` 仍为 `Account`（前台不带 `nursery`） |
 | `DELETE /api/test/accounts/{login}` | — | 204；只删 `test-e2e-` 开头的账号，其他 422 |
 | `POST /api/test/orders` | 与运维登记相同的字段；可带 `id`；可带 `customerName`、`customerPhone` 与 `requireCustomer`（布尔，缺省 `false`） | 不带 `id`：与运维登记同一个给号规则，系统给号（`idSource: "system"`），流水编满 409 `serial_exhausted`；带 `id`：按给定单号建“本次上线前已有的单子”（`idSource: "legacy"`）。201 `{ "order": { "id" } }`；不合要求 422，`message` 为现有登记的原消息；`nursery` 必须匹配 `^T[0-9A-Z]{3,15}$`。`requireCustomer: true` 时按登记脚本的规则校验客户资料，422 的 `message` 即脚本的那一行（如“没有登记：缺少客户电话（customerPhone）”）；为 `false` 时两项都不带即建“没有客户资料”的单子，只带一项时按同样规则校验两项；`requireCustomer` 不是布尔值时 422“requireCustomer 须为 true 或 false。” |
 | `POST /api/test/order-batches`（004） | `{ "nursery", "count", "checkIn", "pickupDate", "customerName"?, "customerPhone"? }` | 一个事务内建 `count`（1～10000）张 `legacy` 单：单号 `{nursery}-00001` 起，下单日期与进园日为 `checkIn`，每单一盆（盆径 25、日单价 4.00），客户资料都相同或都没有。201 `{ "count", "firstId", "lastId" }`；输入不合要求 422；苗圃中已有其中任一单号时 422“这个测试苗圃中已有同号的单子。”，不建任何单 |
@@ -361,8 +364,8 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 
 ### 7.1 账号与角色
 
-- `Account`：前台、财务为 `{ login, name, role, roleLabel }`；主管多一项 `nursery`（所属苗圃代码，没有登记时 `null`）。`role` 为 `front`／`supervisor`／`finance`，`roleLabel` 为“前台”“主管”“财务”。`POST /api/v1/session` 与 `GET /api/v1/me` 返回同样的形状。
-- 财务只读：下列写操作对财务一律 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”，在路由的查询参数检查之后、读请求体之前判断（带多余查询参数时先得到 400 `invalid_query`，同样不改任何数据）：`POST …/notices`、`POST …/checkout`、`POST …/renewal`、`POST …/transfer`、`POST …/pauses`、`PATCH …/pauses/{seq}`、`POST …/pauses/{seq}/revoke`、`POST …/void`、`POST …/move`、`POST /api/v1/checkout-groups`。前台、主管不变。
+- `Account`：前台、财务为 `{ login, name, role, roleLabel }`；主管多一项 `nursery`（所属苗圃代码，没有登记时 `null`）。007 起前台账号也可由运维登记所属苗圃（只用于凭条的苗圃限制），但 `Account` 形状不变：前台仍不返回 `nursery`，页面需要时从详情的 `receipt.accountNursery` 取。`role` 为 `front`／`supervisor`／`finance`，`roleLabel` 为“前台”“主管”“财务”。`POST /api/v1/session` 与 `GET /api/v1/me` 返回同样的形状。
+- 财务只读：下列写操作对财务一律 403 `forbidden`，`reason: "finance_read_only"`，消息“财务账号不能办理寄养单业务。”，在路由的查询参数检查之后、读请求体之前判断（带多余查询参数时先得到 400 `invalid_query`，同样不改任何数据）：`POST …/notices`、`POST …/checkout`、`POST …/renewal`、`POST …/transfer`、`POST …/pauses`、`PATCH …/pauses/{seq}`、`POST …/pauses/{seq}/revoke`、`POST …/void`、`POST …/move`、`POST /api/v1/checkout-groups`、`POST …/receipts`（007 生成凭条）。前台、主管不变。
 - 详情 `permissions` 对财务全部不可用：`canCheckout`、`canRenew`、`canNote`、`canTransfer`、`canPause`、`canVoid`、`canMove` 都为 `false`，`actionsDeniedReason`、`transferDeniedReason`、`pauseDeniedReason`、`voidDeniedReason`、`moveDeniedReason` 都为 `"finance"`。寄养单导出仍只有主管可用。
 
 ### 7.2 `GET /api/v1/statements` 月度对账单（只读，不写库）
@@ -431,3 +434,68 @@ ExportRow = { "id", "customerName": string|null, "customerPhoneMasked": string|n
 
 - `GET /api/v1/orders/{id}/settlement`：多一项与 `settlement` 并列的 `group`：一起结账的单为 `{ id, total, orderIds }`（同组全部单号，按单号排列），其余为 `null`；`settlement` 本身不变。
 - `GET /api/v1/orders/{id}`：`order` 多一项 `checkoutGroup`，形状同上。
+
+## 8. 交接凭条（007）
+
+凭条不存库，只存生成记录：凭条内容 = 这张单**最近一条**生成记录的时刻（交接时点）+ 这张单**当前**的单号、盆数、盆径、约定取回日。生成是唯一的写操作；读凭条、下载都只读。三个凭条接口都**不接受任何查询参数**：带任何参数（未识别的名字、重复、空值）都返回 400 `invalid_query`，`params: [{ name, reason }]`，不回显原值，在查库与写库之前返回。
+
+能否生成只看当前账号与单子当前状态，按下列先后取第一个成立的原因（与以前是否生成过无关）：财务 `finance` → 没有登记所属苗圃 `no_nursery` → 已作废 `voided` → 已结束 `closed` → 单子当前苗圃不是账号所属苗圃 `other_nursery`。可生成的状态为在养、待取、代管、待处置。原因句：
+
+| `reason` | 状态 | `message` 与附加字段 |
+| --- | --- | --- |
+| `finance` | 403 | “财务账号只能查看，不能生成凭条。”（只在两个读接口；生成接口对财务返回 403 `forbidden`、`reason: "finance_read_only"`） |
+| `no_nursery` | 403 | “你的账号没有登记所属苗圃，不能生成凭条。请联系运维为账号登记所属苗圃。” |
+| `voided` | 409 | “这张单已作废，不能生成凭条。” |
+| `closed` | 409 | “这张单已结束（{出园日，如 2027年6月2日}出园结算），不能生成凭条。”；带 `checkOut` |
+| `other_nursery` | 403 | “这张单在苗圃 {单子苗圃}，你的账号所属苗圃是 {账号苗圃}，只能为本苗圃的寄养单生成凭条。”；带 `orderNursery`、`accountNursery` |
+
+### 8.1 `GET /api/v1/orders/{id}` 详情（改动：加顶层 `receipt`）
+
+响应由 `{ today, order, permissions }` 变为 `{ today, order, permissions, receipt }`，`order`、`permissions` 不变：
+
+```
+receipt = {
+  canGenerate: boolean,
+  deniedReason: null | "finance" | "no_nursery" | "voided" | "closed" | "other_nursery",
+  accountNursery: string | null,        // 当前账号的所属苗圃（财务为 null）
+  timeZone: string,                     // 苗圃时区（AIDH_CONFIG_NURSERY_TIME_ZONE）
+  records: [ { at: "2027-06-20T06:32:10.000Z", byName: "王敏", byLogin: "qiantai01" } ]   // 最近的在前，最多 3 条；没有为 []
+}
+```
+
+所有能打开详情的账号（含财务、别的苗圃、没有所属苗圃的账号；已结束、已作废的单子）都返回 `records`。
+
+### 8.2 `Receipt` 对象
+
+```
+{
+  "orderId": "JY27QS0008", "receiptNo": "PZ-JY27QS0008", "last4": "0008",
+  "generatedAt": "2027-06-20T06:32:10.000Z",   // 交接时点（最近一次生成的时刻，业务时钟）
+  "timeZone": "Asia/Shanghai", "pickupDate": "2027-07-20", "potCount": 2,
+  "pots": [ { "seq": 1, "diameterCm": "40" }, { "seq": 2, "diameterCm": "25" } ],
+  "fileName": "JY27QS0008_hx.html"
+}
+```
+
+不带客户、苗圃、操作人、日单价与任何金额。
+
+### 8.3 `POST /api/v1/orders/{id}/receipts` 生成凭条
+
+请求体须为 `application/json`，内容忽略。成功 201 `{ receipt: Receipt }`，同一事务已记下一条生成记录（时刻为业务时钟，操作人为会话账号）并只留这张单最近 3 条。判断顺序：401 → 400 `invalid_query` → 403 `forbidden`（财务，`finance_read_only`）→ 415 → 404 `not_found`“寄养单不存在。”／409 `number_retired`（带 `currentId`）→ 403/409 `receipt_not_allowed` → 500 `internal_error`（保存生成记录出错，整个回滚，没有记录也没有凭条）。
+
+### 8.4 `GET /api/v1/orders/{id}/receipt` 读最近一次生成的凭条
+
+200 `{ receipt: Receipt }`，不写库。判断顺序：401 → 400 → 404 `not_found`（停用单号另带 `currentId`、`movedOn`，消息“单号 {停用单号} 已于 {日期} 转苗圃改为 {当前单号}。”）→ 403/409 `receipt_not_allowed`（不带任何寄养信息）→ 404 `receipt_not_generated`“这张单还没有生成过凭条。”。
+
+### 8.5 `GET /api/v1/orders/{id}/receipt/file` 下载凭条文件
+
+判断顺序与错误体同 8.4（错误为 JSON）。成功 200，正文为只含凭条本身的 HTML（样式内嵌，没有脚本与外部资源，可脱离系统打开并打印），不写库。所有响应（含 401、400 与各种拒绝）都带 `X-Receipt-Ver: 1`。成功时的响应头：
+
+| 头 | 值 |
+| --- | --- |
+| `Content-Type` | `text/html; charset=utf-8` |
+| `Content-Disposition` | `attachment; filename="{单号}_hx.html"; filename*=UTF-8''{单号}_hx.html`（ASCII 文件名中 `[^A-Za-z0-9._-]` 换成 `_`） |
+| `X-Receipt-Ver` | `1` |
+| `Cache-Control` | `no-store` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Content-Security-Policy` | `default-src 'none'; style-src 'unsafe-inline'` |

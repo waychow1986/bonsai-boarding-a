@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原型目录 · 寄养交接凭条（苗圃前台）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="proto-bar"><span>界面原型 · 数据写死 · 演示“今天”= 2027 年 6 月 20 日 · 黄色虚线“待定 Rn”是等产品负责人决定的规则，绿色虚线框是本次新增</span></div>
+<header class="topbar"><span class="brand">苗圃寄养</span><nav aria-label="主导航"><a class="on" href="index.html">原型目录</a></nav><span class="user">第 1 轮</span></header>
+<main>
+<div class="page-head"><div><h1>原型目录 · 寄养交接凭条（苗圃前台）</h1>
+<span class="muted">第 1 轮 · 画面：寄养单详情页上的“生成凭条”入口与“凭条生成记录”、凭条页（打印与下载）、下载文件、不能生成时的说明、运维登记前台所属苗圃；其他页面与现有系统一致</span></div></div>
+
+<div class="card"><h2>从这里开始</h2>
+<p class="actions">
+<a class="btn primary" href="order.html#r=qt&amp;id=JY27QS0008">前台林小青（QS）打开 JY27QS0008，生成凭条</a>
+<a class="btn" href="receipt.html#r=qt&amp;id=JY27QS0008&amp;g=qt&amp;just=1">直接看凭条</a>
+<a class="btn" href="JY27QS0008_hx.html">下载文件样例 JY27QS0008_hx.html</a>
+</p>
+<ul>
+<li>每页顶部黄条可以切换账号：前台·林小青（QS）、主管·周建国（QS）、前台·陈晓（未登记苗圃）、主管·杜鹏（未登记苗圃）、财务·赵敏。切换后同一张单的按钮与原因随之变化。</li>
+<li>在详情页点“生成凭条”进入凭条页；“返回寄养单详情”能看到刚记下的生成记录；再点一次就是补打，交接时点换成新的时刻，其余不变。连点 4 次以上，详情页只留最近 3 次。</li>
+<li>凭条页的白纸按实际尺寸画：纸宽 76 毫米，绿色虚线是 5 毫米页边距内的可印区域。打印时只印凭条，顶栏、按钮、原型标注都不印。</li>
+<li>演示数据（QS 苗圃）：JY27QS0008 在养 3 盆、没有生成记录；JY27QS0006 待取、已有 3 条记录；JY27QS0011 代管、12 盆（看盆多时的凭条）；JY27QS0009 待处置；JY27QS0003 已结束；JY27QS0005 已作废。LS 苗圃：JY27LS0004 在养。</li>
+<li>日期时间由浏览器自带的 Intl.DateTimeFormat（zh-CN）显示，到分钟。</li>
+</ul></div>
+
+<div class="card"><h2>按验收标准</h2><table class="idx-table"><thead><tr><th>编号</th><th>要看的</th><th>页面</th></tr></thead><tbody>
+<tr><td>AC1</td><td>前台在本苗圃可生成的单子上点“生成凭条”，出现凭条，能打印</td><td><a href="order.html#r=qt&amp;id=JY27QS0008">在养 JY27QS0008</a> · <a href="order.html#r=qt&amp;id=JY27QS0006">待取 JY27QS0006</a> · <a href="order.html#r=qt&amp;id=JY27QS0011">代管 JY27QS0011</a> · <a href="order.html#r=qt&amp;id=JY27QS0009">待处置 JY27QS0009</a></td></tr>
+<tr><td>AC2</td><td>下载文件名“寄养单号_hx.html”，打开后与打印内容一致</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0008&amp;g=qt&amp;just=1">凭条页“下载留底”</a> · <a href="JY27QS0008_hx.html">下载文件样例</a></td></tr>
+<tr><td>AC3</td><td>已结束、已作废：入口不可用并写原因；直接打开凭条地址也拿不到</td><td><a href="order.html#r=qt&amp;id=JY27QS0003">已结束 JY27QS0003</a>（<a href="receipt.html#r=qt&amp;id=JY27QS0003">直接打开凭条地址</a>） · <a href="order.html#r=zg&amp;id=JY27QS0005">已作废 JY27QS0005</a>（<a href="receipt.html#r=zg&amp;id=JY27QS0005">直接打开凭条地址</a>）</td></tr>
+<tr><td>AC4–AC7、AC15</td><td>留存联（单号、盆数、每盆盆径）、交接联（后四位、约定取回日）、标题、右上角 PZ 编号、交接时点、撕线“沿此撕开”、页脚；没有金额、没有条码</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0008&amp;g=qt&amp;just=1">JY27QS0008 的凭条</a>（与<a href="order.html#r=qt&amp;id=JY27QS0008&amp;g=qt">详情页</a>对照）</td></tr>
+<tr><td>AC8</td><td>76 毫米纸宽、5 毫米页边距</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0008&amp;g=qt&amp;just=1">凭条页</a>：屏幕上按实际尺寸画；浏览器打印预览按 @page 76mm、页边距 5mm</td></tr>
+<tr><td>AC9</td><td>补打：再次生成，交接时点为再次点击的时刻，其余不变</td><td><a href="order.html#r=qt&amp;id=JY27QS0008&amp;g=qt">已生成过 1 次的 JY27QS0008</a>，再点“生成凭条”</td></tr>
+<tr><td>AC10</td><td>新页面标题以“〔寄养〕”开头</td><td><a href="receipt.html#r=qt&amp;id=JY27QS0008&amp;g=qt&amp;just=1">凭条页</a>（标签页“〔寄养〕盆栽交接凭条 · JY27QS0008”）；下载文件标题相同</td></tr>
+<tr><td>AC11</td><td>主管在本苗圃能生成、打印、下载（盆多的单子）</td><td><a href="order.html#r=zg&amp;id=JY27QS0011">主管周建国 · 代管 12 盆 JY27QS0011</a></td></tr>
+<tr><td>AC12</td><td>别的苗圃的单子：入口不可用并写原因；直接打开凭条地址拿不到，不留记录</td><td><a href="order.html#r=qt&amp;id=JY27LS0004">前台看 LS 的 JY27LS0004</a>（<a href="receipt.html#r=qt&amp;id=JY27LS0004">直接打开凭条地址</a>） · <a href="order.html#r=zg&amp;id=JY27LS0004">主管看同一张</a></td></tr>
+<tr><td>AC13</td><td>没有登记所属苗圃的前台、主管不能生成；运维登记后可以</td><td><a href="order.html#r=qt0&amp;id=JY27QS0008">前台陈晓（未登记）</a> · <a href="order.html#r=zg0&amp;id=JY27QS0008">主管杜鹏（未登记）</a> · <a href="ops.html">运维脚本登记前台所属苗圃</a></td></tr>
+<tr><td>AC14</td><td>财务不能生成，写原因；直接打开凭条地址拿不到</td><td><a href="order.html#r=cw&amp;id=JY27QS0008">财务看 JY27QS0008</a>（<a href="receipt.html#r=cw&amp;id=JY27QS0008">直接打开凭条地址</a>）</td></tr>
+<tr><td>AC16</td><td>生成记录：时刻到分钟与操作人；第 4 次后只显示最近 3 次；没生成过的不显示记录</td><td><a href="order.html#r=qt&amp;id=JY27QS0006">已有 3 条的 JY27QS0006</a>，点“生成凭条”后返回 · <a href="order.html#r=qt&amp;id=JY27QS0009">没生成过的 JY27QS0009</a></td></tr>
+</tbody></table></div>
+
+<div class="card"><h2>其他状态</h2><ul style="margin:0">
+<li><a href="receipt.html#r=qt&amp;id=JY27QS0008&amp;g=qt&amp;err=1">生成时保存记录失败</a>（待定 R11）</li>
+<li><a href="receipt.html#r=qt&amp;id=JY27QS0011">刷新或重新打开凭条页</a>：显示最近一次生成的凭条，不另记（待定 R2）</li>
+<li><a href="receipt.html#r=qt&amp;id=JY27QS0009">打开从没生成过凭条的单子的凭条地址</a>（待定 R2）</li>
+<li><a href="order.html#r=cw&amp;id=JY27QS0003">财务看已结束、有生成记录的单子</a>（待定 R7、R8）</li>
+</ul></div>
+
+<div class="card"><h2>原型里出现、意图没有的规则（第 1 轮，均为待定）</h2><p class="muted small" style="margin-top:0">完整清单与推荐、备选见 ROUNDS.md。</p><table class="idx-table"><tbody>
+<tr><td>R1</td><td>入口在详情页操作按钮行最后；点一下即生成，同一标签页打开凭条页，不自动弹出打印</td></tr>
+<tr><td>R2</td><td>刷新或重新打开凭条页显示最近一次生成的凭条，交接时点不变，不另记</td></tr>
+<tr><td>R3</td><td>交接时点印在留存联标题下；留存联不印苗圃、操作人、客户</td></tr>
+<tr><td>R4</td><td>日期写法“2027年6月20日 14:32”“2027年7月20日”</td></tr>
+<tr><td>R5</td><td>每盆盆径按序号逐个列出，两列排，盆多全列，不标大盆</td></tr>
+<tr><td>R6</td><td>详情页“凭条生成记录”一块的位置与写法；没生成过时写“还没有生成过凭条”</td></tr>
+<tr><td>R7</td><td>已结束、已作废单子的生成记录照常显示</td></tr>
+<tr><td>R8</td><td>财务能看到生成记录</td></tr>
+<tr><td>R9</td><td>不能生成的原因文字，几个原因同时成立时的先后</td></tr>
+<tr><td>R10</td><td>直接打开不能生成的凭条地址时的页面</td></tr>
+<tr><td>R11</td><td>保存生成记录失败时不出凭条</td></tr>
+<tr><td>R12</td><td>运维脚本对前台所属苗圃的提示与改角色时的处理</td></tr>
+<tr><td>R13</td><td>凭条页与下载文件的标题</td></tr>
+<tr><td>R14</td><td>下载文件只含凭条本身，不带按钮</td></tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

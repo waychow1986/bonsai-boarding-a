@@ -41,11 +41,13 @@ test('FR-003：从上线前结构迁移；旧约束被替换；重复执行三�
     await migrate(pool);
     assert.deepEqual((await pool.query(CONSTRAINTS)).rows.map((r) => r.oid), first.map((r) => r.oid), '第二次执行不重建');
     await pool.query(`INSERT INTO accounts (login, name, role, password_hash) VALUES ('test-new-fin', '财务', 'finance', 'h')`);
-    await assert.rejects(pool.query(`UPDATE accounts SET nursery = 'QS' WHERE login = 'test-old-f'`));
+    // 007：前台也可登记所属苗圃，财务仍不能
+    await pool.query(`UPDATE accounts SET nursery = 'QS' WHERE login = 'test-old-f'`);
+    await assert.rejects(pool.query(`UPDATE accounts SET nursery = 'QS' WHERE login = 'test-new-fin'`));
     await assert.rejects(pool.query(`UPDATE accounts SET nursery = 'qs' WHERE login = 'test-old-s'`));
     await pool.query(`UPDATE accounts SET nursery = 'QS' WHERE login = 'test-old-s'`);
     assert.deepEqual((await pool.query(`SELECT login, nursery FROM accounts ORDER BY login`)).rows,
-      [{ login: 'test-new-fin', nursery: null }, { login: 'test-old-f', nursery: null }, { login: 'test-old-s', nursery: 'QS' }]);
+      [{ login: 'test-new-fin', nursery: null }, { login: 'test-old-f', nursery: 'QS' }, { login: 'test-old-s', nursery: 'QS' }]);
     assert.deepEqual((await pool.query(`SELECT column_name FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'settlements' AND column_name = 'group_id'`, [schema])).rows.length, 1);
   } finally {
     await pool.end();
@@ -78,12 +80,17 @@ test('AC-110：账号脚本 --role finance、--nursery；不带 --nursery 时保
   assert.equal(r.stdout.trim(), '已更新账号 test-sc-boss（主管），所属苗圃 QS');
   r = runScript(['upsert', '--login', 'test-sc-boss2', '--name', '主管丁', '--role', 'supervisor']);
   assert.equal(r.stdout.trim(), '已新建账号 test-sc-boss2（主管），没有登记所属苗圃');
+  // 007：主管改前台保留所属苗圃
   r = runScript(['upsert', '--login', 'test-sc-boss', '--name', '主管丙', '--role', 'front']);
-  assert.equal(r.stdout.trim(), '已更新账号 test-sc-boss（前台）');
-  assert.equal((await srv.db.pool.query(`SELECT nursery FROM accounts WHERE login = 'test-sc-boss'`)).rows[0].nursery, null);
-  r = runScript(['upsert', '--login', 'x', '--name', 'x', '--role', 'front', '--nursery', 'QS']);
+  assert.equal(r.stdout.trim(), '已更新账号 test-sc-boss（前台），所属苗圃 QS');
+  assert.equal((await srv.db.pool.query(`SELECT nursery FROM accounts WHERE login = 'test-sc-boss'`)).rows[0].nursery, 'QS');
+  r = runScript(['upsert', '--login', 'test-sc-front', '--name', '前台丙', '--role', 'front', '--nursery', 'QS']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim(), '已新建账号 test-sc-front（前台），所属苗圃 QS');
+  r = runScript(['upsert', '--login', 'test-sc-fin', '--name', '财务丙', '--role', 'finance', '--nursery', 'QS']);
   assert.equal(r.status, 2);
-  assert.equal(r.stderr.trim(), '只有主管可以设定所属苗圃（--nursery）。');
+  assert.equal(r.stderr.trim(), '只有前台和主管可以设定所属苗圃（--nursery）。');
+  assert.equal((await srv.db.pool.query(`SELECT role, nursery FROM accounts WHERE login = 'test-sc-fin'`)).rows[0].role, 'finance', '账号不变');
   r = runScript(['upsert', '--login', 'x', '--name', 'x', '--role', 'supervisor', '--nursery', 'qs']);
   assert.equal(r.status, 2);
   assert.equal(r.stderr.trim(), '所属苗圃须为苗圃代码（大写字母或数字，2～16 位）。');
@@ -95,11 +102,42 @@ test('AC-110：账号脚本 --role finance、--nursery；不带 --nursery 时保
   assert.deepEqual(login.body.account, { login: 'test-sc-fin', name: '财务丙', role: 'finance', roleLabel: '财务' });
 });
 
+test('I-12（007）：前台登记所属苗圃；不带 --nursery 保留；前台与主管互改保留；改为财务清除、再改回前台为没有；格式不对退出码 2', async () => {
+  const nurseryOf = async (login) => (await srv.db.pool.query('SELECT nursery FROM accounts WHERE login = $1', [login])).rows[0].nursery;
+  let r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'front']);
+  assert.equal(r.stdout.trim(), '已新建账号 test-sc-f7（前台），没有登记所属苗圃');
+  r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'front', '--nursery', 'LS']);
+  assert.equal(r.stdout.trim(), '已更新账号 test-sc-f7（前台），所属苗圃 LS');
+  r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'front']);
+  assert.equal(r.stdout.trim(), '已更新账号 test-sc-f7（前台），所属苗圃 LS');
+  r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'supervisor']);
+  assert.equal(r.stdout.trim(), '已更新账号 test-sc-f7（主管），所属苗圃 LS');
+  r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'front']);
+  assert.equal(r.stdout.trim(), '已更新账号 test-sc-f7（前台），所属苗圃 LS');
+  r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'finance']);
+  assert.equal(r.stdout.trim(), '已更新账号 test-sc-f7（财务）');
+  assert.equal(await nurseryOf('test-sc-f7'), null);
+  r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'front']);
+  assert.equal(r.stdout.trim(), '已更新账号 test-sc-f7（前台），没有登记所属苗圃');
+  r = runScript(['upsert', '--login', 'test-sc-f7', '--name', '前台七', '--role', 'front', '--nursery', 'ls']);
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr.trim(), '所属苗圃须为苗圃代码（大写字母或数字，2～16 位）。');
+  assert.equal(await nurseryOf('test-sc-f7'), null, '账号不变');
+});
+
 test('POST /api/test/accounts：finance 与 nursery 规则', async () => {
   const post = (body) => hook(srv, 'POST', '/api/test/accounts', { login: 'test-it-acc', name: '甲', password: 'pw', ...body });
   assert.deepEqual((await post({ role: 'finance' })).body.account, { login: 'test-it-acc', name: '甲', role: 'finance', roleLabel: '财务' });
-  assert.equal((await post({ role: 'front', nursery: 'TQS1' })).status, 422);
-  assert.equal((await post({ role: 'supervisor', nursery: 'QS' })).status, 422);
+  // 007：前台可带测试苗圃；财务带、非测试苗圃 422
+  const f = await post({ role: 'front', nursery: 'TQS1' });
+  assert.equal(f.status, 200);
+  assert.deepEqual(f.body.account, { login: 'test-it-acc', name: '甲', role: 'front', roleLabel: '前台' }, 'accountView 不变：前台不带 nursery');
+  assert.equal((await srv.db.pool.query(`SELECT nursery FROM accounts WHERE login = 'test-it-acc'`)).rows[0].nursery, 'TQS1');
+  for (const body of [{ role: 'front', nursery: 'QS' }, { role: 'supervisor', nursery: 'QS' }, { role: 'finance', nursery: 'TQS1' }]) {
+    const r = await post(body);
+    assert.equal(r.status, 422, JSON.stringify(body));
+    assert.equal(r.body.error.message, '只有前台和主管可以设定所属苗圃，且只能是测试苗圃（T 开头）。');
+  }
   assert.equal((await post({ role: 'supervisor', nursery: 'TQS1' })).body.account.nursery, 'TQS1');
   assert.equal((await post({ role: 'supervisor' })).body.account.nursery, 'TQS1', '不带键时保留');
   assert.equal((await post({ role: 'supervisor', nursery: null })).body.account.nursery, null);
@@ -117,6 +155,7 @@ const WRITES = (id) => [
   ['POST', `/api/v1/orders/${id}/void`, { reason: '财务试作废' }],
   ['POST', `/api/v1/orders/${id}/move`, { toNursery: 'TFI2' }],
   ['POST', '/api/v1/checkout-groups', { orderIds: [id, 'x'], checkOut: '2027-06-20' }],
+  ['POST', `/api/v1/orders/${id}/receipts`, {}],
 ];
 
 test('AC10：财务对每个写操作 403 finance_read_only，单子不变；带多余查询参数时 400；只读接口可用；寄养单导出 403', async () => {
@@ -146,6 +185,7 @@ test('AC10：财务对每个写操作 403 finance_read_only，单子不变；带
   }
   // 请求体不是 JSON 也一样先被拒绝
   assert.equal((await fin.request('POST', `/api/v1/orders/${id}/checkout`, { headers: { 'content-type': 'text/plain' } })).status, 403);
+  assert.equal((await fin.request('POST', `/api/v1/orders/${id}/receipts`, { headers: { 'content-type': 'text/plain' } })).status, 403);
   assert.equal(await detail(), before, '单子不变');
   assert.equal(Number((await srv.db.pool.query('SELECT count(*) FROM settlements')).rows[0].count), 0);
   assert.equal((await fin.get('/api/v1/orders?nursery=TFI1')).status, 200);

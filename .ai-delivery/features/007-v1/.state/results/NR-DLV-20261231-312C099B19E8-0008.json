@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "stepId": "spec",
+  "result": "done",
+  "summary": "已写出寄养交接凭条的规格 spec.md：详情页生成入口、凭条页与凭条内容、下载留底、生成记录（最近 3 次）、不能生成时的原因与拒绝、运维脚本为前台登记所属苗圃，原型待定规则 R1～R14 按批准原型时的人的答案写入，意图 AC1～AC16 均有覆盖，没有需要再决定的事项。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/007-v1/spec.md"
+  ]
+}
