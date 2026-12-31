@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "stepId": "coding-plan",
+  "result": "done",
+  "summary": "写出交接凭条重打的编码计划：receipt_records 加类别、第 N 次与沿用交接时点三列，新表 receipt_counters 存累计重打次数；新增写接口 POST /api/v1/orders/{id}/receipt-reprints；凭条两联加“第 N 次打印”标记框并加长纸长；详情页加“重打凭条”与记录表改写，凭条页各画面按规格改写；附可测性约定、打印样式测法、测试缺口、要改的已有测试、回退方式与风险。",
+  "asks": [],
+  "outputs": [
+    ".ai-delivery/features/008-v1/plan.md",
+    ".ai-delivery/features/008-v1/runtime/deployment.json",
+    "docs/deployment.json"
+  ],
+  "narrowings": [],
+  "testChanges": [
+    "tests/receipt.test.mjs",
+    "tests/receipt-doc.test.mjs",
+    "tests-integration/receipt.test.mjs",
+    "e2e/receipt.spec.mjs",
+    "e2e/finance.spec.mjs",
+    "e2e/support.mjs"
+  ]
+}
