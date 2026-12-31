@@ -7,7 +7,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : 10
+    "lastSeconds" : 9
   }, {
     "id" : "SMK-002",
     "title" : "转待处置主流程（AC10–AC12、AC-107）",
@@ -15,7 +15,7 @@
     "source" : {
       "deliveryId" : "DLV-20261228-9066B8F16CA6"
     },
-    "lastSeconds" : 10
+    "lastSeconds" : 11
   }, {
     "id" : "SMK-003",
     "title" : "作废主流程",
@@ -31,7 +31,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-E4F04189F92F"
     },
-    "lastSeconds" : 5
+    "lastSeconds" : 6
   }, {
     "id" : "SMK-005",
     "title" : "新口径出园结算主流程（AC1、AC2、AC9）",
@@ -39,7 +39,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-39A812193A87"
     },
-    "lastSeconds" : 3
+    "lastSeconds" : 4
   }, {
     "id" : "SMK-006",
     "title" : "未结束单子按“今天”切换口径（AC12、AC-101、AC-104）",
@@ -47,7 +47,7 @@
     "source" : {
       "deliveryId" : "DLV-20261229-39A812193A87"
     },
-    "lastSeconds" : 2
+    "lastSeconds" : 3
   }, {
     "id" : "SMK-007",
     "title" : "按客户电话查询（完整号码与后四位、命中标记、计数）",
@@ -79,13 +79,21 @@
     "source" : {
       "deliveryId" : "DLV-20261229-472CCB49A93A"
     },
-    "lastSeconds" : 7
+    "lastSeconds" : 9
   }, {
     "id" : "SMK-011",
     "title" : "第 3 版口径主流程（状态切换、按第 3 版结算、续寄与一起结账）",
     "command" : "npm ci && npx playwright test e2e/rules-v3.spec.mjs",
     "source" : {
       "deliveryId" : "DLV-20261229-4F070A2285A4"
+    },
+    "lastSeconds" : 10
+  }, {
+    "id" : "SMK-012",
+    "title" : "寄养交接凭条端到端（生成、打印、下载、补打与不能生成）",
+    "command" : "npm ci && npx playwright test e2e/receipt.spec.mjs",
+    "source" : {
+      "deliveryId" : "DLV-20261231-312C099B19E8"
     },
     "lastSeconds" : null
   } ]
